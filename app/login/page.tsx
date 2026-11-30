@@ -21,7 +21,7 @@ import {
 function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { setRole, role: currentRole, language } = useTranslation();
+  const { setRole, role: currentRole, language, login } = useTranslation();
 
   const initialRoleParam = searchParams.get("role") as UserRole | null;
   const [selectedRole, setSelectedRole] = useState<UserRole>(
@@ -120,18 +120,27 @@ function LoginContent() {
 
     if (selectedRole === "citizen") {
       const persona = citizenPersonas.find((p) => p.id === selectedCitizenId);
-      localStorage.setItem("dawaasetu_user", JSON.stringify(persona));
-      setLoginToast(`Logged in as ${persona?.name} (Citizen). Redirecting...`);
+      if (persona) {
+        login({ ...persona, role: "citizen" });
+        localStorage.setItem("dawaasetu_user", JSON.stringify(persona));
+        setLoginToast(`Logged in as ${persona.name} (Citizen). Redirecting...`);
+      }
       setTimeout(() => router.push("/citizen"), 800);
     } else if (selectedRole === "shopkeeper") {
       const store = shopPersonas.find((s) => s.id === selectedShopId);
-      localStorage.setItem("dawaasetu_store", JSON.stringify(store));
-      setLoginToast(`Logged in as ${store?.name} (Pharmacist). Redirecting...`);
+      if (store) {
+        login({ id: store.id, name: store.name, role: "shopkeeper", phone: store.phone, area: store.area, license: store.license });
+        localStorage.setItem("dawaasetu_store", JSON.stringify(store));
+        setLoginToast(`Logged in as ${store.name} (Pharmacist). Redirecting...`);
+      }
       setTimeout(() => router.push("/shop/dashboard"), 800);
     } else if (selectedRole === "admin") {
       const admin = adminPersonas.find((a) => a.id === selectedAdminId);
-      localStorage.setItem("dawaasetu_admin", JSON.stringify(admin));
-      setLoginToast(`Authenticated as ${admin?.designation}. Accessing Surveillance...`);
+      if (admin) {
+        login({ id: admin.id, name: admin.name, role: "admin", designation: admin.designation, department: admin.department, jurisdiction: admin.jurisdiction });
+        localStorage.setItem("dawaasetu_admin", JSON.stringify(admin));
+        setLoginToast(`Authenticated as ${admin.designation}. Accessing Surveillance...`);
+      }
       setTimeout(() => router.push("/admin/heatmap"), 800);
     }
   };

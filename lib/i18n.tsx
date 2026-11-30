@@ -7,6 +7,24 @@ import hi from "@/locales/hi.json";
 export type Language = "en" | "hi";
 export type UserRole = "citizen" | "shopkeeper" | "admin";
 
+export interface AuthUser {
+  id: string;
+  name: string;
+  role: UserRole;
+  phone?: string;
+  category?: string;
+  age?: number;
+  condition?: string;
+  scheme?: string;
+  savedTotal?: number;
+  storeName?: string;
+  license?: string;
+  area?: string;
+  designation?: string;
+  department?: string;
+  jurisdiction?: string;
+}
+
 const translations = { en, hi };
 
 interface LanguageContextType {
@@ -14,6 +32,10 @@ interface LanguageContextType {
   setLanguage: (lang: Language) => void;
   role: UserRole;
   setRole: (role: UserRole) => void;
+  currentUser: AuthUser | null;
+  isLoggedIn: boolean;
+  login: (user: AuthUser) => void;
+  logout: () => void;
   t: (keyPath: string) => string;
   dict: typeof en;
   // Accessibility
@@ -28,6 +50,8 @@ const LanguageContext = createContext<LanguageContextType | undefined>(undefined
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [language, setLanguageState] = useState<Language>("en");
   const [role, setRoleState] = useState<UserRole>("citizen");
+  const [currentUser, setCurrentUserState] = useState<AuthUser | null>(null);
+  const [isLoggedIn, setIsLoggedInState] = useState<boolean>(false);
   const [isLargeText, setIsLargeTextState] = useState<boolean>(false);
   const [isHighContrast, setIsHighContrastState] = useState<boolean>(false);
 
@@ -38,10 +62,51 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLanguageState(savedLang);
     }
 
-    // 2. Role persistence
-    const savedRole = localStorage.getItem("dawaasetu_role") as UserRole;
-    if (savedRole === "citizen" || savedRole === "shopkeeper" || savedRole === "admin") {
-      setRoleState(savedRole);
+    // 2. Auth user persistence
+    const savedAuth = localStorage.getItem("dawaasetu_auth_user");
+    if (savedAuth) {
+      try {
+        const parsed = JSON.parse(savedAuth);
+        setCurrentUserState(parsed);
+        setIsLoggedInState(true);
+        if (parsed.role) {
+          setRoleState(parsed.role);
+        }
+      } catch (e) {
+        console.warn("Failed to parse saved auth user:", e);
+      }
+    } else {
+      // Check legacy persona saves if present
+      const citizenUser = localStorage.getItem("dawaasetu_user");
+      const storeUser = localStorage.getItem("dawaasetu_store");
+      const adminUser = localStorage.getItem("dawaasetu_admin");
+      const savedRole = localStorage.getItem("dawaasetu_role") as UserRole;
+
+      if (savedRole === "citizen" && citizenUser) {
+        try {
+          const u = JSON.parse(citizenUser);
+          const authObj: AuthUser = { ...u, role: "citizen" };
+          setCurrentUserState(authObj);
+          setIsLoggedInState(true);
+          setRoleState("citizen");
+        } catch (e) {}
+      } else if (savedRole === "shopkeeper" && storeUser) {
+        try {
+          const s = JSON.parse(storeUser);
+          const authObj: AuthUser = { ...s, role: "shopkeeper" };
+          setCurrentUserState(authObj);
+          setIsLoggedInState(true);
+          setRoleState("shopkeeper");
+        } catch (e) {}
+      } else if (savedRole === "admin" && adminUser) {
+        try {
+          const a = JSON.parse(adminUser);
+          const authObj: AuthUser = { ...a, role: "admin" };
+          setCurrentUserState(authObj);
+          setIsLoggedInState(true);
+          setRoleState("admin");
+        } catch (e) {}
+      }
     }
 
     // 3. Accessibility: Large Text
@@ -67,6 +132,25 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const setRole = (newRole: UserRole) => {
     setRoleState(newRole);
     localStorage.setItem("dawaasetu_role", newRole);
+  };
+
+  const login = (user: AuthUser) => {
+    setCurrentUserState(user);
+    setIsLoggedInState(true);
+    setRoleState(user.role);
+    localStorage.setItem("dawaasetu_auth_user", JSON.stringify(user));
+    localStorage.setItem("dawaasetu_role", user.role);
+  };
+
+  const logout = () => {
+    setCurrentUserState(null);
+    setIsLoggedInState(false);
+    setRoleState("citizen");
+    localStorage.removeItem("dawaasetu_auth_user");
+    localStorage.removeItem("dawaasetu_user");
+    localStorage.removeItem("dawaasetu_store");
+    localStorage.removeItem("dawaasetu_admin");
+    localStorage.removeItem("dawaasetu_role");
   };
 
   const toggleLargeText = () => {
@@ -126,6 +210,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setLanguage,
         role,
         setRole,
+        currentUser,
+        isLoggedIn,
+        login,
+        logout,
         t,
         dict,
         isLargeText,

@@ -3,28 +3,47 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --foreground-rgb: 15, 23, 42;
-  --background-start-rgb: 250, 252, 252;
-  --background-end-rgb: 240, 253, 250;
+/* ============================================================
+   DAWAASETU — CLEAN CLINICAL HEALTHCARE DESIGN SYSTEM
+   Inspired by Tata 1mg, Practo, Apollo 24/7, NHS, GoodRx
+   Clean, authentic, high-contrast, human, accessible
+   ============================================================ */
+
+@layer base {
+  :root {
+    --foreground-rgb: 15, 23, 42;
+    --background-rgb: 248, 250, 252;
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    color: #0f172a;
+    background-color: #f8fafc;
+    min-height: 100vh;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background: #ccfbf1;
+    color: #0f766e;
+  }
 }
 
-body {
-  color: rgb(var(--foreground-rgb));
-  background: 
-    radial-gradient(at 0% 0%, rgba(20, 184, 166, 0.05) 0px, transparent 50%),
-    radial-gradient(at 100% 0%, rgba(13, 148, 136, 0.04) 0px, transparent 50%),
-    radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.03) 0px, transparent 50%),
-    #f8fafc;
-  min-height: 100vh;
-  -webkit-font-smoothing: antialiased;
-}
-
-/* Accessibility: Large Text Mode */
+/* ============================================================
+   ACCESSIBILITY: LARGE TEXT & HIGH CONTRAST MODES
+   ============================================================ */
 html.large-text {
   font-size: 115%;
 }
-
 html.large-text button,
 html.large-text a,
 html.large-text input,
@@ -33,67 +52,142 @@ html.large-text select {
   min-height: 44px;
 }
 
-/* Accessibility: High Contrast Mode */
 html.high-contrast {
-  --foreground-rgb: 0, 0, 0;
   filter: contrast(115%);
 }
-
 html.high-contrast body {
   background: #ffffff !important;
   color: #000000 !important;
 }
-
 html.high-contrast .border-slate-200,
-html.high-contrast .border-slate-100,
-html.high-contrast .border-health-100,
-html.high-contrast .border-health-200 {
+html.high-contrast .border-slate-100 {
   border-color: #0f172a !important;
-  border-width: 1.5px !important;
+  border-width: 2px !important;
 }
-
-html.high-contrast .bg-slate-50,
-html.high-contrast .bg-slate-100 {
-  background-color: #f1f5f9 !important;
-}
-
-html.high-contrast a,
-html.high-contrast button {
-  outline: 2px solid transparent;
-}
-
 html.high-contrast a:focus-visible,
 html.high-contrast button:focus-visible {
   outline: 3px solid #000000 !important;
   outline-offset: 2px;
 }
 
-/* Custom smooth transitions & tap target helper */
-button, a, input, select {
-  touch-action: manipulation;
+/* ============================================================
+   CARD STYLES (Light, Crisp, Human)
+   ============================================================ */
+.card-clean {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 1px 2px -1px rgba(0, 0, 0, 0.04);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-/* Leaflet maps custom styles */
+.card-clean:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 10px 25px -5px rgba(15, 118, 110, 0.08), 0 8px 10px -6px rgba(15, 118, 110, 0.04);
+}
+
+.card-interactive {
+  background: #ffffff;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 1.5rem;
+  box-shadow: 0 4px 16px -2px rgba(15, 118, 110, 0.06);
+  transition: all 0.25s ease;
+}
+
+.card-interactive:hover {
+  border-color: #0d9488;
+  box-shadow: 0 16px 32px -4px rgba(15, 118, 110, 0.12);
+  transform: translateY(-2px);
+}
+
+/* ============================================================
+   TRUST BADGES & CHIPS
+   ============================================================ */
+.badge-govt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #f0fdfa;
+  border: 1px solid #99f6e4;
+  color: #0f766e;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+
+.badge-verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 9999px;
+  background-color: #ecfdf5;
+  border: 1px solid #a7f3d0;
+  color: #047857;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.badge-sos {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.25rem 0.75rem;
+  border-radius: 9999px;
+  background-color: #fef2f2;
+  border: 1px solid #fecaca;
+  color: #b91c1c;
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+/* ============================================================
+   SUBTLE GRID BACKGROUND (Light)
+   ============================================================ */
+.bg-light-pattern {
+  background-image: radial-gradient(rgba(15, 118, 110, 0.05) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* ============================================================
+   LEAFLET MAP INTEGRATION
+   ============================================================ */
 .leaflet-container {
   width: 100%;
   height: 100%;
-  border-radius: 1.5rem;
+  border-radius: 1.25rem;
+  z-index: 1;
 }
 
-/* Subtle background grid pattern */
-.bg-grid-pattern {
-  background-size: 32px 32px;
-  background-image: 
-    linear-gradient(to right, rgba(15, 118, 110, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(15, 118, 110, 0.04) 1px, transparent 1px);
+.leaflet-popup-content-wrapper {
+  border-radius: 1rem !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
 }
 
-/* Pulse animation utility */
-@keyframes pulse-subtle {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.85; transform: scale(1.02); }
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
 }
 
-.animate-pulse-subtle {
-  animation: pulse-subtle 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+/* ============================================================
+   MOBILE TAP TARGETS
+   ============================================================ */
+button, a, input, select {
+  touch-action: manipulation;
 }
