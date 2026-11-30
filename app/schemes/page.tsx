@@ -308,13 +308,13 @@ export default function SchemesPage() {
           </div>
         </div>
 
-        {/* Profile Inputs Grid */}
+        {/* Profile Inputs Grid (Clean High-Contrast Form) */}
         <form onSubmit={handleCheckEligibility} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* 1. Age */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-health-100 uppercase tracking-wider">
-                {language === "hi" ? "आपकी आयु (Age)" : "Your Age"}
+              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-950">
+                {language === "hi" ? "आपकी आयु (Age)" : "YOUR AGE"}
               </label>
               <input
                 type="number"
@@ -323,22 +323,22 @@ export default function SchemesPage() {
                 value={age}
                 onChange={(e) => setAge(e.target.value)}
                 placeholder="e.g. 65"
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-health-200/50 focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full bg-white border-2 border-amber-300/80 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-950 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-black shadow-2xs"
               />
             </div>
 
             {/* 2. District in UP */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-health-100 uppercase tracking-wider">
-                {language === "hi" ? "उत्तर प्रदेश का जिला" : "District in UP"}
+              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-950">
+                {language === "hi" ? "उत्तर प्रदेश का जिला" : "DISTRICT IN UP"}
               </label>
               <select
                 value={district}
                 onChange={(e) => setDistrict(e.target.value)}
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full bg-white border-2 border-amber-300/80 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-black shadow-2xs cursor-pointer"
               >
                 {UP_DISTRICTS.map((d) => (
-                  <option key={d} value={d} className="bg-slate-900 text-white">
+                  <option key={d} value={d} className="bg-white text-slate-900 font-bold">
                     {d}
                   </option>
                 ))}
@@ -347,10 +347,10 @@ export default function SchemesPage() {
 
             {/* 3. Annual Family Income */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-health-100 uppercase tracking-wider">
+              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-950">
                 {language === "hi"
                   ? "वार्षिक पारिवारिक आय (₹)"
-                  : "Annual Family Income (₹)"}
+                  : "ANNUAL FAMILY INCOME (₹)"}
               </label>
               <input
                 type="number"
@@ -359,39 +359,39 @@ export default function SchemesPage() {
                 value={annualIncome}
                 onChange={(e) => setAnnualIncome(e.target.value)}
                 placeholder="e.g. 150000"
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs text-white placeholder-health-200/50 focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full bg-white border-2 border-amber-300/80 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-950 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-black shadow-2xs"
               />
             </div>
 
             {/* 4. Social Category */}
             <div className="space-y-1.5">
-              <label className="block text-xs font-bold text-health-100 uppercase tracking-wider">
-                {language === "hi" ? "सामाजिक श्रेणी / राशन वर्ग" : "Social Category"}
+              <label className="block text-[11px] font-black uppercase tracking-wider text-slate-950">
+                {language === "hi" ? "सामाजिक श्रेणी / राशन वर्ग" : "SOCIAL CATEGORY"}
               </label>
               <select
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full bg-white/10 border border-white/20 rounded-xl px-3.5 py-2.5 text-xs text-white focus:outline-none focus:ring-2 focus:ring-white/40"
+                className="w-full bg-white border-2 border-amber-300/80 rounded-2xl px-4 py-3 text-xs sm:text-sm font-bold text-slate-950 focus:outline-none focus:ring-2 focus:ring-black shadow-2xs cursor-pointer"
               >
-                <option value="BPL" className="bg-slate-900 text-white">
+                <option value="BPL" className="bg-white text-slate-900 font-bold">
                   BPL (Below Poverty Line)
                 </option>
-                <option value="ANTYODAYA" className="bg-slate-900 text-white">
+                <option value="ANTYODAYA" className="bg-white text-slate-900 font-bold">
                   Antyodaya Anna Yojana (AAY)
                 </option>
-                <option value="EWS" className="bg-slate-900 text-white">
+                <option value="EWS" className="bg-white text-slate-900 font-bold">
                   EWS (Economically Weaker Section)
                 </option>
-                <option value="SC" className="bg-slate-900 text-white">
+                <option value="SC" className="bg-white text-slate-900 font-bold">
                   SC (Scheduled Caste)
                 </option>
-                <option value="ST" className="bg-slate-900 text-white">
+                <option value="ST" className="bg-white text-slate-900 font-bold">
                   ST (Scheduled Tribe)
                 </option>
-                <option value="OBC" className="bg-slate-900 text-white">
+                <option value="OBC" className="bg-white text-slate-900 font-bold">
                   OBC (Other Backward Class)
                 </option>
-                <option value="GENERAL" className="bg-slate-900 text-white">
+                <option value="GENERAL" className="bg-white text-slate-900 font-bold">
                   General / Other
                 </option>
               </select>
@@ -401,10 +401,10 @@ export default function SchemesPage() {
           {/* Row 2: Pregnant & Chronic Condition Toggles */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
             {/* Pregnant Toggle */}
-            <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Baby className="w-4 h-4 text-pink-300" />
-                <span className="text-xs font-bold text-white">
+                <Baby className="w-4 h-4 text-pink-600" />
+                <span className="text-xs font-bold text-slate-900">
                   {language === "hi"
                     ? "क्या कोई गर्भवती है? (PMSMA मातृत्व लाभ)"
                     : "Pregnant Family Member? (PMSMA Benefit)"}
@@ -414,10 +414,10 @@ export default function SchemesPage() {
                 <button
                   type="button"
                   onClick={() => setIsPregnant(true)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-black uppercase transition-all ${
                     isPregnant
-                      ? "bg-pink-500 text-white shadow-xs"
-                      : "bg-white/10 text-white/70 hover:bg-white/20"
+                      ? "bg-black text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
                   {language === "hi" ? "हां" : "Yes"}
@@ -425,10 +425,10 @@ export default function SchemesPage() {
                 <button
                   type="button"
                   onClick={() => setIsPregnant(false)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-black uppercase transition-all ${
                     !isPregnant
-                      ? "bg-white text-health-950 shadow-xs"
-                      : "bg-white/10 text-white/70 hover:bg-white/20"
+                      ? "bg-black text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
                   {language === "hi" ? "नहीं" : "No"}
@@ -437,10 +437,10 @@ export default function SchemesPage() {
             </div>
 
             {/* Chronic Disease Toggle */}
-            <div className="p-3.5 rounded-2xl bg-white/10 border border-white/15 flex items-center justify-between">
+            <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <Heart className="w-4 h-4 text-emerald-300" />
-                <span className="text-xs font-bold text-white">
+                <Heart className="w-4 h-4 text-emerald-600" />
+                <span className="text-xs font-bold text-slate-900">
                   {language === "hi"
                     ? "दीर्घकालिक बीमारी? (डायबिटीज / बीपी / हृदय)"
                     : "Chronic Condition? (Diabetes / BP / Heart)"}
@@ -450,10 +450,10 @@ export default function SchemesPage() {
                 <button
                   type="button"
                   onClick={() => setHasChronicCondition(true)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-black uppercase transition-all ${
                     hasChronicCondition
-                      ? "bg-emerald-500 text-white shadow-xs"
-                      : "bg-white/10 text-white/70 hover:bg-white/20"
+                      ? "bg-black text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
                   {language === "hi" ? "हां" : "Yes"}
@@ -461,10 +461,10 @@ export default function SchemesPage() {
                 <button
                   type="button"
                   onClick={() => setHasChronicCondition(false)}
-                  className={`px-3 py-1 rounded-xl text-xs font-bold transition-all ${
+                  className={`px-4 py-1.5 rounded-full text-xs font-black uppercase transition-all ${
                     !hasChronicCondition
-                      ? "bg-white text-health-950 shadow-xs"
-                      : "bg-white/10 text-white/70 hover:bg-white/20"
+                      ? "bg-black text-white shadow-xs"
+                      : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
                   {language === "hi" ? "नहीं" : "No"}
@@ -475,12 +475,12 @@ export default function SchemesPage() {
 
           {/* Explicit Consent Checkbox (Requirement 1) */}
           <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <label className="flex items-center gap-2.5 cursor-pointer select-none text-xs text-health-100 font-medium">
+            <label className="flex items-center gap-2.5 cursor-pointer select-none text-xs text-slate-950 font-bold">
               <input
                 type="checkbox"
                 checked={consentToSave}
                 onChange={(e) => setConsentToSave(e.target.checked)}
-                className="w-4 h-4 rounded text-health-600 focus:ring-health-500 border-white/30 bg-white/10"
+                className="w-4 h-4 rounded text-black focus:ring-black border-slate-400 bg-white"
               />
               <span>
                 {language === "hi"
@@ -492,12 +492,12 @@ export default function SchemesPage() {
             <button
               type="submit"
               disabled={evaluating}
-              className="px-6 py-2.5 bg-white text-health-950 hover:bg-health-50 rounded-2xl text-xs font-extrabold shadow-md transition-all flex items-center justify-center gap-2 disabled:opacity-60 shrink-0"
+              className="px-8 py-3.5 bg-black hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60 shrink-0"
             >
               {evaluating ? (
-                <div className="w-3.5 h-3.5 border-2 border-health-900 border-t-transparent rounded-full animate-spin" />
+                <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
-                <Sparkles className="w-3.5 h-3.5 text-health-700" />
+                <Sparkles className="w-3.5 h-3.5 text-white" />
               )}
               <span>
                 {evaluating

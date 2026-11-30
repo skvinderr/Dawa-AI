@@ -382,8 +382,8 @@ export default function LandingPage() {
           <div className="relative my-auto flex items-center justify-center">
             <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img
-                src="https://images.unsplash.com/photo-1583912267670-6575ad4736f8?auto=format&fit=crop&w=600&q=80"
-                alt="Gloved medical hand with clinical surgical instruments"
+                src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80"
+                alt="Clinical surgical instruments"
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
               />
@@ -411,7 +411,7 @@ export default function LandingPage() {
           <div className="relative my-auto flex items-center justify-center">
             <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img
-                src="https://images.unsplash.com/photo-1550572017-ed240d04c0ec?auto=format&fit=crop&w=600&q=80"
+                src="https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=600&q=80"
                 alt="Amber bottle with golden translucent vitamin capsules"
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
