@@ -140,19 +140,6 @@ export default function LandingPage() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
-  const [selectedProduct, setSelectedProduct] = useState<{
-    category: string;
-    name: string;
-    brandEquivalent: string;
-    price: number;
-    mrp: number;
-    savings: string;
-    salt: string;
-    query: string;
-  } | null>(null);
-  const [selectedTabCount, setSelectedTabCount] = useState<"30 TAB" | "60 TAB" | "90 TAB">("60 TAB");
-  const [selectedDelivery, setSelectedDelivery] = useState<"STANDARD" | "EXPRESS">("STANDARD");
-  const [holdSuccessToast, setHoldSuccessToast] = useState(false);
 
   const handleSearchSubmit = (query: string) => {
     const q = query.trim() || searchQuery.trim();
@@ -494,8 +481,7 @@ export default function LandingPage() {
           {products.map((item) => (
             <div
               key={item.name}
-              onClick={() => setSelectedProduct(item)}
-              className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-center group cursor-pointer"
+              className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-center group"
             >
               <div className="space-y-3">
                 <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left">
@@ -535,119 +521,79 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  setSelectedProduct(item);
-                }}
+              <Link
+                href={`/search?q=${item.query}`}
                 className="w-full py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-[11px] tracking-wider uppercase transition-all"
               >
                 HOLD FOR 2H
-              </button>
+              </Link>
             </div>
           ))}
         </div>
       </section>
 
       {/* =========================================================================
-          5. EDITORIAL BENTO BLOCKS (Sage Green, Sand Cream, Powder Blue - from Image 2)
+          5. EDITORIAL BENTO BLOCKS (Sage Green, Powder Blue, Peach - from Image 2)
          ========================================================================= */}
       <section className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
         
-        {/* Left Column: Stacked Cards (Exclusive Pain Relief & RestEase Sleep Support) */}
-        <div className="md:col-span-7 flex flex-col gap-4 sm:gap-6">
-          
-          {/* Top Card: Sage Green (#dff5e3) */}
-          <div className="rounded-3xl p-6 sm:p-8 bg-[#dff5e3] border border-emerald-200 flex flex-col justify-between min-h-[260px] relative overflow-hidden group">
-            <div className="space-y-2 max-w-xs z-10">
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
-                Exclusive pain <br /> Relief formula
-              </h3>
-              <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                Fast-acting pain relief for headaches, muscle aches, and fever. 100% bioequivalent generic formulations tested at CDSCO approved labs.
-              </p>
-            </div>
-
-            <div className="z-10 pt-4">
-              <Link
-                href="/search?q=Paracetamol"
-                className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
-              >
-                EXPLORE
-              </Link>
-            </div>
-
-            {/* Tilted MedRelief bottle on right (exact from Image 2) */}
-            <div className="absolute right-4 bottom-2 pointer-events-none group-hover:scale-105 transition-transform duration-300">
-              <MedicineBottle
-                name="MedRelief"
-                tagline="Jan Aushadhi"
-                salt="Paracetamol 650mg"
-                rotation={12}
-                size="normal"
-              />
-            </div>
-          </div>
-
-          {/* Bottom Card: RestEase Sleep Support (Warm Sand #faf5eb) */}
-          <div className="rounded-3xl p-6 sm:p-8 bg-[#faf5eb] border border-amber-200/70 flex flex-col justify-between min-h-[260px] relative overflow-hidden group">
-            <div className="space-y-2 max-w-xs z-10">
-              <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
-                RestEase <br /> Sleep Support
-              </h3>
-              <p className="text-xs text-slate-600 font-medium leading-relaxed">
-                Restful sleep, helping you fall asleep faster and wake up refreshed. Non-habit forming natural sleep remedies and certified supplements.
-              </p>
-            </div>
-
-            <div className="z-10 pt-4">
-              <Link
-                href="/search?q=Melatonin"
-                className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
-              >
-                EXPLORE
-              </Link>
-            </div>
-
-            {/* Hand holding amber bottle with black screw cap (exact from Image 2) */}
-            <div className="absolute right-0 bottom-0 w-44 sm:w-52 h-44 sm:h-48 rounded-tl-3xl overflow-hidden shadow-sm pointer-events-none group-hover:scale-105 transition-transform duration-300">
-              <img
-                src="https://images.unsplash.com/photo-1584017911766-d451b3d0e843?auto=format&fit=crop&w=600&q=80"
-                alt="Hand holding sleep support medicine bottle"
-                className="w-full h-full object-cover"
-                loading="lazy"
-              />
-            </div>
-          </div>
-
-        </div>
-
-        {/* Right Column: Tall Powder Blue Card (Soothing Skin Repair Cream) */}
-        <div className="md:col-span-5 rounded-3xl p-6 sm:p-8 bg-[#daf0ff] border border-sky-200 flex flex-col justify-between min-h-[540px] relative overflow-hidden group">
+        {/* Sage Green Banner */}
+        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#dff5e3] border border-emerald-200 flex flex-col justify-between h-[300px] sm:h-[340px] relative overflow-hidden">
           <div className="space-y-2 max-w-xs z-10">
             <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
-              Soothing skin <br /> repair cream
+              Deterministic generic substitution
             </h3>
             <p className="text-xs text-slate-600 font-medium leading-relaxed">
-              Deeply hydrates, heals, and restores dry, irritated skin for a radiant glow. Dermatologist tested topical formulations with zero steroid compromise.
+              Fast-acting exact salt matching. Never substitutes across dosage forms. Narrow therapeutic index guardrails protect critical dosing.
             </p>
           </div>
 
           <div className="z-10">
             <Link
-              href="/search?q=Skin"
-              className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
+              href="/search?q=Paracetamol"
+              className="px-6 py-3 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block"
             >
               EXPLORE
             </Link>
           </div>
 
-          {/* Hands applying cream photo (exact from Image 2) */}
-          <div className="absolute right-0 bottom-0 w-64 sm:w-80 h-64 sm:h-80 rounded-tl-3xl overflow-hidden shadow-sm pointer-events-none group-hover:scale-105 transition-transform duration-300">
+          {/* Floating bottle decoration */}
+          <div className="absolute right-4 bottom-4 pointer-events-none">
+            <MedicineBottle
+              name="Jan Aushadhi"
+              tagline="Pure Salt"
+              salt="Safe & Verified"
+              rotation={10}
+              size="normal"
+            />
+          </div>
+        </div>
+
+        {/* Powder Blue Banner */}
+        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#daf0ff] border border-sky-200 flex flex-col justify-between h-[300px] sm:h-[340px] relative overflow-hidden">
+          <div className="space-y-2 max-w-xs z-10">
+            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Zero-prepayment 2-hour hold
+            </h3>
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              Reserve critical stock at a nearby Lucknow medical store before leaving home. Real-time synchronized countdown timer guarantees inventory.
+            </p>
+          </div>
+
+          <div className="z-10">
+            <Link
+              href="/orders"
+              className="px-6 py-3 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block"
+            >
+              VIEW ORDERS
+            </Link>
+          </div>
+
+          {/* Hands Photo Element */}
+          <div className="absolute right-0 bottom-0 w-48 sm:w-56 h-48 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm">
             <img
-              src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80"
-              alt="Hands applying soothing dermatological skin repair cream"
+              src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80"
+              alt="Hands care"
               className="w-full h-full object-cover"
               loading="lazy"
             />
@@ -724,8 +670,8 @@ export default function LandingPage() {
          ========================================================================= */}
       <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
         
-        {/* Left: Huge Architectural DAWAASETU Wordmark with Navigation */}
-        <div className="md:col-span-7 rounded-3xl p-8 sm:p-12 bg-[#f4f7d9] border border-lime-200 flex flex-col justify-between min-h-[260px]">
+        {/* Left: Huge Architectural DAWAASETU Wordmark */}
+        <div className="md:col-span-7 rounded-3xl p-8 sm:p-12 bg-[#f4f7d9] border border-lime-200 flex flex-col justify-between min-h-[220px]">
           <div className="flex items-center justify-between">
             <span className="text-xl sm:text-2xl font-black tracking-widest uppercase font-mono text-slate-950">
               DAWAASETU
@@ -735,17 +681,8 @@ export default function LandingPage() {
             </span>
           </div>
 
-          <div className="text-5xl sm:text-7xl lg:text-8xl font-black text-slate-950/15 tracking-tighter uppercase font-mono select-none overflow-hidden leading-none py-4">
+          <div className="text-5xl sm:text-7xl lg:text-8xl font-black text-slate-950/15 tracking-tighter uppercase font-mono select-none overflow-hidden leading-none pt-6">
             DAWAASETU
-          </div>
-
-          {/* Navigation row inside footer (exact from Image 2) */}
-          <div className="flex flex-wrap items-center gap-6 text-[11px] font-black uppercase tracking-widest text-slate-800 border-t border-lime-300/50 pt-4">
-            <Link href="/" className="hover:text-black transition-colors">HOME</Link>
-            <Link href="/search" className="hover:text-black transition-colors">SHOP</Link>
-            <Link href="/prescription" className="hover:text-black transition-colors">SCAN RX</Link>
-            <Link href="/schemes" className="hover:text-black transition-colors">SCHEMES</Link>
-            <Link href="/impact" className="hover:text-black transition-colors">COMMUNITY</Link>
           </div>
         </div>
 
@@ -765,165 +702,13 @@ export default function LandingPage() {
 
           <Link
             href="/prescription"
-            className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest text-center transition-all shadow-md active:scale-95"
+            className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest text-center transition-all"
           >
             UPLOAD PRESCRIPTION &rarr;
           </Link>
         </div>
 
       </section>
-
-      {/* =========================================================================
-          8. PRODUCT DETAIL MODAL (Exact 1:1 match to Image 4 Inspiration!)
-         ========================================================================= */}
-      {selectedProduct && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200"
-          onClick={() => setSelectedProduct(null)}
-        >
-          <div
-            className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 overflow-hidden relative animate-in zoom-in-95 duration-200"
-            onClick={(e) => e.stopPropagation()}
-          >
-            {/* Close Button */}
-            <button
-              type="button"
-              onClick={() => setSelectedProduct(null)}
-              className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors z-20"
-              aria-label="Close product view"
-            >
-              ✕
-            </button>
-
-            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
-              
-              {/* Left Column: Large HD Bottle Mockup */}
-              <div className="md:col-span-5 bg-slate-50 rounded-2xl p-8 flex items-center justify-center border border-slate-200/80">
-                <MedicineBottle
-                  name={selectedProduct.name.split(" ")[0]}
-                  tagline="Jan Aushadhi"
-                  salt={selectedProduct.salt}
-                  rotation={0}
-                  size="large"
-                />
-              </div>
-
-              {/* Right Column: Editorial E-Commerce Controls */}
-              <div className="md:col-span-7 space-y-5">
-                <div className="space-y-1">
-                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">
-                    {selectedProduct.category}
-                  </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
-                    {selectedProduct.name}
-                  </h2>
-                  <div className="flex items-baseline gap-2 pt-1">
-                    <span className="text-2xl font-black text-slate-950 font-mono">
-                      ₹{selectedProduct.price.toFixed(2)}
-                    </span>
-                    <span className="line-through text-slate-400 text-sm font-medium">
-                      ₹{selectedProduct.mrp.toFixed(2)}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
-                      Save {selectedProduct.savings}
-                    </span>
-                  </div>
-                </div>
-
-                <p className="text-xs text-slate-600 leading-relaxed">
-                  Fast-acting 100% bioequivalent chemical salt substitute. Sourced directly from Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP) certified manufacturing units across Lucknow.
-                </p>
-
-                {/* Salt Bioequivalent Tag */}
-                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                    GENERIC SALT
-                  </div>
-                  <div className="text-xs font-black text-slate-900 font-mono">
-                    {selectedProduct.salt}
-                  </div>
-                </div>
-
-                {/* Quantity Pill Selector */}
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                    QUANTITY
-                  </div>
-                  <div className="flex items-center gap-2">
-                    {(["30 TAB", "60 TAB", "90 TAB"] as const).map((qty) => (
-                      <button
-                        key={qty}
-                        type="button"
-                        onClick={() => setSelectedTabCount(qty)}
-                        className={`flex-1 py-2 rounded-xl text-xs font-black uppercase transition-all ${
-                          selectedTabCount === qty
-                            ? "bg-black text-white shadow-xs"
-                            : "bg-slate-100 hover:bg-slate-200 text-slate-800"
-                        }`}
-                      >
-                        {qty}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Delivery Option Selector */}
-                <div className="space-y-1.5">
-                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
-                    PICKUP / HOLD MODE
-                  </div>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDelivery("STANDARD")}
-                      className={`py-2 px-3 rounded-xl text-xs font-black uppercase transition-all text-center ${
-                        selectedDelivery === "STANDARD"
-                          ? "bg-slate-900 text-white shadow-xs"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-800"
-                      }`}
-                    >
-                      STANDARD (2H FREE HOLD)
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedDelivery("EXPRESS")}
-                      className={`py-2 px-3 rounded-xl text-xs font-black uppercase transition-all text-center ${
-                        selectedDelivery === "EXPRESS"
-                          ? "bg-slate-900 text-white shadow-xs"
-                          : "bg-slate-100 hover:bg-slate-200 text-slate-800"
-                      }`}
-                    >
-                      EXPRESS PICKUP
-                    </button>
-                  </div>
-                </div>
-
-                {/* Action CTA Button */}
-                <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setHoldSuccessToast(true);
-                      setTimeout(() => {
-                        setHoldSuccessToast(false);
-                        setSelectedProduct(null);
-                        router.push(`/orders?heldMedicine=${encodeURIComponent(selectedProduct.name)}`);
-                      }, 1000);
-                    }}
-                    className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
-                  >
-                    <span>{holdSuccessToast ? "STOCK RESERVED! REDIRECTING..." : "LOCK STOCK & HOLD (NO PREPAYMENT)"}</span>
-                  </button>
-                </div>
-
-              </div>
-
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Emergency Modal */}
       <MedicineEmergencyModal

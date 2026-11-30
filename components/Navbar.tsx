@@ -23,7 +23,6 @@ import {
   ArrowRight,
   Sparkles,
   Pill,
-  ShoppingBag,
 } from "lucide-react";
 
 export function Navbar() {
@@ -97,22 +96,20 @@ export function Navbar() {
       <header className="sticky top-0 z-40 bg-white border-b border-slate-200/90 shadow-2xs transition-all">
         <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12">
           <div className="flex items-center justify-between h-16 sm:h-20 gap-3">
-            
+
             {/* 1. LEFT NAVIGATION LINKS (Minimalist Editorial Typography) */}
             <nav className="hidden lg:flex items-center gap-6 xl:gap-8 text-xs font-black tracking-widest uppercase text-slate-800">
               <Link
                 href="/"
-                className={`hover:text-health-700 transition-colors ${
-                  pathname === "/" ? "text-health-700 underline underline-offset-8" : ""
-                }`}
+                className={`hover:text-health-700 transition-colors ${pathname === "/" ? "text-health-700 underline underline-offset-8" : ""
+                  }`}
               >
                 {language === "hi" ? "होम" : "HOME"}
               </Link>
               <Link
                 href="/search"
-                className={`hover:text-health-700 transition-colors ${
-                  pathname === "/search" ? "text-health-700 underline underline-offset-8" : ""
-                }`}
+                className={`hover:text-health-700 transition-colors ${pathname === "/search" ? "text-health-700 underline underline-offset-8" : ""
+                  }`}
               >
                 {language === "hi" ? "दवा खोज" : "FIND MEDICINES"}
               </Link>
@@ -122,15 +119,13 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={() => setSpecialOffersOpen(!specialOffersOpen)}
-                  className={`inline-flex items-center gap-1.5 uppercase hover:text-health-700 transition-colors font-black ${
-                    specialOffersOpen ? "text-health-700" : ""
-                  }`}
+                  className={`inline-flex items-center gap-1.5 uppercase hover:text-health-700 transition-colors font-black ${specialOffersOpen ? "text-health-700" : ""
+                    }`}
                 >
                   <span>{language === "hi" ? "जन औषधि ऑफर्स" : "SPECIAL OFFERS"}</span>
                   <ChevronDown
-                    className={`w-3.5 h-3.5 transition-transform ${
-                      specialOffersOpen ? "rotate-180" : ""
-                    }`}
+                    className={`w-3.5 h-3.5 transition-transform ${specialOffersOpen ? "rotate-180" : ""
+                      }`}
                   />
                 </button>
 
@@ -233,17 +228,15 @@ export function Navbar() {
 
               <Link
                 href="/prescription"
-                className={`hover:text-health-700 transition-colors ${
-                  pathname === "/prescription" ? "text-health-700 underline underline-offset-8" : ""
-                }`}
+                className={`hover:text-health-700 transition-colors ${pathname === "/prescription" ? "text-health-700 underline underline-offset-8" : ""
+                  }`}
               >
                 {language === "hi" ? "पर्चा स्कैन" : "SCAN RX"}
               </Link>
               <Link
                 href="/schemes"
-                className={`hover:text-health-700 transition-colors ${
-                  pathname === "/schemes" ? "text-health-700 underline underline-offset-8" : ""
-                }`}
+                className={`hover:text-health-700 transition-colors ${pathname === "/schemes" ? "text-health-700 underline underline-offset-8" : ""
+                  }`}
               >
                 {language === "hi" ? "योजनाएं" : "SCHEMES"}
               </Link>
@@ -261,7 +254,7 @@ export function Navbar() {
 
             {/* 3. RIGHT NAVIGATION: Search, Emergency SOS, Language, Profile/Sign In */}
             <div className="hidden md:flex items-center gap-3 xl:gap-4 text-xs font-black tracking-widest uppercase text-slate-800">
-              
+
               <Link
                 href="/search"
                 className="hover:text-health-700 transition-colors inline-flex items-center gap-1"
@@ -294,11 +287,10 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={toggleLargeText}
-                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${
-                    isLargeText
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                  }`}
+                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${isLargeText
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
+                    }`}
                   title={isLargeText ? "Normal text size" : "Large text size (A+)"}
                   aria-label="Toggle large text mode"
                 >
@@ -307,11 +299,10 @@ export function Navbar() {
                 <button
                   type="button"
                   onClick={toggleHighContrast}
-                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${
-                    isHighContrast
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                  }`}
+                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${isHighContrast
+                    ? "bg-slate-900 text-white shadow-xs"
+                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
+                    }`}
                   title={isHighContrast ? "Normal contrast" : "High contrast mode"}
                   aria-label="Toggle high contrast mode"
                 >
@@ -321,16 +312,6 @@ export function Navbar() {
 
               {/* Language Switcher */}
               <LanguageToggle />
-
-              {/* Active Holds / Cart (Exact match to CART (04) in Image 1) */}
-              <Link
-                href="/orders"
-                className="hover:text-health-700 transition-colors inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-900 border border-slate-200 font-mono text-[11px]"
-                title="Active 2-Hour Stock Holds"
-              >
-                <ShoppingBag className="w-3.5 h-3.5 text-health-700" />
-                <span>HOLD (02)</span>
-              </Link>
 
               {/* USER AUTH: Profile Dropdown when logged in, or Sign In Button when guest */}
               {isLoggedIn && currentUser ? (
