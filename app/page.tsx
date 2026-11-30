@@ -287,7 +287,7 @@ export default function LandingPage() {
           />
           <MedicineBottle
             name="MedRelief"
-            tagline="DawaaSetu"
+            tagline="Dawa-AI"
             salt="Paracetamol 650mg"
             rotation={0}
             size="large"
@@ -618,7 +618,7 @@ export default function LandingPage() {
 
           <div className="hidden sm:flex items-center gap-2 text-xs font-black text-slate-900 uppercase">
             <span>Social Media</span>
-            <span className="text-health-700">@dawaasetu.up</span>
+            <span className="text-health-700">@dawa-ai.up</span>
           </div>
         </div>
 
@@ -659,55 +659,36 @@ export default function LandingPage() {
               </span>
             </div>
             <span className="text-[10px] font-black uppercase text-health-700">
-              dawaasetu.up.gov.in
+              dawa-ai.up.gov.in
             </span>
           </div>
         </div>
       </section>
 
       {/* =========================================================================
-          7. EDITORIAL FOOTER CALLOUT (Exact Replica of Lime Footer in Image 2)
+          7. "HAND US THE SCRIPT" CALLOUT CARD (From Image 2)
          ========================================================================= */}
-      <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
-        
-        {/* Left: Huge Architectural DAWAASETU Wordmark */}
-        <div className="md:col-span-7 rounded-3xl p-8 sm:p-12 bg-[#f4f7d9] border border-lime-200 flex flex-col justify-between min-h-[220px]">
-          <div className="flex items-center justify-between">
-            <span className="text-xl sm:text-2xl font-black tracking-widest uppercase font-mono text-slate-950">
-              DAWAASETU
-            </span>
-            <span className="text-xs font-bold text-slate-600 uppercase">
-              QUALITY MEDICATIONS DELIVERED TO YOUR DOORSTEP
-            </span>
+      <section className="rounded-3xl p-6 sm:p-10 bg-white border border-slate-200/90 shadow-2xs flex flex-col md:flex-row items-center justify-between gap-6">
+        <div className="space-y-2 max-w-xl">
+          <div className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-900 text-[10px] font-black uppercase tracking-wider">
+            PILLS FOR PATIENTS &bull; GEMINI VISION OCR
           </div>
-
-          <div className="text-5xl sm:text-7xl lg:text-8xl font-black text-slate-950/15 tracking-tighter uppercase font-mono select-none overflow-hidden leading-none pt-6">
-            DAWAASETU
-          </div>
+          <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+            Hand us the script, <br className="hidden sm:inline" /> we&apos;ll handle the rest.
+          </h3>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Upload any handwritten doctor prescription. Dawa-AI extracts active pharmaceutical ingredients and lists 85% cheaper Jan Aushadhi alternatives in 15 seconds.
+          </p>
         </div>
 
-        {/* Right: "Hand us the script" prescription CTA card */}
-        <div className="md:col-span-5 rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-900 text-[10px] font-black uppercase tracking-wider">
-              PILLS FOR PATIENTS
-            </div>
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
-              Hand us the script, <br /> we&apos;ll handle the rest.
-            </h3>
-            <p className="text-xs text-slate-500 leading-relaxed">
-              Upload any handwritten doctor prescription. Our Gemini Vision AI extracts active ingredients and lists 85% cheaper Jan Aushadhi alternatives in 15 seconds.
-            </p>
-          </div>
-
+        <div className="shrink-0 w-full sm:w-auto">
           <Link
             href="/prescription"
-            className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest text-center transition-all"
+            className="w-full sm:w-auto px-8 py-4 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest text-center inline-block transition-all shadow-md active:scale-95"
           >
             UPLOAD PRESCRIPTION &rarr;
           </Link>
         </div>
-
       </section>
 
       {/* Emergency Modal */}

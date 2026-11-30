@@ -357,25 +357,25 @@ export default function ShopUploadBillPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-28">
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-health-900 via-health-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Header Banner (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#d2f4d6] rounded-3xl p-6 sm:p-8 text-slate-950 border border-emerald-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 bg-health-700/60 border border-health-500/40 px-3 py-1 rounded-full text-xs font-semibold text-teal-200">
-            <Sparkles className="w-3.5 h-3.5 text-emerald-300" />
-            AI Purchase Bill OCR &amp; Stock Sync
+          <div className="inline-flex items-center gap-2 bg-white/80 border border-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider text-slate-900">
+            <Sparkles className="w-3.5 h-3.5 text-slate-900" />
+            AI Purchase Bill OCR &bull; Dawa-AI Engine
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
-            Chemist Bill Upload &amp; Inventory Management
+          <h1 className="text-2xl sm:text-4xl font-black font-mono uppercase tracking-tight text-slate-950">
+            INVOICE OCR &amp; STOCK SYNC
           </h1>
-          <p className="text-teal-100/90 text-xs sm:text-sm leading-relaxed">
+          <p className="text-slate-700 font-semibold text-xs sm:text-sm leading-relaxed">
             Extract wholesale invoices with Gemini Vision, fuzzy-match products against DPCO price ceilings, apply store margin, and sync stock in 30 seconds.
           </p>
         </div>
 
         {/* Target Store Selector */}
-        <div className="bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/20 shrink-0 text-xs space-y-1 min-w-[260px]">
-          <label className="block font-bold text-teal-200 uppercase tracking-wider">
-            Target Pharmacy:
+        <div className="bg-white p-4 rounded-2xl border border-emerald-200 shrink-0 text-xs space-y-1 min-w-[260px] shadow-2xs">
+          <label className="block font-black text-slate-500 uppercase tracking-wider text-[10px]">
+            TARGET PHARMACY:
           </label>
           <select
             value={selectedStoreId}

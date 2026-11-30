@@ -129,19 +129,19 @@ export default function ImpactPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-24">
-      {/* Hero Header */}
-      <div className="bg-gradient-to-r from-health-900 via-health-800 to-teal-900 text-white py-10 sm:py-16 border-b border-health-950 shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-health-800/80 border border-health-500/50 text-health-200 text-xs font-semibold mb-4 shadow-xs">
-            <Award className="w-4 h-4 text-emerald-400" />
-            <span>Uttar Pradesh Community Health &amp; Savings Impact</span>
+      {/* Hero Header (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#d2f4d6] text-slate-950 py-10 sm:py-16 border-b border-emerald-200 shadow-2xs">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-3">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider shadow-xs">
+            <Award className="w-4 h-4 text-emerald-800" />
+            <span>Uttar Pradesh Community Health &bull; Dawa-AI Impact</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight leading-tight">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
             {language === "hi"
-              ? "दवा सेतु जन बचत एवं सामुदायिक प्रभाव"
-              : "DawaaSetu Public Impact & Generic Savings"}
+              ? "दवा-एआई जन बचत एवं सामुदायिक प्रभाव"
+              : "DAWA-AI COMMUNITY IMPACT"}
           </h1>
-          <p className="mt-4 text-sm sm:text-base text-health-100/90 leading-relaxed">
+          <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed max-w-2xl mx-auto">
             {language === "hi"
               ? "उत्तर प्रदेश के नागरिकों को जेनेरिक दवाओं और जन औषधि केंद्रों से जोड़कर दवाओं के भारी खर्च से मुक्ति दिलाने का प्रत्यक्ष प्रमाण।"
               : "Audited out-of-pocket healthcare expense reduction across Lucknow. Real-time verification of generic adoption, pharmacy stock-ins, and citizen savings."}
@@ -413,9 +413,9 @@ export default function ImpactPage() {
                     <TrendingDown className="w-5 h-5 stroke-[2.5]" />
                   </div>
                   <div>
-                    <span className="font-black text-xl text-white tracking-tight">DawaaSetu</span>
+                    <span className="font-black text-xl text-white tracking-tight">Dawa-AI</span>
                     <span className="text-[10px] text-emerald-300 block -mt-1 font-semibold">
-                      दवा सेतु • Uttar Pradesh Healthcare
+                      दवा AI • Uttar Pradesh Healthcare
                     </span>
                   </div>
                 </div>
@@ -436,7 +436,7 @@ export default function ImpactPage() {
                   I saved <span className="text-emerald-300 underline decoration-emerald-400 decoration-wavy">₹1,240</span> on medicines this year
                 </div>
                 <p className="text-xs text-slate-300 max-w-sm mx-auto font-medium">
-                  By discovering certified Jan Aushadhi generic substitutes across local Lucknow pharmacies with DawaaSetu.
+                  By discovering certified Jan Aushadhi generic substitutes across local Lucknow pharmacies with Dawa-AI.
                 </p>
               </div>
 
@@ -460,7 +460,7 @@ export default function ImpactPage() {
               <div className="pt-3 border-t border-emerald-700/50 flex items-center justify-between text-[11px] text-slate-400">
                 <div className="flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>Verified by DawaaSetu AI Platform</span>
+                  <span>Verified by Dawa-AI Platform</span>
                 </div>
                 <span className="font-semibold text-emerald-300">AI Kaushal 2026</span>
               </div>

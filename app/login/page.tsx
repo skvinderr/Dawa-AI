@@ -158,12 +158,12 @@ function LoginContent() {
       <div className="max-w-2xl mx-auto w-full space-y-8">
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-health-100 text-health-800 text-xs font-bold border border-health-200">
-            <Activity className="w-4 h-4 text-health-600" />
-            <span>DawaaSetu Unified Access Portal</span>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-black uppercase tracking-wider border border-slate-200">
+            <Activity className="w-3.5 h-3.5 text-slate-900" />
+            <span>Dawa-AI Unified Access Portal</span>
           </div>
-          <h1 className="text-3xl font-black text-slate-900 tracking-tight">
-            Select Your Role to Sign In
+          <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight font-mono uppercase">
+            Sign In to Dawa-AI
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
             Choose whether you are a citizen seeking affordable medicines, a licensed pharmacist managing orders, or a UP health officer.

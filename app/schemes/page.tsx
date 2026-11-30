@@ -267,23 +267,23 @@ export default function SchemesPage() {
         </div>
       </div>
 
-      {/* Profile Form (Requirement 1) */}
-      <div className="bg-gradient-to-r from-health-900 via-health-800 to-teal-950 rounded-3xl p-6 sm:p-8 text-white shadow-soft-lg space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-white/10 pb-4">
+      {/* Profile Form (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#fef4a7] rounded-3xl p-6 sm:p-8 text-slate-950 border border-amber-300 shadow-2xs space-y-6">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-amber-300/80 pb-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white/10 flex items-center justify-center backdrop-blur-md border border-white/20 text-health-300">
-              <UserCheck className="w-5 h-5" />
+            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center border border-amber-300 text-slate-900 shadow-2xs">
+              <UserCheck className="w-5 h-5 text-slate-900" />
             </div>
             <div>
-              <h2 className="text-base font-extrabold text-white">
+              <h2 className="text-lg font-black font-mono uppercase tracking-tight text-slate-950">
                 {language === "hi"
                   ? "अपनी योजना पात्रता जांचें"
-                  : "Check Your Scheme Eligibility"}
+                  : "CHECK YOUR SCHEME ELIGIBILITY"}
               </h2>
-              <p className="text-xs text-health-200">
+              <p className="text-xs text-slate-700 font-medium">
                 {language === "hi"
                   ? "वैकल्पिक विवरण दर्ज करें — हमारा इंजन नियमों का स्वचालित मूल्यांकन कर पात्रता बताएगा।"
-                  : "All fields are optional — our deterministic engine evaluates rules to show your exact benefits."}
+                  : "All fields are optional — Dawa-AI evaluates rules deterministically against UP health guidelines."}
               </p>
             </div>
           </div>
@@ -291,15 +291,15 @@ export default function SchemesPage() {
           {/* Auto-derived Senior Citizen Badges */}
           <div className="flex items-center gap-2">
             {isSuperSenior ? (
-              <span className="bg-amber-400 text-amber-950 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 animate-pulse">
-                <Sparkles className="w-3.5 h-3.5" />
+              <span className="bg-black text-white text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 animate-pulse">
+                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
                 {language === "hi"
                   ? "70+ वरिष्ठ नागरिक (वय वंदना कवर)"
-                  : "Super Senior 70+ (Vay Vandana Cover)"}
+                  : "Super Senior 70+ (Vay Vandana)"}
               </span>
             ) : isSenior ? (
-              <span className="bg-emerald-400 text-emerald-950 text-[11px] font-extrabold px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5" />
+              <span className="bg-white text-slate-900 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-amber-300 shadow-2xs flex items-center gap-1.5">
+                <Award className="w-3.5 h-3.5 text-slate-900" />
                 {language === "hi"
                   ? "वरिष्ठ नागरिक (60+ आयु)"
                   : "Senior Citizen (60+ Age)"}

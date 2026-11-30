@@ -229,17 +229,17 @@ export default function AdminHeatmapPage() {
         </div>
       )}
 
-      {/* Top Header Banner */}
-      <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Top Header Banner (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#dff5e3] rounded-3xl p-6 md:p-8 border border-emerald-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-red-50 text-red-800 text-xs font-bold px-3 py-1 rounded-full border border-red-200">
+          <div className="inline-flex items-center gap-2 bg-white/80 text-slate-900 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full border border-white">
             <Radio className="w-3.5 h-3.5 text-red-600 animate-pulse" />
-            Public Health &amp; Syndromic Surveillance &bull; Uttar Pradesh
+            Public Health &amp; Syndromic Surveillance &bull; Dawa-AI UP
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
-            Epidemiological Signal &amp; Shortage Map
+          <h1 className="text-2xl md:text-4xl font-black font-mono uppercase tracking-tight text-slate-950">
+            EPIDEMIOLOGICAL SURVEILLANCE &amp; SHORTAGE MAP
           </h1>
-          <p className="text-xs text-slate-500 max-w-2xl">
+          <p className="text-xs font-semibold text-slate-700 max-w-2xl">
             Real-time anomaly detection from aggregated citizen medicine discovery
             searches and pharmacy fulfillment across Lucknow. Identifies disease
             clusters days before hospital admissions.

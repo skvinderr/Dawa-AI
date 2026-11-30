@@ -5,7 +5,7 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
-  title: "DawaaSetu (दवा सेतु) | AI Medicine & Jan Aushadhi Discovery (UP)",
+  title: "Dawa-AI (दवा AI) | AI Medicine & Jan Aushadhi Discovery (UP)",
   description:
     "AI-powered medicine discovery platform for citizens of Uttar Pradesh. Find nearby pharmacy availability, Jan Aushadhi generic alternatives, and UP health schemes.",
 };

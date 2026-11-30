@@ -245,7 +245,7 @@ export function Navbar() {
             {/* 2. CENTER BRAND NAME (Exact PILLS typography aesthetic) */}
             <Link href="/" className="flex items-center gap-2 group shrink-0">
               <span className="font-black text-2xl sm:text-3xl tracking-widest uppercase text-slate-950 group-hover:text-health-800 transition-colors font-mono">
-                DAWAASETU
+                DAWA-AI
               </span>
               <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-slate-900 text-white">
                 UP

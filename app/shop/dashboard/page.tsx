@@ -452,17 +452,17 @@ export default function ShopDashboardPage() {
         </div>
       )}
 
-      {/* Header Banner & Store Selector */}
-      <div className="bg-white rounded-3xl p-6 md:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
+      {/* Header Banner & Store Selector (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#fef4a7] rounded-3xl p-6 md:p-8 border border-amber-300 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-health-50 text-health-800 text-xs font-bold px-3 py-1 rounded-full border border-health-200">
-            <Store className="w-3.5 h-3.5 text-health-600" />
-            Pharmacist &amp; Chemist Portal &bull; Uttar Pradesh
+          <div className="inline-flex items-center gap-2 bg-white/80 text-slate-900 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full border border-white">
+            <Store className="w-3.5 h-3.5 text-slate-900" />
+            Pharmacist &amp; Chemist Portal &bull; Dawa-AI
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+          <h1 className="text-2xl md:text-4xl font-black font-mono uppercase tracking-tight text-slate-950">
             {selectedStore?.name || "Pharmacist Dashboard"}
           </h1>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs font-semibold text-slate-700">
             📍 {selectedStore?.address}, {selectedStore?.area} &bull; 📞 {selectedStore?.phone}
           </p>
         </div>
@@ -670,7 +670,7 @@ export default function ShopDashboardPage() {
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="text-base font-extrabold text-white">
-                  Shopkeeper AI Copilot
+                  Dawa-AI Pharmacist Copilot
                 </h3>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">
                   {copilotSource === "gemini_copilot" ? "Powered by Gemini 2.0 Flash" : "Local Healthcare Rules"}

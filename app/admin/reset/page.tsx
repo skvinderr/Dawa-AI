@@ -100,16 +100,16 @@ export default function AdminResetPage() {
         {/* Header Breadcrumb & Title */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-slate-200 pb-6">
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-purple-100 text-purple-900 border border-purple-300">
-              <Sparkles className="w-3.5 h-3.5 text-purple-700" />
-              <span>Hackathon Evaluation Portal</span>
+            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-slate-100 text-slate-900 border border-slate-200">
+              <Sparkles className="w-3.5 h-3.5 text-slate-900" />
+              <span>Dawa-AI Administration Portal</span>
             </div>
-            <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight">
+            <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight font-mono uppercase">
               {language === "hi"
                 ? "डेमो डेटाबेस रीसेट एवं सिस्टम स्थिति"
-                : "Demo Database Administration & Seed Reset"}
+                : "DEMO DATABASE SEED RESET"}
             </h1>
-            <p className="text-sm text-slate-600">
+            <p className="text-xs sm:text-sm font-semibold text-slate-600">
               {language === "hi"
                 ? "परीक्षण के बाद डेटाबेस को तुरंत मूल स्थिति में लाएं ताकि जज के सामने नया डेमो आसानी से दिया जा सके।"
                 : "Instantly re-establish baseline inventory, clear test hold requests, and ensure outbreak signals are active for live presentations."}
@@ -121,10 +121,10 @@ export default function AdminResetPage() {
               type="button"
               onClick={handleReset}
               disabled={loading}
-              className="inline-flex items-center gap-2 px-6 py-3.5 rounded-2xl bg-gradient-to-r from-purple-700 to-indigo-700 hover:from-purple-800 hover:to-indigo-800 text-white font-black text-sm shadow-md hover:shadow-lg transition-all active:scale-95 disabled:opacity-50"
+              className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest shadow-md transition-all active:scale-95 disabled:opacity-50"
             >
               <RotateCcw className={`w-4 h-4 ${loading ? "animate-spin" : ""}`} />
-              <span>{loading ? "Resetting Demo State..." : "1-Click Demo Reset"}</span>
+              <span>{loading ? "RESETTING DEMO..." : "1-CLICK DEMO RESET"}</span>
             </button>
           </div>
         </div>

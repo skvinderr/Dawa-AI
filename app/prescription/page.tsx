@@ -284,24 +284,24 @@ export default function PrescriptionUploadPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
-      {/* Top Banner */}
-      <div className="bg-gradient-to-r from-health-800 via-health-700 to-teal-800 text-white py-8 sm:py-12 border-b border-health-900 shadow-sm">
+      {/* Top Banner (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#c5ddf5] text-slate-950 py-8 sm:py-12 border-b border-blue-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-health-900/60 border border-health-500/50 text-health-200 text-xs font-semibold mb-3">
-                <Sparkles className="w-3.5 h-3.5 text-health-400" />
-                <span>Multimodal Vision OCR • Gemini 2.0 Flash</span>
+            <div className="space-y-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-slate-900" />
+                <span>Multimodal Vision OCR &bull; Dawa-AI Vision Engine</span>
               </div>
-              <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
+              <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
                 {language === "hi"
                   ? "डॉक्टर का पर्चा AI स्कैन करें"
-                  : "AI Prescription OCR & Discovery"}
+                  : "AI PRESCRIPTION SCANNER"}
               </h1>
-              <p className="mt-2 text-sm sm:text-base text-health-100/90 max-w-2xl">
+              <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-2xl">
                 {language === "hi"
                   ? "पर्चे की फोटो अपलोड करें। AI डॉक्टर की लिखावट पहचानकर नजदीकी मेडिकल स्टोर में लाइव स्टॉक और 80% तक सस्ते जन औषधि विकल्प ढूंढेगा।"
-                  : "Upload or photograph any doctor prescription. Gemini AI transcribes medicines, cross-checks active salts, and finds the nearest store with maximum stock & Jan Aushadhi savings."}
+                  : "Upload any handwritten doctor prescription. Dawa-AI transcribes active salts, verifies CDSCO bioequivalence, and locks 85% cheaper Jan Aushadhi alternatives."}
               </p>
             </div>
 
@@ -310,10 +310,10 @@ export default function PrescriptionUploadPage() {
               <button
                 type="button"
                 onClick={handleLoadSample}
-                className="px-4 py-2.5 rounded-2xl bg-white text-health-800 hover:bg-health-50 font-bold text-sm shadow-md transition-all flex items-center gap-2 group"
+                className="px-6 py-3 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest shadow-md transition-all active:scale-95 flex items-center gap-2 group"
               >
-                <Sparkles className="w-4 h-4 text-health-600 group-hover:rotate-12 transition-transform" />
-                <span>{language === "hi" ? "डेमो पर्चा लोड करें" : "Try Sample Rx"}</span>
+                <Sparkles className="w-4 h-4 text-white group-hover:rotate-12 transition-transform" />
+                <span>{language === "hi" ? "डेमो पर्चा लोड करें" : "TRY SAMPLE RX"}</span>
               </button>
             </div>
           </div>

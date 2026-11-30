@@ -96,23 +96,23 @@ function SearchContent() {
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-20">
-      {/* Search Header Banner */}
-      <div className="bg-gradient-to-r from-health-800 via-health-700 to-teal-800 text-white py-8 sm:py-12 border-b border-health-900 shadow-sm">
+      {/* Search Header Banner (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#c5ddf5] text-slate-950 py-8 sm:py-12 border-b border-blue-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-health-900/60 border border-health-500/50 text-health-200 text-xs font-semibold mb-3">
-              <Pill className="w-3.5 h-3.5 text-health-400" />
-              <span>Real-Time Lucknow Pharmacy Stock &amp; Substitutes</span>
+          <div className="max-w-3xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+              <Pill className="w-3.5 h-3.5 text-slate-900" />
+              <span>Real-Time Lucknow Pharmacy Stock &bull; Dawa-AI Engine</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
               {language === "hi"
                 ? "दवा खोजें एवं जन औषधि विकल्प"
-                : "Find Medicines & Jan Aushadhi Substitutes"}
+                : "FIND MEDICINES & GENERICS"}
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-health-100/90">
+            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl">
               {language === "hi"
                 ? "ब्रांडेड दवाओं की लाइव उपलब्धता जांचें और 85% तक सस्ते सरकारी जन औषधि विकल्पों की तुलना करें।"
-                : "Check store inventory, fair price-per-unit comparisons, and DPCO ceiling prices across Lucknow."}
+                : "Check real-time pharmacy stock, DPCO ceiling prices, and exact salt-matched 85% cheaper Jan Aushadhi generic substitutes across Lucknow."}
             </p>
           </div>
 
@@ -125,11 +125,11 @@ function SearchContent() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search brand, salt, or disease (e.g. Paracetamol, Augmentin, Metformin)..."
-                className="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-white text-slate-900 placeholder:text-slate-400 shadow-lg text-sm sm:text-base font-medium focus:outline-none focus:ring-2 focus:ring-health-400"
+                className="w-full pl-12 pr-28 py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-md text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-slate-200"
               />
               <button
                 type="submit"
-                className="absolute right-2 px-4 py-2 rounded-xl bg-health-600 hover:bg-health-700 text-white font-bold text-xs sm:text-sm shadow-sm transition-colors"
+                className="absolute right-2 px-6 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
               >
                 Search
               </button>
@@ -140,10 +140,10 @@ function SearchContent() {
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
         {/* Area Filter Chips */}
-        <div className="bg-white rounded-2xl p-3 border border-slate-200 shadow-soft mb-6 flex items-center gap-2 overflow-x-auto">
-          <div className="flex items-center gap-1.5 text-xs font-bold text-slate-500 uppercase tracking-wider shrink-0 pl-2">
-            <MapPin className="w-4 h-4 text-health-600" />
-            <span>Lucknow Area:</span>
+        <div className="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200 shadow-2xs mb-6 flex items-center gap-2 overflow-x-auto">
+          <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-400 uppercase tracking-widest shrink-0 pl-2">
+            <MapPin className="w-4 h-4 text-slate-900" />
+            <span>LUCKNOW AREA:</span>
           </div>
           <div className="flex items-center gap-1.5">
             {areas.map((area) => (
@@ -151,10 +151,11 @@ function SearchContent() {
                 key={area}
                 type="button"
                 onClick={() => handleAreaChange(area)}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all ${selectedArea === area
-                  ? "bg-health-600 text-white shadow-sm"
-                  : "bg-slate-100 text-slate-600 hover:bg-slate-200"
-                  }`}
+                className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider whitespace-nowrap transition-all ${
+                  selectedArea === area
+                    ? "bg-black text-white shadow-xs"
+                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
+                }`}
               >
                 {area}
               </button>

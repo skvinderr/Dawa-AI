@@ -96,37 +96,37 @@ export default function CitizenDashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24">
-      {/* Personalized Welcome Header */}
-      <div className="bg-gradient-to-r from-health-900 via-health-800 to-teal-900 rounded-3xl p-6 sm:p-8 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl">
-          <div className="inline-flex items-center gap-2 bg-health-700/60 backdrop-blur-sm border border-health-500/40 px-3 py-1 rounded-full text-xs font-semibold text-teal-200">
-            <User className="w-3.5 h-3.5 text-emerald-300" />
-            <span>Citizen Health &amp; Medicine Hub &bull; Lucknow, UP</span>
+      {/* Personalized Welcome Header (Clean Editorial PILLS aesthetic) */}
+      <div className="bg-[#c5ddf5] rounded-3xl p-6 sm:p-10 text-slate-950 border border-blue-200/90 shadow-2xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-3 max-w-2xl z-10">
+          <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider text-slate-900">
+            <User className="w-3.5 h-3.5 text-slate-900" />
+            <span>Citizen Health &amp; Medicine Hub &bull; Dawa-AI UP</span>
           </div>
 
-          <h1 className="text-2xl sm:text-4xl font-extrabold tracking-tight">
+          <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
             Welcome, {user.name}
           </h1>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs text-teal-100">
-            <span className="bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800">
+            <span className="bg-white/80 px-3 py-1 rounded-full border border-blue-200">
               {user.age} Years &bull; {user.category}
             </span>
-            <span className="bg-white/10 px-2.5 py-1 rounded-lg border border-white/20">
+            <span className="bg-white/80 px-3 py-1 rounded-full border border-blue-200">
               Condition: {user.condition}
             </span>
           </div>
         </div>
 
         {/* Lifetime Savings Card */}
-        <div className="bg-white/10 backdrop-blur-md p-5 rounded-2xl border border-white/20 shrink-0 text-left md:text-right space-y-1">
-          <div className="text-xs font-bold text-teal-200 uppercase tracking-wider">
-            Your Lifetime Medicine Savings
+        <div className="bg-white rounded-3xl p-6 border border-blue-200/80 shrink-0 text-left md:text-right space-y-1 shadow-sm z-10">
+          <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+            YOUR LIFETIME MEDICINE SAVINGS
           </div>
-          <div className="text-3xl font-black text-emerald-300">
+          <div className="text-3xl sm:text-4xl font-black text-emerald-700 font-mono">
             ₹{user.savedTotal.toLocaleString("en-IN")}
           </div>
-          <p className="text-[11px] text-teal-100">Saved by choosing Jan Aushadhi &amp; Generics</p>
+          <p className="text-[11px] text-slate-600 font-semibold">Saved by choosing Jan Aushadhi &amp; Generics</p>
         </div>
       </div>
 

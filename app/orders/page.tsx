@@ -276,18 +276,18 @@ export default function OrdersPage() {
         />
       )}
 
-      {/* Header Banner */}
-      <div className="bg-gradient-to-r from-health-800 via-health-700 to-teal-800 text-white py-8 sm:py-12 border-b border-health-900 shadow-sm">
+      {/* Header Banner (Clean Editorial PILLS Aesthetic) */}
+      <div className="bg-[#d2f4d6] text-slate-950 py-8 sm:py-12 border-b border-emerald-200 shadow-2xs">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-health-900/60 border border-health-500/50 text-health-200 text-xs font-semibold mb-3">
-              <ShoppingBag className="w-3.5 h-3.5 text-health-400" />
-              <span>Direct Pharmacy Hold &amp; 2-Hour Reserves (Lucknow)</span>
+          <div className="max-w-3xl space-y-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+              <ShoppingBag className="w-3.5 h-3.5 text-slate-900" />
+              <span>Direct Pharmacy Hold &bull; 2-Hour Zero Prepayment Lock</span>
             </div>
-            <h1 className="text-2xl sm:text-4xl font-black tracking-tight">
-              {language === "hi" ? "दवा रिजर्वेशन एवं बचत गणना" : "Cart, 2-Hour Holds & Orders"}
+            <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
+              {language === "hi" ? "दवा रिजर्वेशन एवं बचत गणना" : "MY 2-HOUR HOLDS & CART"}
             </h1>
-            <p className="mt-2 text-sm sm:text-base text-health-100/90 leading-relaxed">
+            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl">
               Lock in your prescribed medicines with zero prepayment. Guaranteed 2-hour hold timer protects stock while you travel to the counter or await express delivery.
             </p>
           </div>
