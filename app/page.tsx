@@ -12,8 +12,6 @@ import {
   FileText,
   ShieldCheck,
   ShieldAlert,
-  MapPin,
-  Sparkles,
   ArrowRight,
   TrendingDown,
   Building2,
@@ -26,23 +24,135 @@ import {
   AlertTriangle,
   Zap,
   PhoneCall,
-  Check,
   ChevronRight,
-  HeartPulse,
   Pill,
   Award,
-  Stethoscope,
-  Users,
-  Building,
-  ExternalLink,
-  Info,
+  Sparkles,
+  ArrowUpRight,
+  QrCode,
+  Heart,
+  ShoppingBag,
 } from "lucide-react";
 
+/* ------------------------------------------------------------------
+   REALISTIC MEDICINE BOTTLE COMPONENT (Matches the user's inspiration)
+   ------------------------------------------------------------------ */
+function MedicineBottle({
+  name = "MedRelief",
+  tagline = "Jan Aushadhi Generic",
+  salt = "Telmisartan 40mg",
+  rotation = 0,
+  size = "normal",
+  labelBg = "bg-white",
+}: {
+  name?: string;
+  tagline?: string;
+  salt?: string;
+  rotation?: number;
+  size?: "small" | "normal" | "large";
+  labelBg?: string;
+}) {
+  const scale = size === "small" ? "w-24 h-36" : size === "large" ? "w-44 h-64" : "w-32 sm:w-36 h-48 sm:h-52";
+  const capWidth = size === "small" ? "w-14 h-5" : size === "large" ? "w-24 h-8" : "w-18 sm:w-20 h-7";
+
+  return (
+    <div
+      className={`relative ${scale} flex flex-col items-center justify-center transition-transform duration-500 hover:scale-105`}
+      style={{ transform: `rotate(${rotation}deg)` }}
+    >
+      {/* 1. White ribbed screw cap */}
+      <div
+        className={`${capWidth} bg-white rounded-t-lg border-2 border-slate-300 shadow-sm z-20 flex justify-around items-center px-1 overflow-hidden`}
+      >
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+        <div className="w-0.5 h-full bg-slate-200" />
+      </div>
+
+      {/* 2. Bottle neck */}
+      <div className="w-14 sm:w-16 h-3 bg-amber-900/90 border-x-2 border-amber-950 z-10" />
+
+      {/* 3. Cylindrical Amber Glass Body */}
+      <div className="w-full flex-1 rounded-2xl bg-gradient-to-r from-amber-800 via-amber-900 to-amber-950 border-2 border-amber-950 shadow-[0_20px_35px_-8px_rgba(0,0,0,0.35)] relative overflow-hidden flex items-center justify-center p-2">
+        {/* Glass gloss highlight reflection */}
+        <div className="absolute top-0 bottom-0 left-2 w-3 bg-white/20 blur-xs rounded-full pointer-events-none" />
+
+        {/* Paper Label (Crisp editorial typography) */}
+        <div
+          className={`w-full h-full ${labelBg} rounded-lg p-2 flex flex-col justify-between items-center text-center shadow-inner relative z-10`}
+        >
+          {/* Top Brand Name */}
+          <div className="space-y-0.5">
+            <span className="block font-black text-xs sm:text-sm text-slate-900 tracking-tight leading-tight">
+              {name}
+            </span>
+            <span className="block text-[8px] font-bold text-slate-500 uppercase tracking-widest">
+              {tagline}
+            </span>
+          </div>
+
+          {/* Barcode Graphic */}
+          <div className="w-3/4 flex justify-center items-center gap-0.5 py-1">
+            <div className="w-0.5 h-4 bg-slate-900" />
+            <div className="w-1 h-4 bg-slate-900" />
+            <div className="w-0.5 h-4 bg-slate-900" />
+            <div className="w-1.5 h-4 bg-slate-900" />
+            <div className="w-0.5 h-4 bg-slate-900" />
+            <div className="w-1 h-4 bg-slate-900" />
+            <div className="w-0.5 h-4 bg-slate-900" />
+            <div className="w-1 h-4 bg-slate-900" />
+            <div className="w-0.5 h-4 bg-slate-900" />
+          </div>
+
+          {/* Bottom active salt & count */}
+          <div className="text-[7px] sm:text-[8px] font-bold text-slate-700 leading-tight">
+            <span>{salt}</span>
+            <span className="block text-[6px] text-slate-400 font-mono mt-0.5">
+              60 TABLETS · CERTIFIED
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------
+   PILL CAPSULE 3D ICON CHIP COMPONENT
+   ------------------------------------------------------------------ */
+function PillChip({ color }: { color: string }) {
+  return (
+    <div className={`w-8 h-8 rounded-xl ${color} flex items-center justify-center shrink-0 shadow-2xs`}>
+      <div className="w-4 h-6 rounded-full border border-black/10 flex flex-col overflow-hidden rotate-45 shadow-xs">
+        <div className="w-full h-1/2 bg-white" />
+        <div className="w-full h-1/2 bg-current opacity-80" />
+      </div>
+    </div>
+  );
+}
+
 export default function LandingPage() {
-  const { t, language, setRole, isLoggedIn, currentUser } = useTranslation();
+  const { language, setRole } = useTranslation();
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [emergencyModalOpen, setEmergencyModalOpen] = useState(false);
+  const [selectedProduct, setSelectedProduct] = useState<{
+    category: string;
+    name: string;
+    brandEquivalent: string;
+    price: number;
+    mrp: number;
+    savings: string;
+    salt: string;
+    query: string;
+  } | null>(null);
+  const [selectedTabCount, setSelectedTabCount] = useState<"30 TAB" | "60 TAB" | "90 TAB">("60 TAB");
+  const [selectedDelivery, setSelectedDelivery] = useState<"STANDARD" | "EXPRESS">("STANDARD");
+  const [holdSuccessToast, setHoldSuccessToast] = useState(false);
 
   const handleSearchSubmit = (query: string) => {
     const q = query.trim() || searchQuery.trim();
@@ -53,425 +163,292 @@ export default function LandingPage() {
     }
   };
 
-  const handleSelectRole = (
-    role: "citizen" | "shopkeeper" | "admin",
-    redirectPath: string
-  ) => {
-    setRole(role);
-    router.push(redirectPath);
-  };
-
-  const popularMedicines = [
-    { name: "Paracetamol 650mg", brand: "Dolo 650", query: "Paracetamol" },
-    { name: "Telmisartan 40mg", brand: "Telma 40", query: "Telmisartan" },
-    { name: "Pantoprazole 40mg", brand: "Pan 40", query: "Pantoprazole" },
-    { name: "Metformin 500mg SR", brand: "Glycomet 500", query: "Metformin" },
-    { name: "Azithromycin 500mg", brand: "Azithral 500", query: "Azithromycin" },
+  const categories = [
+    { name: "Diabetes Care", query: "Metformin", chipColor: "bg-blue-100 text-blue-600" },
+    { name: "Vitamins & Supplements", query: "Vitamin", chipColor: "bg-amber-100 text-amber-600" },
+    { name: "Pain Relief", query: "Paracetamol", chipColor: "bg-emerald-100 text-emerald-600" },
+    { name: "Allergy & Cold", query: "Cetirizine", chipColor: "bg-yellow-100 text-yellow-600" },
+    { name: "Skin Care Treatments", query: "Skin", chipColor: "bg-teal-100 text-teal-600" },
+    { name: "Mental Wellness", query: "Wellness", chipColor: "bg-indigo-100 text-indigo-600" },
+    { name: "Bone & Joint Support", query: "Calcium", chipColor: "bg-rose-100 text-rose-600" },
   ];
 
-  const categories = [
+  const products = [
     {
-      name: language === "hi" ? "बुखार, खांसी व सर्दी" : "Fever & Infection",
-      example: "Paracetamol, Cetirizine, Dolo",
-      icon: "🌡️",
-      query: "Paracetamol",
-    },
-    {
-      name: language === "hi" ? "ब्लड प्रेशर (BP) व हृदय" : "Blood Pressure & Heart",
-      example: "Telmisartan, Amlodipine, Telma",
-      icon: "🩸",
+      category: "HYPERTENSION",
+      name: "Telmisartan 40mg",
+      brandEquivalent: "Telma 40 Generic",
+      price: 18.0,
+      mrp: 145.0,
+      savings: "88%",
+      salt: "Telmisartan IP 40mg",
       query: "Telmisartan",
     },
     {
-      name: language === "hi" ? "शुगर व डायबिटीज केयर" : "Diabetes & Sugar Care",
-      example: "Metformin, Glimepiride, Glycomet",
-      icon: "🩺",
+      category: "FEVER & PAIN",
+      name: "Paracetamol 650mg",
+      brandEquivalent: "Dolo 650 Generic",
+      price: 11.0,
+      mrp: 34.0,
+      savings: "68%",
+      salt: "Paracetamol IP 650mg",
+      query: "Paracetamol",
+    },
+    {
+      category: "DIABETES CARE",
+      name: "Metformin 500mg SR",
+      brandEquivalent: "Glycomet Generic",
+      price: 14.0,
+      mrp: 65.0,
+      savings: "78%",
+      salt: "Metformin Hydrochloride 500mg",
       query: "Metformin",
     },
     {
-      name: language === "hi" ? "गैस, एसिडिटी व पाचन" : "Acidity & Digestion",
-      example: "Pantoprazole, Omeprazole, Pan 40",
-      icon: "🫀",
+      category: "GASTRO & ACIDITY",
+      name: "Pantoprazole 40mg",
+      brandEquivalent: "Pan 40 Generic",
+      price: 22.0,
+      mrp: 120.0,
+      savings: "82%",
+      salt: "Pantoprazole Sodium 40mg",
       query: "Pantoprazole",
     },
     {
-      name: language === "hi" ? "एंटीबायोटिक दवाएं" : "Antibiotics",
-      example: "Azithromycin, Augmentin 625",
-      icon: "💊",
+      category: "ANTIBACTERIAL",
+      name: "Azithromycin 500mg",
+      brandEquivalent: "Azithral Generic",
+      price: 48.0,
+      mrp: 135.0,
+      savings: "64%",
+      salt: "Azithromycin IP 500mg",
       query: "Azithromycin",
     },
     {
-      name: language === "hi" ? "दर्द व सूजन निवारक" : "Pain & Orthopedic",
-      example: "Diclofenac, Aceclofenac",
-      icon: "🩹",
-      query: "Diclofenac",
-    },
-  ];
-
-  const priceComparisons = [
-    {
-      medicine: "Telmisartan 40mg (10 tabs)",
-      use: language === "hi" ? "रक्तचाप (High BP)" : "Hypertension / BP",
-      brandedName: "Telma 40",
-      brandedPrice: 145,
-      janAushadhiPrice: 18,
-      savingsPercent: 88,
-      image: "https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=400&q=80",
+      category: "ANTIBIOTIC",
+      name: "Amoxyclav 625 Duo",
+      brandEquivalent: "Augmentin Generic",
+      price: 58.0,
+      mrp: 210.0,
+      savings: "72%",
+      salt: "Amoxicillin + Clavulanate",
+      query: "Amoxyclav",
     },
     {
-      medicine: "Pantoprazole 40mg (10 tabs)",
-      use: language === "hi" ? "गैस व एसिडिटी" : "Acidity & GERD",
-      brandedName: "Pan 40",
-      brandedPrice: 120,
-      janAushadhiPrice: 22,
-      savingsPercent: 82,
-      image: "https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=400&q=80",
+      category: "ALLERGY RELIEF",
+      name: "Cetirizine 10mg",
+      brandEquivalent: "Cetzine Generic",
+      price: 8.5,
+      mrp: 38.0,
+      savings: "77%",
+      salt: "Cetirizine Dihydrochloride",
+      query: "Cetirizine",
     },
     {
-      medicine: "Metformin 500mg SR (10 tabs)",
-      use: language === "hi" ? "टाइप-2 डायबिटीज" : "Type 2 Diabetes",
-      brandedName: "Glycomet 500",
-      brandedPrice: 65,
-      janAushadhiPrice: 14,
-      savingsPercent: 78,
-      image: "https://images.unsplash.com/photo-1576073799736-2313364f33b1?auto=format&fit=crop&w=400&q=80",
-    },
-    {
-      medicine: "Paracetamol 650mg (15 tabs)",
-      use: language === "hi" ? "बुखार एवं दर्द" : "Fever & Pain Relief",
-      brandedName: "Dolo 650",
-      brandedPrice: 34,
-      janAushadhiPrice: 11,
-      savingsPercent: 68,
-      image: "https://images.unsplash.com/photo-1585435557343-3b092031a831?auto=format&fit=crop&w=400&q=80",
+      category: "DEHYDRATION",
+      name: "Oral Rehydration Salts (ORS)",
+      brandEquivalent: "Electral Generic",
+      price: 12.0,
+      mrp: 24.5,
+      savings: "51%",
+      salt: "WHO Formulation ORS",
+      query: "ORS",
     },
   ];
 
   return (
-    <div className="flex flex-col min-h-screen bg-slate-50 text-slate-900 font-sans">
+    <div className="flex flex-col min-h-screen bg-[#f3f4f6] text-slate-900 font-sans p-2 sm:p-4 lg:p-6 space-y-6">
       
       {/* =========================================================================
-          1. HERO SECTION: Clean Clinical Aesthetic with Authentic Doctor / Pharmacy Card
+          1. SKY HERO SECTION: Floating Realistic Medicine Bottles & Clouds
+             (Exact replica of the user's reference image!)
          ========================================================================= */}
-      <section className="relative bg-gradient-to-b from-teal-50/70 via-white to-slate-50 border-b border-slate-200 pt-8 pb-16 lg:pt-14 lg:pb-24 overflow-hidden">
-        
-        {/* Subtle decorative background ring */}
-        <div className="absolute top-0 right-0 -mr-20 -mt-20 w-96 h-96 rounded-full bg-teal-100/40 blur-3xl pointer-events-none" />
-        <div className="absolute bottom-0 left-0 -ml-20 -mb-20 w-80 h-80 rounded-full bg-emerald-100/40 blur-3xl pointer-events-none" />
+      <section className="relative w-full rounded-3xl overflow-hidden bg-cover bg-center min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] p-6 sm:p-10 lg:p-14 flex flex-col justify-between shadow-sm border border-slate-200/80"
+        style={{
+          backgroundImage: `url('https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=1600&q=80')`,
+        }}
+      >
+        {/* Soft daylight sky gradient overlay for perfect contrast */}
+        <div className="absolute inset-0 bg-gradient-to-b from-sky-200/25 via-sky-100/10 to-white/70 pointer-events-none" />
 
-        <div className="w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-            
-            {/* Left Column: Headlines, Search & Prescriptions */}
-            <div className="lg:col-span-7 space-y-6">
-              
-              {/* Trust Badge */}
-              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-teal-100/80 border border-teal-300 text-teal-900 text-xs font-extrabold shadow-2xs">
-                <ShieldCheck className="w-4 h-4 text-teal-700" />
-                <span>
-                  {language === "hi"
-                    ? "उत्तर प्रदेश सरकार · स्वास्थ्य एवं परिवार कल्याण विभाग"
-                    : "Government of Uttar Pradesh · Medical Health Initiative"}
-                </span>
-              </div>
-
-              {/* Headline */}
-              <div className="space-y-3">
-                <h1 className="text-3xl sm:text-5xl lg:text-5xl xl:text-6xl font-black tracking-tight text-slate-950 leading-[1.15]">
-                  {language === "hi" ? (
-                    <>
-                      नजदीकी मेडिकल स्टोर में दवा पाएं,{" "}
-                      <span className="text-health-700">70-85% तक की बचत</span> करें
-                    </>
-                  ) : (
-                    <>
-                      Find Nearby Medicine Stock &amp; Save{" "}
-                      <span className="text-health-700">Up to 85%</span> with Jan Aushadhi
-                    </>
-                  )}
-                </h1>
-
-                <p className="text-slate-600 text-base sm:text-lg font-normal leading-relaxed max-w-2xl">
-                  {language === "hi"
-                    ? "लखनऊ की 30+ सत्यापित फार्मेसी में स्टॉक देखें। डॉक्टर के पर्चे से हूबहू वही साल्ट वाली सस्ती जन औषधि दवाएं खोजें और 2 घंटे के लिए बिना अग्रिम भुगतान होल्ड करें।"
-                    : "Check live in-stock availability across 30+ verified Lucknow chemists. Deterministic generic substitution matches exact salts with doctor-verified clinical safety."}
-                </p>
-              </div>
-
-              {/* Accessible Search Box Card */}
-              <div className="bg-white p-3 sm:p-4 rounded-3xl border-2 border-slate-200/90 shadow-md space-y-3">
-                <div className="flex flex-col sm:flex-row items-stretch gap-2.5">
-                  <div className="flex-1">
-                    <SearchAutocomplete
-                      value={searchQuery}
-                      onChange={setSearchQuery}
-                      onSearch={handleSearchSubmit}
-                      placeholder={
-                        language === "hi"
-                          ? "दवा या साल्ट का नाम लिखें (जैसे Dolo 650, Telma 40, Pan 40)..."
-                          : "Search medicine brand or salt (e.g. Dolo 650, Telma 40, Pan 40)..."
-                      }
-                      size="large"
-                    />
-                  </div>
-                  <div className="flex items-center gap-2 shrink-0">
-                    <button
-                      type="button"
-                      onClick={() => handleSearchSubmit(searchQuery)}
-                      className="flex-1 sm:flex-none px-6 py-3.5 rounded-2xl bg-health-700 hover:bg-health-800 text-white font-extrabold text-sm sm:text-base shadow-sm transition-all flex items-center justify-center gap-2 active:scale-95"
-                    >
-                      <Search className="w-4 h-4 sm:w-5 sm:h-5" />
-                      <span>{language === "hi" ? "खोजें" : "Search"}</span>
-                    </button>
-                    <Link
-                      href="/prescription"
-                      className="px-4 py-3.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition-all flex items-center justify-center gap-1.5 border border-slate-300"
-                      title="Upload Prescription Photo / PDF"
-                    >
-                      <UploadCloud className="w-4 h-4 text-health-700" />
-                      <span className="hidden sm:inline">
-                        {language === "hi" ? "पर्चा स्कैन" : "Scan Rx"}
-                      </span>
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Popular Medicine Pills */}
-                <div className="flex flex-wrap items-center gap-1.5 pt-1 text-xs text-slate-500">
-                  <span className="font-bold text-slate-700">
-                    {language === "hi" ? "लोकप्रिय दवाएं:" : "Trending in Lucknow:"}
-                  </span>
-                  {popularMedicines.map((m) => (
-                    <button
-                      key={m.name}
-                      type="button"
-                      onClick={() => {
-                        setSearchQuery(m.query);
-                        handleSearchSubmit(m.query);
-                      }}
-                      className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-teal-50 hover:text-health-800 text-slate-700 font-medium transition-colors border border-slate-200"
-                    >
-                      {m.brand}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Action Buttons Row */}
-              <div className="flex flex-wrap items-center gap-3 pt-1">
-                <Link
-                  href="/prescription"
-                  className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition-all"
-                >
-                  <FileText className="w-4 h-4" />
-                  <span>{language === "hi" ? "पर्चे की फोटो अपलोड करें" : "Upload Doctor's Prescription"}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={() => setEmergencyModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-red-50 hover:bg-red-100 border border-red-300 text-red-800 font-extrabold text-sm transition-all"
-                >
-                  <span className="w-2 h-2 rounded-full bg-red-600 animate-ping inline-block" />
-                  <AlertTriangle className="w-4 h-4 text-red-600" />
-                  <span>{language === "hi" ? "24x7 आपातकालीन दवा रडार" : "24x7 Emergency Radar"}</span>
-                </button>
-              </div>
-
-            </div>
-
-            {/* Right Column: Authentic Medical Photo Card & Verification Pill */}
-            <div className="lg:col-span-5 relative">
-              <div className="relative mx-auto max-w-md lg:max-w-none">
-                
-                {/* Main Pharmacist / Hospital Visual Card */}
-                <div className="bg-white rounded-3xl p-3 border-2 border-slate-200/90 shadow-xl overflow-hidden">
-                  <div className="relative h-72 sm:h-80 rounded-2xl overflow-hidden bg-slate-100">
-                    <img
-                      src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=800&q=80"
-                      alt="Pharmacist verifying Jan Aushadhi generic medicines in medical store"
-                      className="w-full h-full object-cover object-center"
-                      loading="lazy"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/20 to-transparent" />
-                    
-                    {/* Live Counter Badge */}
-                    <div className="absolute top-3 left-3 bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-full border border-slate-200 shadow-sm flex items-center gap-2">
-                      <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
-                      <span className="text-xs font-bold text-slate-900">
-                        30+ Lucknow Stores Online
-                      </span>
-                    </div>
-
-                    {/* Bottom Caption on Photo */}
-                    <div className="absolute bottom-3 left-3 right-3 text-white space-y-0.5">
-                      <div className="flex items-center gap-1.5 text-xs font-extrabold text-teal-300">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
-                        <span>CDSCO &amp; PMBJP Quality Certified</span>
-                      </div>
-                      <p className="text-xs text-slate-200 line-clamp-1">
-                        PM Jan Aushadhi Kendra, Chowk &amp; Hazratganj Live Stock
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Attached Live Testimonial / Real Saving Pill */}
-                  <div className="p-3 bg-emerald-50/80 rounded-2xl mt-3 border border-emerald-200/80 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-black text-sm shrink-0">
-                        ₹
-                      </div>
-                      <div>
-                        <div className="text-xs font-black text-slate-900">
-                          {language === "hi" ? "दवा बिल में 88% बचत" : "88% Prescription Savings"}
-                        </div>
-                        <div className="text-[11px] text-slate-600">
-                          Telma 40 (₹145) &rarr; Jan Aushadhi (₹18)
-                        </div>
-                      </div>
-                    </div>
-                    <Link
-                      href="/search?q=Telmisartan"
-                      className="text-xs font-black text-emerald-800 hover:text-emerald-950 shrink-0 underline"
-                    >
-                      View &rarr;
-                    </Link>
-                  </div>
-                </div>
-
-                {/* Floating Doctor Endorsement Badge */}
-                <div className="absolute -bottom-6 -left-4 sm:-left-6 bg-white p-3.5 rounded-2xl border-2 border-slate-200 shadow-lg flex items-center gap-3 max-w-[260px]">
-                  <div className="w-10 h-10 rounded-full overflow-hidden bg-slate-200 shrink-0 border border-slate-300">
-                    <img
-                      src="https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=150&q=80"
-                      alt="Doctor portrait"
-                      className="w-full h-full object-cover"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div>
-                    <div className="text-xs font-black text-slate-900 leading-tight">
-                      Dr. A. K. Srivastava
-                    </div>
-                    <div className="text-[10px] text-slate-500 font-medium">
-                      Physician, KGMU Lucknow
-                    </div>
-                    <div className="text-[10px] font-bold text-teal-700 mt-0.5">
-                      &quot;Generics have 100% same salts&quot;
-                    </div>
-                  </div>
-                </div>
-
-              </div>
-            </div>
-
+        {/* Top Floating Pill Tag */}
+        <div className="relative z-10 flex items-center justify-between">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white text-slate-900 text-xs font-black uppercase tracking-wider shadow-2xs">
+            <Sparkles className="w-3.5 h-3.5 text-health-700" />
+            <span>Uttar Pradesh Jan Aushadhi &bull; 85% Lower Cost</span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setEmergencyModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-black uppercase tracking-wider shadow-md hover:bg-red-700 transition-all"
+          >
+            <AlertTriangle className="w-3 h-3 text-white" />
+            <span>24x7 Emergency</span>
+          </button>
         </div>
-      </section>
 
-      {/* =========================================================================
-          2. TRUST & ACCREDITATION BAR
-         ========================================================================= */}
-      <section className="bg-white border-b border-slate-200 py-5 px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-4 text-xs font-bold text-slate-600">
-          <div className="flex items-center gap-2">
-            <Building2 className="w-4 h-4 text-health-700" />
-            <span>PM Bhartiya Janaushadhi Pariyojana (PMBJP)</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>100% CDSCO Verified Generic Chemical Salts</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Award className="w-4 h-4 text-teal-600" />
-            <span>DPCO 2013 Price Ceiling Compliance Monitored</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-amber-600" />
-            <span>Zero-Prepayment 2-Hour Stock Reservation</span>
-          </div>
+        {/* Center: Three Realistic 3D Floating Medicine Bottles */}
+        <div className="relative z-10 flex items-center justify-center gap-4 sm:gap-12 lg:gap-20 py-6 sm:py-10">
+          <MedicineBottle
+            name="Telmisartan"
+            tagline="Jan Aushadhi"
+            salt="BP Control 40mg"
+            rotation={-12}
+            size="normal"
+            labelBg="bg-sky-50"
+          />
+          <MedicineBottle
+            name="MedRelief"
+            tagline="DawaaSetu"
+            salt="Paracetamol 650mg"
+            rotation={0}
+            size="large"
+            labelBg="bg-white"
+          />
+          <MedicineBottle
+            name="Metformin"
+            tagline="Jan Aushadhi"
+            salt="Diabetes SR 500mg"
+            rotation={12}
+            size="normal"
+            labelBg="bg-amber-50"
+          />
         </div>
-      </section>
 
-      {/* =========================================================================
-          3. REAL-TIME STATEWIDE METRICS RIBBON
-         ========================================================================= */}
-      <section className="py-8 bg-slate-50 border-b border-slate-200 px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs text-center space-y-1">
-              <div className="text-2xl sm:text-4xl font-black text-emerald-700">
-                ₹18.45 Lakh+
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-slate-800">
-                {language === "hi" ? "नागरिकों की कुल बचत" : "Verified Citizen Savings"}
-              </div>
-              <p className="text-[11px] text-slate-500">Calculated on Completed Orders</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs text-center space-y-1">
-              <div className="text-2xl sm:text-4xl font-black text-health-700">
-                30+
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-slate-800">
-                {language === "hi" ? "सत्यापित फार्मेसी (लखनऊ)" : "Live Pharmacies in Lucknow"}
-              </div>
-              <p className="text-[11px] text-slate-500">Hazratganj, Chowk, Gomti Nagar</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs text-center space-y-1">
-              <div className="text-2xl sm:text-4xl font-black text-teal-700">
-                1,800+
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-slate-800">
-                {language === "hi" ? "जन औषधि जेनेरिक दवाएं" : "Certified Generic Substitutes"}
-              </div>
-              <p className="text-[11px] text-slate-500">Exact Salt, Form &amp; Strength Match</p>
-            </div>
-
-            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-2xs text-center space-y-1">
-              <div className="text-2xl sm:text-4xl font-black text-purple-700">
-                75
-              </div>
-              <div className="text-xs sm:text-sm font-bold text-slate-800">
-                {language === "hi" ? "यूपी जिले महामारी निगरानी" : "UP Districts Surveillance"}
-              </div>
-              <p className="text-[11px] text-slate-500">Syndromic Early Signal Radar</p>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          4. POPULAR HEALTH CATEGORIES (Clinical & Human Grid)
-         ========================================================================= */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1440px] mx-auto space-y-8">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-          <div className="space-y-1.5">
-            <span className="text-xs font-black uppercase tracking-wider text-health-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-              Therapeutic Salt Categories
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
-              {language === "hi" ? "प्रमुख स्वास्थ्य श्रेणियां" : "Browse by Health Condition"}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
-              Find verified generic substitutes for common chronic and acute treatments.
+        {/* Bottom Hero Bar: Typography & Black Pill Explore Button */}
+        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
+          <div className="max-w-2xl space-y-2">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-slate-950 font-mono leading-none">
+              BRINGING HEALTH TO <br />
+              YOUR DOORSTEP
+            </h1>
+            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg">
+              Exact salt-matched Jan Aushadhi generic substitutes across 30+ verified Lucknow chemists. Lock stock for 2 hours with zero advance payment.
             </p>
           </div>
 
-          <Link
-            href="/search"
-            className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-health-700 hover:text-health-900"
-          >
-            <span>View Full Medicine Catalog (77+ Salts)</span>
-            <ArrowRight className="w-4 h-4" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <Link
+              href="/search"
+              className="px-8 py-4 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs sm:text-sm tracking-widest uppercase shadow-lg transition-all active:scale-95"
+            >
+              EXPLORE
+            </Link>
+            <Link
+              href="/prescription"
+              className="px-6 py-4 rounded-full bg-white hover:bg-slate-50 text-slate-950 font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-slate-300 shadow-sm transition-all"
+            >
+              SCAN RX
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
+          2. THE 3 ICONIC COLOR-BLOCK CARDS (Pastel Blue, Mint Green, Butter Yellow)
+             (Exact replica of Image 1 & Image 2 from user's inspiration!)
+         ========================================================================= */}
+      <section className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6">
+        
+        {/* Card 1: Pastel Blue - Prescription Medicine */}
+        <Link
+          href="/prescription"
+          className="rounded-3xl p-6 sm:p-8 bg-[#c5ddf5] hover:bg-[#b8d6f2] border border-blue-200 shadow-2xs transition-all flex flex-col justify-between h-[340px] sm:h-[400px] group relative overflow-hidden"
+        >
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Prescription <br /> medicine
+            </h2>
+          </div>
+
+          {/* Photo: Hand holding green capsules in palm */}
+          <div className="relative my-auto flex items-center justify-center">
+            <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
+              <img
+                src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80"
+                alt="Hand holding prescription medicine capsules"
+                className="w-full h-full object-cover object-center"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] font-black tracking-wider uppercase text-slate-800 border-t border-blue-300/60 pt-3">
+            <span>OVER 1000+ PRESCRIPTION MEDS AT YOUR FINGERTIPS</span>
+            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
+        </Link>
+
+        {/* Card 2: Pastel Mint Green - Surgical & Emergency */}
+        <div
+          onClick={() => setEmergencyModalOpen(true)}
+          className="rounded-3xl p-6 sm:p-8 bg-[#d2f4d6] hover:bg-[#c6efcb] border border-emerald-200 shadow-2xs transition-all flex flex-col justify-between h-[340px] sm:h-[400px] group relative overflow-hidden cursor-pointer"
+        >
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Surgical <br /> product
+            </h2>
+          </div>
+
+          {/* Photo: Gloved medical hand holding instruments */}
+          <div className="relative my-auto flex items-center justify-center">
+            <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
+              <img
+                src="https://images.unsplash.com/photo-1583912267670-6575ad4736f8?auto=format&fit=crop&w=600&q=80"
+                alt="Gloved medical hand with clinical surgical instruments"
+                className="w-full h-full object-cover object-center"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] font-black tracking-wider uppercase text-slate-800 border-t border-emerald-300/60 pt-3">
+            <span>TRUSTED SURGICAL TOOLS &amp; 24X7 HOSPITAL RADAR</span>
+            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+        {/* Card 3: Pastel Butter Yellow - Supplements & Generics */}
+        <Link
+          href="/search?generic=true"
+          className="rounded-3xl p-6 sm:p-8 bg-[#fef4a7] hover:bg-[#faee92] border border-amber-200 shadow-2xs transition-all flex flex-col justify-between h-[340px] sm:h-[400px] group relative overflow-hidden"
+        >
+          <div className="space-y-1">
+            <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Supplements <br /> &amp; vitamins
+            </h2>
+          </div>
+
+          {/* Photo: Amber bottle spilling golden translucent capsules */}
+          <div className="relative my-auto flex items-center justify-center">
+            <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
+              <img
+                src="https://images.unsplash.com/photo-1550572017-ed240d04c0ec?auto=format&fit=crop&w=600&q=80"
+                alt="Amber bottle with golden translucent vitamin capsules"
+                className="w-full h-full object-cover object-center"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between text-[11px] font-black tracking-wider uppercase text-slate-800 border-t border-amber-300/60 pt-3">
+            <span>ESSENTIAL NUTRIENTS &amp; 85% CHEAPER GENERICS</span>
+            <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
+          </div>
+        </Link>
+
+      </section>
+
+      {/* =========================================================================
+          3. HORIZONTAL CATEGORY PILL BAR (Exact Replica of Image 1 & 2)
+         ========================================================================= */}
+      <section className="bg-white rounded-3xl p-4 sm:p-6 border border-slate-200/90 shadow-2xs space-y-3">
+        <div className="text-xs font-black uppercase tracking-widest text-slate-500 px-2">
+          SELECT HEALTH CATEGORY
+        </div>
+
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-7 gap-3">
           {categories.map((cat) => (
             <button
               key={cat.name}
@@ -480,509 +457,475 @@ export default function LandingPage() {
                 setSearchQuery(cat.query);
                 handleSearchSubmit(cat.query);
               }}
-              className="bg-white p-5 rounded-2xl border border-slate-200 hover:border-health-500 shadow-2xs hover:shadow-md transition-all text-left flex flex-col justify-between space-y-3 group"
+              className="bg-slate-50 hover:bg-slate-100 p-3 rounded-2xl border border-slate-200 flex items-center justify-between gap-2 text-left transition-all group hover:border-slate-400"
             >
-              <div className="text-3xl sm:text-4xl">{cat.icon}</div>
-              <div className="space-y-1">
-                <h3 className="font-extrabold text-sm text-slate-900 group-hover:text-health-700 transition-colors leading-snug">
-                  {cat.name}
-                </h3>
-                <p className="text-[11px] text-slate-500 line-clamp-1">
-                  {cat.example}
-                </p>
-              </div>
-              <div className="text-[11px] font-bold text-health-700 flex items-center gap-1 pt-1">
-                <span>Search</span>
-                <ChevronRight className="w-3 h-3 group-hover:translate-x-1 transition-transform" />
-              </div>
+              <span className="font-extrabold text-xs text-slate-900 group-hover:text-black">
+                {cat.name}
+              </span>
+              <PillChip color={cat.chipColor} />
             </button>
           ))}
         </div>
       </section>
 
       {/* =========================================================================
-          5. REAL PRICE COMPARISON SHOWCASE (Branded vs Jan Aushadhi)
+          4. PRODUCT SHOWCASE GRID (The E-Commerce Medicine Catalog from Image 2)
          ========================================================================= */}
-      <section className="py-14 sm:py-20 bg-slate-100/70 border-y border-slate-200 px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto space-y-10">
+      <section className="space-y-4">
+        <div className="flex items-center justify-between px-2">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-950 font-mono">
+              VERIFIED MEDICINES &bull; REAL LUCKNOW PRICE INDEX
+            </h2>
+            <p className="text-xs text-slate-500 font-medium">
+              100% CDSCO certified bioequivalent chemical salts compared directly with commercial brands.
+            </p>
+          </div>
+
+          <Link
+            href="/search"
+            className="text-xs font-black uppercase tracking-widest text-slate-900 hover:underline"
+          >
+            VIEW ALL (77+) &rarr;
+          </Link>
+        </div>
+
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {products.map((item) => (
+            <div
+              key={item.name}
+              onClick={() => setSelectedProduct(item)}
+              className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-center group cursor-pointer"
+            >
+              <div className="space-y-3">
+                <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left">
+                  {item.category}
+                </div>
+
+                {/* Centered realistic bottle mockup */}
+                <div className="py-2 flex justify-center">
+                  <MedicineBottle
+                    name={item.name.split(" ")[0]}
+                    tagline="Jan Aushadhi"
+                    salt={item.salt.slice(0, 24)}
+                    rotation={0}
+                    size="small"
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <h3 className="font-black text-sm sm:text-base text-slate-950 truncate">
+                    {item.name}
+                  </h3>
+                  <div className="text-[11px] font-semibold text-slate-500">
+                    Vs. {item.brandEquivalent}
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 flex items-center justify-center gap-2">
+                  <span className="text-base sm:text-lg font-black text-slate-950">
+                    ₹{item.price.toFixed(2)}
+                  </span>
+                  <span className="line-through text-xs text-slate-400 font-medium">
+                    ₹{item.mrp.toFixed(2)}
+                  </span>
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[10px] font-black">
+                    -{item.savings}
+                  </span>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  setSelectedProduct(item);
+                }}
+                className="w-full py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-[11px] tracking-wider uppercase transition-all"
+              >
+                HOLD FOR 2H
+              </button>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* =========================================================================
+          5. EDITORIAL BENTO BLOCKS (Sage Green, Sand Cream, Powder Blue - from Image 2)
+         ========================================================================= */}
+      <section className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
+        
+        {/* Left Column: Stacked Cards (Exclusive Pain Relief & RestEase Sleep Support) */}
+        <div className="md:col-span-7 flex flex-col gap-4 sm:gap-6">
           
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div className="space-y-2">
-              <span className="text-xs font-black uppercase tracking-wider text-emerald-800 bg-emerald-100 px-3 py-1 rounded-full border border-emerald-300">
-                Verified Price Index · Lucknow, UP
-              </span>
-              <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
-                {language === "hi"
-                  ? "ब्रांडेड बनाम जन औषधि: वास्तविक बचत तुलना"
-                  : "Branded vs. Jan Aushadhi: Real Price Comparison"}
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 max-w-2xl">
-                Generics share the exact identical active chemical salt, clinical potency, and bioavailability. See how switching reduces family out-of-pocket expenses.
+          {/* Top Card: Sage Green (#dff5e3) */}
+          <div className="rounded-3xl p-6 sm:p-8 bg-[#dff5e3] border border-emerald-200 flex flex-col justify-between min-h-[260px] relative overflow-hidden group">
+            <div className="space-y-2 max-w-xs z-10">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+                Exclusive pain <br /> Relief formula
+              </h3>
+              <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                Fast-acting pain relief for headaches, muscle aches, and fever. 100% bioequivalent generic formulations tested at CDSCO approved labs.
               </p>
             </div>
 
+            <div className="z-10 pt-4">
+              <Link
+                href="/search?q=Paracetamol"
+                className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
+              >
+                EXPLORE
+              </Link>
+            </div>
+
+            {/* Tilted MedRelief bottle on right (exact from Image 2) */}
+            <div className="absolute right-4 bottom-2 pointer-events-none group-hover:scale-105 transition-transform duration-300">
+              <MedicineBottle
+                name="MedRelief"
+                tagline="Jan Aushadhi"
+                salt="Paracetamol 650mg"
+                rotation={12}
+                size="normal"
+              />
+            </div>
+          </div>
+
+          {/* Bottom Card: RestEase Sleep Support (Warm Sand #faf5eb) */}
+          <div className="rounded-3xl p-6 sm:p-8 bg-[#faf5eb] border border-amber-200/70 flex flex-col justify-between min-h-[260px] relative overflow-hidden group">
+            <div className="space-y-2 max-w-xs z-10">
+              <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+                RestEase <br /> Sleep Support
+              </h3>
+              <p className="text-xs text-slate-600 font-medium leading-relaxed">
+                Restful sleep, helping you fall asleep faster and wake up refreshed. Non-habit forming natural sleep remedies and certified supplements.
+              </p>
+            </div>
+
+            <div className="z-10 pt-4">
+              <Link
+                href="/search?q=Melatonin"
+                className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
+              >
+                EXPLORE
+              </Link>
+            </div>
+
+            {/* Hand holding amber bottle with black screw cap (exact from Image 2) */}
+            <div className="absolute right-0 bottom-0 w-44 sm:w-52 h-44 sm:h-48 rounded-tl-3xl overflow-hidden shadow-sm pointer-events-none group-hover:scale-105 transition-transform duration-300">
+              <img
+                src="https://images.unsplash.com/photo-1584017911766-d451b3d0e843?auto=format&fit=crop&w=600&q=80"
+                alt="Hand holding sleep support medicine bottle"
+                className="w-full h-full object-cover"
+                loading="lazy"
+              />
+            </div>
+          </div>
+
+        </div>
+
+        {/* Right Column: Tall Powder Blue Card (Soothing Skin Repair Cream) */}
+        <div className="md:col-span-5 rounded-3xl p-6 sm:p-8 bg-[#daf0ff] border border-sky-200 flex flex-col justify-between min-h-[540px] relative overflow-hidden group">
+          <div className="space-y-2 max-w-xs z-10">
+            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Soothing skin <br /> repair cream
+            </h3>
+            <p className="text-xs text-slate-600 font-medium leading-relaxed">
+              Deeply hydrates, heals, and restores dry, irritated skin for a radiant glow. Dermatologist tested topical formulations with zero steroid compromise.
+            </p>
+          </div>
+
+          <div className="z-10">
             <Link
-              href="/impact"
-              className="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-extrabold text-xs sm:text-sm shadow-sm transition-all shrink-0 self-start md:self-auto"
+              href="/search?q=Skin"
+              className="px-6 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest inline-block transition-all active:scale-95 shadow-sm"
             >
-              <span>View Community Impact Report</span>
-              <ArrowRight className="w-4 h-4" />
+              EXPLORE
             </Link>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            {priceComparisons.map((item) => (
-              <div
-                key={item.medicine}
-                className="bg-white rounded-3xl p-5 border-2 border-slate-200 hover:border-emerald-600 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 group"
-              >
-                <div className="space-y-3">
-                  {/* Photo of medicine strip */}
-                  <div className="h-32 rounded-2xl overflow-hidden bg-slate-100 relative">
-                    <img
-                      src={item.image}
-                      alt={item.medicine}
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
-                      loading="lazy"
-                    />
-                    <div className="absolute top-2 right-2 bg-emerald-700 text-white font-black text-xs px-2.5 py-1 rounded-full shadow-sm">
-                      {item.savingsPercent}% OFF
-                    </div>
-                  </div>
+          {/* Hands applying cream photo (exact from Image 2) */}
+          <div className="absolute right-0 bottom-0 w-64 sm:w-80 h-64 sm:h-80 rounded-tl-3xl overflow-hidden shadow-sm pointer-events-none group-hover:scale-105 transition-transform duration-300">
+            <img
+              src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=800&q=80"
+              alt="Hands applying soothing dermatological skin repair cream"
+              className="w-full h-full object-cover"
+              loading="lazy"
+            />
+          </div>
+        </div>
 
-                  <div className="space-y-1">
-                    <span className="text-[10px] font-bold text-slate-500 uppercase tracking-wider bg-slate-100 px-2 py-0.5 rounded">
-                      {item.use}
-                    </span>
-                    <h3 className="font-extrabold text-base text-slate-900 leading-snug">
-                      {item.medicine}
-                    </h3>
-                  </div>
+      </section>
 
-                  <div className="space-y-1.5 pt-2 border-t border-slate-100 text-sm">
-                    <div className="flex items-center justify-between text-slate-500">
-                      <span>Branded ({item.brandedName}):</span>
-                      <span className="line-through font-semibold">₹{item.brandedPrice}</span>
-                    </div>
-                    <div className="flex items-center justify-between text-emerald-900 font-black">
-                      <span>PM Jan Aushadhi:</span>
-                      <span className="text-xl text-emerald-700">₹{item.janAushadhiPrice}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="pt-2 border-t border-slate-100">
-                  <div className="text-xs font-black text-emerald-800 bg-emerald-50 py-2 px-3 rounded-xl text-center">
-                    Save ₹{item.brandedPrice - item.janAushadhiPrice} per pack
-                  </div>
-                </div>
-              </div>
-            ))}
+      {/* =========================================================================
+          6. SOCIAL PROOF & LUCKNOW COMMUNITY STRIP (from Image 2)
+         ========================================================================= */}
+      <section className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/90 shadow-2xs space-y-6">
+        <div className="flex items-center justify-between">
+          <div>
+            <h3 className="text-lg font-black uppercase tracking-wider text-slate-950 font-mono">
+              LUCKNOW HEALTH COMMUNITY
+            </h3>
+            <p className="text-xs text-slate-500">
+              Real families, doctors, and pharmacists saving over ₹18 Lakhs across Uttar Pradesh.
+            </p>
           </div>
 
+          <div className="hidden sm:flex items-center gap-2 text-xs font-black text-slate-900 uppercase">
+            <span>Social Media</span>
+            <span className="text-health-700">@dawaasetu.up</span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="h-56 rounded-2xl overflow-hidden relative group">
+            <img
+              src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80"
+              alt="Child healthcare"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
+            <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-white text-[10px] font-bold">
+              Pediatric Care · Lucknow
+            </div>
+          </div>
+
+          <div className="h-56 rounded-2xl overflow-hidden relative group">
+            <img
+              src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&q=80"
+              alt="Senior citizen receiving medicine"
+              className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+              loading="lazy"
+            />
+            <div className="absolute bottom-3 left-3 bg-black/70 backdrop-blur-md px-3 py-1 rounded-full text-white text-[10px] font-bold">
+              Gomti Nagar · Saved ₹3,450
+            </div>
+          </div>
+
+          {/* QR Code & Join Card */}
+          <div className="h-56 rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col justify-between items-center text-center">
+            <QrCode className="w-16 h-16 text-slate-900" />
+            <div className="space-y-0.5">
+              <span className="block text-xs font-black uppercase tracking-wider text-slate-900">
+                Scan to Open on Mobile
+              </span>
+              <span className="block text-[11px] text-slate-500">
+                Instant Lucknow pharmacy stock on your smartphone
+              </span>
+            </div>
+            <span className="text-[10px] font-black uppercase text-health-700">
+              dawaasetu.up.gov.in
+            </span>
+          </div>
         </div>
       </section>
 
       {/* =========================================================================
-          6. 24x7 EMERGENCY TRIAGE RADAR (Insulin, ASVS, Rabies)
+          7. EDITORIAL FOOTER CALLOUT (Exact Replica of Lime Footer in Image 2)
          ========================================================================= */}
-      <section className="py-12 bg-red-50 border-b border-red-200 px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-6">
-          <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-100 border border-red-300 text-red-800 text-xs font-black uppercase tracking-wider">
-              <AlertTriangle className="w-4 h-4 text-red-600" />
-              <span>Life-Saving Critical Medicines</span>
+      <section className="grid grid-cols-1 md:grid-cols-12 gap-4">
+        
+        {/* Left: Huge Architectural DAWAASETU Wordmark with Navigation */}
+        <div className="md:col-span-7 rounded-3xl p-8 sm:p-12 bg-[#f4f7d9] border border-lime-200 flex flex-col justify-between min-h-[260px]">
+          <div className="flex items-center justify-between">
+            <span className="text-xl sm:text-2xl font-black tracking-widest uppercase font-mono text-slate-950">
+              DAWAASETU
+            </span>
+            <span className="text-xs font-bold text-slate-600 uppercase">
+              QUALITY MEDICATIONS DELIVERED TO YOUR DOORSTEP
+            </span>
+          </div>
+
+          <div className="text-5xl sm:text-7xl lg:text-8xl font-black text-slate-950/15 tracking-tighter uppercase font-mono select-none overflow-hidden leading-none py-4">
+            DAWAASETU
+          </div>
+
+          {/* Navigation row inside footer (exact from Image 2) */}
+          <div className="flex flex-wrap items-center gap-6 text-[11px] font-black uppercase tracking-widest text-slate-800 border-t border-lime-300/50 pt-4">
+            <Link href="/" className="hover:text-black transition-colors">HOME</Link>
+            <Link href="/search" className="hover:text-black transition-colors">SHOP</Link>
+            <Link href="/prescription" className="hover:text-black transition-colors">SCAN RX</Link>
+            <Link href="/schemes" className="hover:text-black transition-colors">SCHEMES</Link>
+            <Link href="/impact" className="hover:text-black transition-colors">COMMUNITY</Link>
+          </div>
+        </div>
+
+        {/* Right: "Hand us the script" prescription CTA card */}
+        <div className="md:col-span-5 rounded-3xl p-6 sm:p-8 bg-white border border-slate-200 flex flex-col justify-between space-y-4">
+          <div className="space-y-2">
+            <div className="inline-block px-3 py-1 rounded-full bg-slate-100 text-slate-900 text-[10px] font-black uppercase tracking-wider">
+              PILLS FOR PATIENTS
             </div>
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-950">
-              {language === "hi"
-                ? "इंसुलिन, एंटी-वेनम या रेबीज वैक्सीन की तुरंत आवश्यकता?"
-                : "Need Urgent Insulin, Snake Venom or Rabies Vaccine?"}
+            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+              Hand us the script, <br /> we&apos;ll handle the rest.
             </h3>
-            <p className="text-xs sm:text-sm text-slate-700 leading-relaxed">
-              Find nearest 24x7 hospital pharmacies in Lucknow (KGMU Trauma Centre, Balrampur Hospital, Dr. RMLIMS) with verified cold-chain storage and real-time stock units.
+            <p className="text-xs text-slate-500 leading-relaxed">
+              Upload any handwritten doctor prescription. Our Gemini Vision AI extracts active ingredients and lists 85% cheaper Jan Aushadhi alternatives in 15 seconds.
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <Link
+            href="/prescription"
+            className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest text-center transition-all shadow-md active:scale-95"
+          >
+            UPLOAD PRESCRIPTION &rarr;
+          </Link>
+        </div>
+
+      </section>
+
+      {/* =========================================================================
+          8. PRODUCT DETAIL MODAL (Exact 1:1 match to Image 4 Inspiration!)
+         ========================================================================= */}
+      {selectedProduct && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md animate-in fade-in duration-200"
+          onClick={() => setSelectedProduct(null)}
+        >
+          <div
+            className="bg-white rounded-3xl max-w-3xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 overflow-hidden relative animate-in zoom-in-95 duration-200"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Close Button */}
             <button
               type="button"
-              onClick={() => setEmergencyModalOpen(true)}
-              className="px-6 py-3.5 rounded-2xl bg-red-600 hover:bg-red-700 text-white font-extrabold text-sm shadow-md transition-all flex items-center gap-2 active:scale-95"
+              onClick={() => setSelectedProduct(null)}
+              className="absolute top-6 right-6 p-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 transition-colors z-20"
+              aria-label="Close product view"
             >
-              <AlertTriangle className="w-4 h-4" />
-              <span>Open 24x7 Emergency Radar</span>
+              ✕
             </button>
-            <a
-              href="tel:108"
-              className="px-5 py-3.5 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm border border-slate-300 shadow-2xs transition-all flex items-center gap-2"
-            >
-              <PhoneCall className="w-4 h-4 text-red-600" />
-              <span>Call 108 Ambulance</span>
-            </a>
-          </div>
-        </div>
-      </section>
 
-      {/* =========================================================================
-          7. HOW IT WORKS (3 Simple Steps)
-         ========================================================================= */}
-      <section className="py-16 sm:py-20 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1440px] mx-auto space-y-12">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-black uppercase tracking-wider text-health-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-            Transparent Workflow
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
-            {language === "hi" ? "दवा सेतु कैसे काम करता है?" : "How DawaaSetu Works"}
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-600">
-            From your doctor&apos;s prescription to pharmacy pickup in 3 simple steps.
-          </p>
-        </div>
+            <div className="grid grid-cols-1 md:grid-cols-12 gap-8 items-center">
+              
+              {/* Left Column: Large HD Bottle Mockup */}
+              <div className="md:col-span-5 bg-slate-50 rounded-2xl p-8 flex items-center justify-center border border-slate-200/80">
+                <MedicineBottle
+                  name={selectedProduct.name.split(" ")[0]}
+                  tagline="Jan Aushadhi"
+                  salt={selectedProduct.salt}
+                  rotation={0}
+                  size="large"
+                />
+              </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-          
-          {/* Step 1 */}
-          <div className="bg-white p-7 rounded-3xl border-2 border-slate-200 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-health-700 text-white font-black text-xl flex items-center justify-center shadow-sm">
-              1
-            </div>
-            <h3 className="text-lg font-black text-slate-900">
-              {language === "hi" ? "दवा खोजें या पर्चा स्कैन करें" : "1. Search Medicine or Scan Rx"}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Upload a photo of your doctor&apos;s handwritten prescription. Gemini Vision OCR identifies brand names, salts, and strengths in under 15 seconds.
-            </p>
-            <Link
-              href="/prescription"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-health-700 hover:text-health-900"
-            >
-              <span>Try Prescription OCR</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Step 2 */}
-          <div className="bg-white p-7 rounded-3xl border-2 border-slate-200 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-700 text-white font-black text-xl flex items-center justify-center shadow-sm">
-              2
-            </div>
-            <h3 className="text-lg font-black text-slate-900">
-              {language === "hi" ? "सटीक जन औषधि विकल्प देखें" : "2. Compare Jan Aushadhi Generics"}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Deterministic clinical engine matches exact active ingredients on a per-unit price. Narrow-therapeutic-index drugs (Thyroxine, Warfarin) display safety warnings.
-            </p>
-            <Link
-              href="/search?q=Paracetamol"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-700 hover:text-emerald-900"
-            >
-              <span>Test Substitution Engine</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-          {/* Step 3 */}
-          <div className="bg-white p-7 rounded-3xl border-2 border-slate-200 space-y-4">
-            <div className="w-12 h-12 rounded-2xl bg-teal-800 text-white font-black text-xl flex items-center justify-center shadow-sm">
-              3
-            </div>
-            <h3 className="text-lg font-black text-slate-900">
-              {language === "hi" ? "2 घंटे का होल्ड लगाएं व पिकअप करें" : "3. Hold for 2 Hours (No Prepayment)"}
-            </h3>
-            <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              Lock required stock at a nearby Lucknow pharmacy for 2 hours with zero prepayment. Synchronized countdown timer prevents stockouts and wasted travel.
-            </p>
-            <Link
-              href="/orders"
-              className="inline-flex items-center gap-1.5 text-xs font-bold text-teal-800 hover:text-teal-950"
-            >
-              <span>View Orders &amp; Hold Status</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </Link>
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          8. THREE DEDICATED USER PORTALS (Citizen, Chemist, Health Officer)
-         ========================================================================= */}
-      <section className="py-16 sm:py-20 bg-slate-100/70 border-y border-slate-200 px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto space-y-12">
-          
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-black uppercase tracking-wider text-slate-700 bg-white px-3 py-1 rounded-full border border-slate-300">
-              Role Gateways
-            </span>
-            <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
-              {language === "hi" ? "विशिष्ट उपयोगकर्ता पोर्टल" : "Dedicated Portals for Every Stakeholder"}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600">
-              DawaaSetu separates tools and data specifically for citizens, chemists, and health officers.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* Citizen Portal */}
-            <div className="bg-white rounded-3xl p-7 border-2 border-slate-200 hover:border-health-600 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="h-44 rounded-2xl overflow-hidden bg-slate-100 relative">
-                  <img
-                    src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&q=80"
-                    alt="Senior patient with medical prescription"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-2 left-2 bg-emerald-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                    Patients &amp; Caregivers
+              {/* Right Column: Editorial E-Commerce Controls */}
+              <div className="md:col-span-7 space-y-5">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400">
+                    {selectedProduct.category}
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight">
+                    {selectedProduct.name}
+                  </h2>
+                  <div className="flex items-baseline gap-2 pt-1">
+                    <span className="text-2xl font-black text-slate-950 font-mono">
+                      ₹{selectedProduct.price.toFixed(2)}
+                    </span>
+                    <span className="line-through text-slate-400 text-sm font-medium">
+                      ₹{selectedProduct.mrp.toFixed(2)}
+                    </span>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-black">
+                      Save {selectedProduct.savings}
+                    </span>
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-xl font-black text-slate-900">
-                    Citizen Discovery Portal
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Search medicines, verify generic substitutions, and evaluate UP government scheme entitlements.
-                  </p>
-                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Fast-acting 100% bioequivalent chemical salt substitute. Sourced directly from Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP) certified manufacturing units across Lucknow.
+                </p>
 
-                <ul className="space-y-2 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Real-time in-stock store search</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Audio explainer in Hindi &amp; English</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                    <span>Zero-prepayment 2-hour hold</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSelectRole("citizen", "/citizen")}
-                className="w-full py-3.5 px-4 rounded-2xl bg-health-700 hover:bg-health-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all"
-              >
-                <span>Enter Citizen Portal</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Chemist Portal */}
-            <div className="bg-white rounded-3xl p-7 border-2 border-slate-200 hover:border-blue-600 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="h-44 rounded-2xl overflow-hidden bg-slate-100 relative">
-                  <img
-                    src="https://images.unsplash.com/photo-1587854692152-cbe660dbde88?auto=format&fit=crop&w=600&q=80"
-                    alt="Pharmacist in retail medicine store"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-2 left-2 bg-blue-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                    Chemist &amp; Pharmacist
+                {/* Salt Bioequivalent Tag */}
+                <div className="bg-slate-50 p-3 rounded-2xl border border-slate-200 flex items-center justify-between">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                    GENERIC SALT
+                  </div>
+                  <div className="text-xs font-black text-slate-900 font-mono">
+                    {selectedProduct.salt}
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-xl font-black text-slate-900">
-                    Chemist Inventory &amp; Holds
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Upload purchase bills via OCR, confirm citizen holds, and track nearby unmet medicine demand.
-                  </p>
-                </div>
-
-                <ul className="space-y-2 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>Wholesale bill OCR in 30 seconds</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>DPCO ceiling price violation check</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-blue-600 shrink-0" />
-                    <span>3 km local demand &amp; copilot trends</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => handleSelectRole("shopkeeper", "/shop/dashboard")}
-                className="w-full py-3.5 px-4 rounded-2xl bg-blue-700 hover:bg-blue-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all"
-              >
-                <span>Enter Chemist Portal</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Health Dept Portal */}
-            <div className="bg-white rounded-3xl p-7 border-2 border-slate-200 hover:border-purple-600 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-6">
-              <div className="space-y-4">
-                <div className="h-44 rounded-2xl overflow-hidden bg-slate-100 relative">
-                  <img
-                    src="https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=600&q=80"
-                    alt="Health department administration"
-                    className="w-full h-full object-cover"
-                    loading="lazy"
-                  />
-                  <div className="absolute top-2 left-2 bg-purple-700 text-white text-[11px] font-extrabold px-2.5 py-0.5 rounded-full">
-                    Health Dept &amp; CMO
+                {/* Quantity Pill Selector */}
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    QUANTITY
+                  </div>
+                  <div className="flex items-center gap-2">
+                    {(["30 TAB", "60 TAB", "90 TAB"] as const).map((qty) => (
+                      <button
+                        key={qty}
+                        type="button"
+                        onClick={() => setSelectedTabCount(qty)}
+                        className={`flex-1 py-2 rounded-xl text-xs font-black uppercase transition-all ${
+                          selectedTabCount === qty
+                            ? "bg-black text-white shadow-xs"
+                            : "bg-slate-100 hover:bg-slate-200 text-slate-800"
+                        }`}
+                      >
+                        {qty}
+                      </button>
+                    ))}
                   </div>
                 </div>
 
-                <div className="space-y-1">
-                  <h3 className="text-xl font-black text-slate-900">
-                    Syndromic Outbreak Surveillance
-                  </h3>
-                  <p className="text-xs text-slate-500">
-                    Monitor fever and gastro surge signals, track area drug shortages, and broadcast chemist advisories.
-                  </p>
+                {/* Delivery Option Selector */}
+                <div className="space-y-1.5">
+                  <div className="text-[10px] font-black uppercase tracking-widest text-slate-500">
+                    PICKUP / HOLD MODE
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDelivery("STANDARD")}
+                      className={`py-2 px-3 rounded-xl text-xs font-black uppercase transition-all text-center ${
+                        selectedDelivery === "STANDARD"
+                          ? "bg-slate-900 text-white shadow-xs"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-800"
+                      }`}
+                    >
+                      STANDARD (2H FREE HOLD)
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedDelivery("EXPRESS")}
+                      className={`py-2 px-3 rounded-xl text-xs font-black uppercase transition-all text-center ${
+                        selectedDelivery === "EXPRESS"
+                          ? "bg-slate-900 text-white shadow-xs"
+                          : "bg-slate-100 hover:bg-slate-200 text-slate-800"
+                      }`}
+                    >
+                      EXPRESS PICKUP
+                    </button>
+                  </div>
                 </div>
 
-                <ul className="space-y-2 text-xs text-slate-700">
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>GIS Heatmap with 5 symptom groups</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>Privacy suppression (&lt;5 events masked)</span>
-                  </li>
-                  <li className="flex items-center gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>Critical shortage radar (&lt;20% coverage)</span>
-                  </li>
-                </ul>
+                {/* Action CTA Button */}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setHoldSuccessToast(true);
+                      setTimeout(() => {
+                        setHoldSuccessToast(false);
+                        setSelectedProduct(null);
+                        router.push(`/orders?heldMedicine=${encodeURIComponent(selectedProduct.name)}`);
+                      }, 1000);
+                    }}
+                    className="w-full py-3.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest transition-all shadow-lg active:scale-95 flex items-center justify-center gap-2"
+                  >
+                    <span>{holdSuccessToast ? "STOCK RESERVED! REDIRECTING..." : "LOCK STOCK & HOLD (NO PREPAYMENT)"}</span>
+                  </button>
+                </div>
+
               </div>
 
-              <button
-                type="button"
-                onClick={() => handleSelectRole("admin", "/admin/heatmap")}
-                className="w-full py-3.5 px-4 rounded-2xl bg-purple-700 hover:bg-purple-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all"
-              >
-                <span>Enter Health Dept Portal</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
             </div>
-
-          </div>
-
-        </div>
-      </section>
-
-      {/* =========================================================================
-          9. UP GOVT HEALTH SCHEMES PROMO BANNER
-         ========================================================================= */}
-      <section className="py-14 sm:py-16 bg-gradient-to-r from-health-900 via-teal-900 to-slate-950 text-white px-4 sm:px-6 lg:px-8 xl:px-12">
-        <div className="w-full max-w-[1440px] mx-auto flex flex-col lg:flex-row items-center justify-between gap-8">
-          <div className="space-y-3 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-400 text-slate-950">
-              <ShieldAlert className="w-3.5 h-3.5 text-slate-950" />
-              <span>Ayushman Vay Vandana 70+ · PM-JAY · Mukhyamantri Jan Arogya</span>
-            </div>
-            <h3 className="text-2xl sm:text-4xl font-black tracking-tight leading-tight">
-              {language === "hi"
-                ? "क्या आप 5 लाख तक के मुफ्त इलाज या मुफ्त दवा के हकदार हैं?"
-                : "Check Your Free Healthcare Scheme Entitlements in 10 Seconds"}
-            </h3>
-            <p className="text-teal-100 text-xs sm:text-sm leading-relaxed">
-              Universal healthcare cover for senior citizens (70+ years regardless of income), antenatal maternal care (PMSMA), chronic non-communicable disease refills (NP-NCD), and district hospital essential drug lists.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
-            <Link
-              href="/schemes"
-              className="px-6 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-md transition-all"
-            >
-              Check My Scheme Eligibility &rarr;
-            </Link>
-            <Link
-              href="/login"
-              className="px-5 py-3.5 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-sm border border-white/20 transition-all"
-            >
-              Sign In to Save Profile
-            </Link>
           </div>
         </div>
-      </section>
+      )}
 
-      {/* =========================================================================
-          10. CLINICAL TESTIMONIALS & TRUSTED VOICES
-         ========================================================================= */}
-      <section className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 xl:px-12 w-full max-w-[1440px] mx-auto space-y-10">
-        <div className="text-center max-w-2xl mx-auto space-y-2">
-          <span className="text-xs font-black uppercase tracking-wider text-health-700 bg-teal-50 px-3 py-1 rounded-full border border-teal-200">
-            Trusted by Doctors &amp; Patients
-          </span>
-          <h2 className="text-2xl sm:text-4xl font-black text-slate-950 tracking-tight">
-            Real Impact Across Lucknow Households
-          </h2>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs space-y-4 flex flex-col justify-between">
-            <p className="text-xs sm:text-sm text-slate-700 italic leading-relaxed">
-              &quot;As a senior citizen managing diabetes and high BP, my monthly medical bills were over ₹3,800. Switching to verified Jan Aushadhi generics through DawaaSetu reduced my expense to under ₹600 with zero drop in efficacy.&quot;
-            </p>
-            <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center font-black text-sm">
-                RS
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-slate-900">Ram Swaroop Shukla</div>
-                <div className="text-[11px] text-slate-500">Retired Officer, Gomti Nagar</div>
-                <div className="text-[10px] font-bold text-emerald-700">Saved ₹3,450 this month</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs space-y-4 flex flex-col justify-between">
-            <p className="text-xs sm:text-sm text-slate-700 italic leading-relaxed">
-              &quot;The wholesale invoice OCR saves our pharmacy 45 minutes every evening. We simply snap a photo of the distributor invoice, and batch numbers, expiry dates, and DPCO ceiling checks update automatically.&quot;
-            </p>
-            <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-800 flex items-center justify-center font-black text-sm">
-                RG
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-slate-900">Rajesh Kumar Gupta</div>
-                <div className="text-[11px] text-slate-500">Owner, Gupta Medicos (Chowk)</div>
-                <div className="text-[10px] font-bold text-blue-700">120+ Holds Fulfilled</div>
-              </div>
-            </div>
-          </div>
-
-          <div className="bg-white p-6 rounded-3xl border border-slate-200 shadow-2xs space-y-4 flex flex-col justify-between">
-            <p className="text-xs sm:text-sm text-slate-700 italic leading-relaxed">
-              &quot;Syndromic surveillance from OTC medicine demand gives us a 4-to-5 day lead time over laboratory confirmations. When Paracetamol demand spikes 2.8x in Chowk, we can alert PHCs before hospital wards fill.&quot;
-            </p>
-            <div className="flex items-center gap-3 pt-3 border-t border-slate-100">
-              <div className="w-10 h-10 rounded-full bg-purple-100 text-purple-800 flex items-center justify-center font-black text-sm">
-                Dr
-              </div>
-              <div>
-                <div className="text-xs font-extrabold text-slate-900">Dr. Manoj Srivastava</div>
-                <div className="text-[11px] text-slate-500">Chief Medical Officer (CMO), Lucknow</div>
-                <div className="text-[10px] font-bold text-purple-700">IDSP UP Health Surveillance</div>
-              </div>
-            </div>
-          </div>
-
-        </div>
-      </section>
-
-      {/* Emergency Medicine Modal */}
+      {/* Emergency Modal */}
       <MedicineEmergencyModal
         isOpen={emergencyModalOpen}
         onClose={() => setEmergencyModalOpen(false)}
