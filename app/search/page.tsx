@@ -266,8 +266,8 @@ function SearchContent() {
 
   const selectedAreaPins = onlySelectedArea
     ? rawMapPins.filter(
-        (pin) => pin.area.toLowerCase() === selectedArea.toLowerCase()
-      )
+      (pin) => pin.area.toLowerCase() === selectedArea.toLowerCase()
+    )
     : rawMapPins;
 
   const mapPins: MapStorePin[] =
@@ -383,11 +383,10 @@ function SearchContent() {
                     key={area}
                     type="button"
                     onClick={() => handleAreaChange(area)}
-                    className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-left transition-all flex items-center justify-between ${
-                      !gpsCoords && selectedArea === area
+                    className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-left transition-all flex items-center justify-between ${!gpsCoords && selectedArea === area
                         ? "bg-black text-white shadow-xs"
                         : "bg-slate-50 text-slate-700 hover:bg-slate-100"
-                    }`}
+                      }`}
                   >
                     <span>{area}</span>
                     {!gpsCoords && selectedArea === area && (
@@ -415,11 +414,10 @@ function SearchContent() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleSortChange(opt.id)}
-                    className={`w-full px-3.5 py-2 rounded-xl text-xs font-extrabold text-left transition-all ${
-                      sortBy === opt.id
+                    className={`w-full px-3.5 py-2 rounded-xl text-xs font-extrabold text-left transition-all ${sortBy === opt.id
                         ? "bg-[#d2f4d6] text-slate-950 border border-emerald-300"
                         : "bg-slate-50 text-slate-600 hover:bg-slate-100"
-                    }`}
+                      }`}
                   >
                     {opt.label}
                   </button>
@@ -766,9 +764,8 @@ function SearchContent() {
                                         </span>
                                         <span>&bull;</span>
                                         <span
-                                          className={`inline-flex items-center gap-1 font-bold ${
-                                            store.isOpenNow ? "text-emerald-700" : "text-rose-600"
-                                          }`}
+                                          className={`inline-flex items-center gap-1 font-bold ${store.isOpenNow ? "text-emerald-700" : "text-rose-600"
+                                            }`}
                                         >
                                           <Clock className="w-3 h-3" />
                                           {store.isOpenNow ? "Open Now" : "Closed"} ({store.openHours})
