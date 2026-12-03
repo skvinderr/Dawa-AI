@@ -1,6 +1,6 @@
 {
-  "app_name": "DawaaSetu",
-  "app_tagline": "AI-Powered Medicine Discovery for Uttar Pradesh",
+  "app_name": "Dawa-AI",
+  "app_tagline": "AI-Powered Medicine Discovery & Pharmacy Network",
   "tagline_sub": "Find essential medicines, check live store stock, switch to 70%+ cheaper Jan Aushadhi generics, and discover UP government health schemes.",
   "nav": {
     "home": "Home",
@@ -128,58 +128,15 @@
     "filter_maternal": "Maternal & Child Care",
     "filter_universal": "Universal Jan Aushadhi"
   },
-  "demo_guide": {
-    "button": "Demo Guide",
-    "title": "Hackathon Demo Walkthrough",
-    "subtitle": "Follow these 6 core end-to-end flows built for the AI Kaushal 24-hour hackathon",
-    "step": "Step",
-    "of": "of",
-    "jump_to_flow": "Go to this step",
-    "next": "Next Step",
-    "prev": "Previous",
-    "close": "Close Guide",
-    "flows": [
-      {
-        "title": "1. Prescription OCR Scan",
-        "description": "Upload a handwritten doctor prescription. Gemini Vision extracts medicines, dosage, and frequency into an editable review table.",
-        "path": "/prescription"
-      },
-      {
-        "title": "2. Generic Substitution & Savings",
-        "description": "Deterministic substitution matches identical active salts and ranks 70%+ cheaper PM Jan Aushadhi alternatives.",
-        "path": "/search?q=Paracetamol"
-      },
-      {
-        "title": "3. 2-Hour Pickup Hold",
-        "description": "Reserve medicines without prepayment. A live 2-hour countdown timer temporarily locks inventory at the chemist.",
-        "path": "/orders"
-      },
-      {
-        "title": "4. Citizen-Pharmacist Real-Time Chat",
-        "description": "Lightweight 3-second polling chat with quick reply chips for pickup timing and generic availability confirmation.",
-        "path": "/orders"
-      },
-      {
-        "title": "5. Chemist Invoice OCR Upload",
-        "description": "Chemist snaps wholesale bill photo to bulk-update inventory with automated DPCO price ceiling violation checks.",
-        "path": "/shop/upload-bill"
-      },
-      {
-        "title": "6. UP Syndromic Surveillance Heatmap",
-        "description": "Detect early fever outbreak spikes in Chowk and Alambagh, and broadcast stock advisories to local pharmacies.",
-        "path": "/admin/heatmap"
-      }
-    ]
-  },
   "disclaimer": {
     "medical": "Confirm with your doctor or pharmacist before switching."
   },
   "footer": {
-    "demo_badge": "Demo data for AI Kaushal Hackathon",
+    "demo_badge": "Dawa-AI Live Clinical Platform",
     "mission": "Bridging citizens, local chemists, and government healthcare in Uttar Pradesh.",
     "quick_links": "Quick Links",
     "emergency": "UP Health Helpline: 108 / 102",
-    "copyright": "© 2026 DawaaSetu. All rights reserved."
+    "copyright": "© 2026 Dawa-AI. All rights reserved."
   },
   "common": {
     "loading": "Loading information...",

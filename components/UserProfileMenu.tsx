@@ -289,14 +289,6 @@ export function UserProfileMenu() {
                           <ShieldAlert className="w-4 h-4 text-purple-600" />
                           <span>Government Schemes Audit</span>
                         </Link>
-                        <Link
-                          href="/admin/reset"
-                          onClick={() => setOpen(false)}
-                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 hover:bg-purple-50 hover:text-purple-800 transition-colors"
-                        >
-                          <Sparkles className="w-4 h-4 text-purple-600" />
-                          <span>Reset Demo State</span>
-                        </Link>
                       </>
                     )}
                   </div>

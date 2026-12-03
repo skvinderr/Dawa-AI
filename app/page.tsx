@@ -4,34 +4,12 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/lib/i18n";
-import { SearchAutocomplete } from "@/components/SearchAutocomplete";
 import { MedicineEmergencyModal } from "@/components/MedicineEmergencyModal";
 import {
-  Search,
-  UploadCloud,
-  FileText,
-  ShieldCheck,
-  ShieldAlert,
-  ArrowRight,
-  TrendingDown,
-  Building2,
-  CheckCircle2,
-  User,
-  Store,
-  Activity,
-  Layers,
-  Clock,
   AlertTriangle,
-  Zap,
-  PhoneCall,
-  ChevronRight,
-  Pill,
-  Award,
   Sparkles,
   ArrowUpRight,
   QrCode,
-  Heart,
-  ShoppingBag,
 } from "lucide-react";
 
 /* ------------------------------------------------------------------

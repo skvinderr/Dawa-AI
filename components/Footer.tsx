@@ -120,8 +120,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/admin/reset" className="hover:text-black hover:underline transition-colors">
-                  {hi ? "डेमो रीसेट" : "DEMO RESET ENGINE"}
+                <Link href="/admin/heatmap" className="hover:text-black hover:underline transition-colors">
+                  {hi ? "अभाव एवं संकट रिपोर्ट" : "SHORTAGE ANALYTICS"}
                 </Link>
               </li>
             </ul>
