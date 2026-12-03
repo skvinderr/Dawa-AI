@@ -129,19 +129,19 @@ export default function ImpactPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/70 pb-24">
-      {/* Hero Header (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#d2f4d6] text-slate-950 py-10 sm:py-16 border-b border-emerald-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center max-w-3xl space-y-3">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider shadow-xs">
-            <Award className="w-4 h-4 text-emerald-800" />
+      {/* Hero Header (Full-Width Clean Editorial Aesthetic) */}
+      <div className="bg-[#d2f4d6] text-slate-950 py-8 sm:py-10 border-b border-emerald-200 shadow-2xs">
+        <div className="w-full px-4 sm:px-6 lg:px-8 space-y-2">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider shadow-2xs">
+            <Award className="w-3.5 h-3.5 text-emerald-800" />
             <span>Uttar Pradesh Community Health &bull; Dawa-AI Impact</span>
           </div>
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-mono uppercase text-slate-950">
             {language === "hi"
               ? "दवा-एआई जन बचत एवं सामुदायिक प्रभाव"
               : "DAWA-AI COMMUNITY IMPACT"}
           </h1>
-          <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed max-w-2xl mx-auto">
+          <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed max-w-3xl">
             {language === "hi"
               ? "उत्तर प्रदेश के नागरिकों को जेनेरिक दवाओं और जन औषधि केंद्रों से जोड़कर दवाओं के भारी खर्च से मुक्ति दिलाने का प्रत्यक्ष प्रमाण।"
               : "Audited out-of-pocket healthcare expense reduction across Lucknow. Real-time verification of generic adoption, pharmacy stock-ins, and citizen savings."}
@@ -149,7 +149,7 @@ export default function ImpactPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8 space-y-10">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 space-y-8">
         {/* 1. Large Animated Counters Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           {/* Card 1: Total Saved */}

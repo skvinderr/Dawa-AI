@@ -95,29 +95,29 @@ function SearchContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/70 pb-20">
-      {/* Search Header Banner (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#c5ddf5] text-slate-950 py-8 sm:py-12 border-b border-blue-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+    <div className="min-h-screen bg-[#f8fafc] pb-20">
+      {/* Search Header Banner (Full-Width Clean Editorial Aesthetic) */}
+      <div className="bg-[#c5ddf5] text-slate-950 py-7 sm:py-9 border-b border-blue-200 shadow-2xs">
+        <div className="w-full px-4 sm:px-6 lg:px-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+          <div className="space-y-2 max-w-2xl">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider">
               <Pill className="w-3.5 h-3.5 text-slate-900" />
               <span>Real-Time Lucknow Pharmacy Stock &bull; Dawa-AI Engine</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-mono uppercase text-slate-950">
               {language === "hi"
                 ? "दवा खोजें एवं जन औषधि विकल्प"
                 : "FIND MEDICINES & GENERICS"}
             </h1>
-            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl">
+            <p className="text-xs sm:text-sm font-semibold text-slate-700">
               {language === "hi"
                 ? "ब्रांडेड दवाओं की लाइव उपलब्धता जांचें और 85% तक सस्ते सरकारी जन औषधि विकल्पों की तुलना करें।"
                 : "Check real-time pharmacy stock, DPCO ceiling prices, and exact salt-matched 85% cheaper Jan Aushadhi generic substitutes across Lucknow."}
             </p>
           </div>
 
-          {/* Big Search Bar */}
-          <div className="mt-6 max-w-2xl">
+          {/* Search Input Integrated in Header Row */}
+          <div className="w-full lg:max-w-xl">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <Search className="absolute left-4 w-5 h-5 text-slate-400" />
               <input
@@ -125,7 +125,7 @@ function SearchContent() {
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search brand, salt, or disease (e.g. Paracetamol, Augmentin, Metformin)..."
-                className="w-full pl-12 pr-28 py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-md text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-slate-200"
+                className="w-full pl-12 pr-28 py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-sm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-blue-200"
               />
               <button
                 type="submit"
@@ -138,47 +138,50 @@ function SearchContent() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6">
-        {/* Area Filter Chips */}
-        <div className="bg-white rounded-3xl p-3 sm:p-4 border border-slate-200 shadow-2xs mb-6 flex items-center gap-2 overflow-x-auto">
-          <div className="flex items-center gap-1.5 text-[11px] font-black text-slate-400 uppercase tracking-widest shrink-0 pl-2">
-            <MapPin className="w-4 h-4 text-slate-900" />
-            <span>LUCKNOW AREA:</span>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {areas.map((area) => (
-              <button
-                key={area}
-                type="button"
-                onClick={() => handleAreaChange(area)}
-                className={`px-3.5 py-1.5 rounded-full text-xs font-black uppercase tracking-wider whitespace-nowrap transition-all ${
-                  selectedArea === area
-                    ? "bg-black text-white shadow-xs"
-                    : "bg-slate-100 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                {area}
-              </button>
-            ))}
-          </div>
-        </div>
+      {/* FULL-WIDTH SPLIT WORKSPACE: Sticky Area Sidebar (Left 3 cols) + Results (Right 9 cols) */}
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-6">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          {/* Left Sticky Area Filter Panel */}
+          <aside className="lg:col-span-3 lg:sticky lg:top-20 bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-4">
+            <div className="flex items-center gap-2 text-[11px] font-black text-slate-900 uppercase tracking-widest border-b border-slate-100 pb-3">
+              <MapPin className="w-4 h-4 text-slate-900" />
+              <span>LUCKNOW ZONES</span>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+              {areas.map((area) => (
+                <button
+                  key={area}
+                  type="button"
+                  onClick={() => handleAreaChange(area)}
+                  className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-left transition-all flex items-center justify-between ${
+                    selectedArea === area
+                      ? "bg-black text-white shadow-xs"
+                      : "bg-slate-50 text-slate-700 hover:bg-slate-100"
+                  }`}
+                >
+                  <span>{area}</span>
+                  {selectedArea === area && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
+                </button>
+              ))}
+            </div>
+          </aside>
 
-        {/* Contextual Health Scheme Banner */}
-        {medicines.length > 0 && (
-          <div className="mb-6">
-            <ContextualSchemeBanner
-              medicineName={medicines[0]?.brandName || query}
-              salts={medicines.flatMap((m) => m.salts.map((s) => s.name))}
-              isChronic={medicines.some((m) =>
-                m.salts.some((s) =>
-                  s.category.toLowerCase().includes("diabetic") ||
-                  s.category.toLowerCase().includes("cardiac") ||
-                  s.category.toLowerCase().includes("hypertensive")
-                )
-              )}
-            />
-          </div>
-        )}
+          {/* Right Full-Width Results Column */}
+          <div className="lg:col-span-9 space-y-5">
+            {/* Contextual Health Scheme Banner */}
+            {medicines.length > 0 && (
+              <ContextualSchemeBanner
+                medicineName={medicines[0]?.brandName || query}
+                salts={medicines.flatMap((m) => m.salts.map((s) => s.name))}
+                isChronic={medicines.some((m) =>
+                  m.salts.some((s) =>
+                    s.category.toLowerCase().includes("diabetic") ||
+                    s.category.toLowerCase().includes("cardiac") ||
+                    s.category.toLowerCase().includes("hypertensive")
+                  )
+                )}
+              />
+            )}
 
         {/* Results List */}
         {loading ? (
@@ -282,6 +285,8 @@ function SearchContent() {
             </div>
           </div>
         )}
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -291,7 +296,7 @@ export default function SearchPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-4">
+        <div className="w-full px-4 sm:px-6 lg:px-8 py-12 space-y-4">
           <CardSkeleton />
           <CardSkeleton />
         </div>

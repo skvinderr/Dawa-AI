@@ -284,21 +284,21 @@ export default function PrescriptionUploadPage() {
 
   return (
     <div className="min-h-screen bg-slate-50/60 pb-20">
-      {/* Top Banner (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#c5ddf5] text-slate-950 py-8 sm:py-12 border-b border-blue-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Top Banner (Full-Width Clean Editorial Aesthetic) */}
+      <div className="bg-[#c5ddf5] text-slate-950 py-7 sm:py-9 border-b border-blue-200 shadow-2xs">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div className="space-y-2">
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+            <div className="space-y-1.5">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-slate-900" />
                 <span>Multimodal Vision OCR &bull; Dawa-AI Vision Engine</span>
               </div>
-              <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
+              <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-mono uppercase text-slate-950">
                 {language === "hi"
                   ? "डॉक्टर का पर्चा AI स्कैन करें"
                   : "AI PRESCRIPTION SCANNER"}
               </h1>
-              <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-2xl">
+              <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-3xl">
                 {language === "hi"
                   ? "पर्चे की फोटो अपलोड करें। AI डॉक्टर की लिखावट पहचानकर नजदीकी मेडिकल स्टोर में लाइव स्टॉक और 80% तक सस्ते जन औषधि विकल्प ढूंढेगा।"
                   : "Upload any handwritten doctor prescription. Dawa-AI transcribes active salts, verifies CDSCO bioequivalence, and locks 85% cheaper Jan Aushadhi alternatives."}
@@ -306,7 +306,7 @@ export default function PrescriptionUploadPage() {
             </div>
 
             {/* Quick Demo Button */}
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleLoadSample}
@@ -320,7 +320,7 @@ export default function PrescriptionUploadPage() {
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-6">
         {/* Step 1: Upload Card */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-health-100 shadow-soft-lg mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">

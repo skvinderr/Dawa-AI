@@ -21,6 +21,7 @@ import {
   FileSpreadsheet,
   Check,
 } from "lucide-react";
+import { ShopShell } from "@/components/ShopShell";
 
 interface StoreOption {
   id: string;
@@ -356,43 +357,30 @@ export default function ShopUploadBillPage() {
   const selectedStore = stores.find((s) => s.id === selectedStoreId);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-28">
+    <ShopShell
+      stores={stores}
+      selectedStoreId={selectedStoreId}
+      onSelectStore={setSelectedStoreId}
+    >
+    <div className="w-full space-y-6 pb-16">
       {/* Header Banner (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#d2f4d6] rounded-3xl p-6 sm:p-8 text-slate-950 border border-emerald-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2 max-w-2xl">
-          <div className="inline-flex items-center gap-2 bg-white/80 border border-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider text-slate-900">
+      <div className="bg-[#d2f4d6] rounded-3xl p-6 sm:p-7 text-slate-950 border border-emerald-200 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div className="space-y-1.5 min-w-0">
+          <div className="inline-flex items-center gap-2 bg-white/85 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-slate-900">
             <Sparkles className="w-3.5 h-3.5 text-slate-900" />
-            AI Purchase Bill OCR &bull; Dawa-AI Engine
+            <span>AI Purchase Bill OCR &bull; {selectedStore?.name || "Dawa-AI"}</span>
           </div>
-          <h1 className="text-2xl sm:text-4xl font-black font-mono uppercase tracking-tight text-slate-950">
+          <h1 className="text-2xl sm:text-3xl font-black font-mono uppercase tracking-tight text-slate-950">
             INVOICE OCR &amp; STOCK SYNC
           </h1>
           <p className="text-slate-700 font-semibold text-xs sm:text-sm leading-relaxed">
             Extract wholesale invoices with Gemini Vision, fuzzy-match products against DPCO price ceilings, apply store margin, and sync stock in 30 seconds.
           </p>
         </div>
-
-        {/* Target Store Selector */}
-        <div className="bg-white p-4 rounded-2xl border border-emerald-200 shrink-0 text-xs space-y-1 min-w-[260px] shadow-2xs">
-          <label className="block font-black text-slate-500 uppercase tracking-wider text-[10px]">
-            TARGET PHARMACY:
-          </label>
-          <select
-            value={selectedStoreId}
-            onChange={(e) => setSelectedStoreId(e.target.value)}
-            className="w-full text-xs font-bold bg-white text-slate-800 rounded-xl px-3 py-2 border-0 focus:ring-2 focus:ring-teal-400"
-          >
-            {stores.map((s) => (
-              <option key={s.id} value={s.id}>
-                {s.name} ({s.area})
-              </option>
-            ))}
-          </select>
-        </div>
       </div>
 
       {/* Mode Tabs: OCR vs Manual vs CSV */}
-      <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-2 max-w-lg">
+      <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs flex items-center gap-2 w-full sm:w-fit">
         <button
           type="button"
           onClick={() => setActiveTab("OCR")}
@@ -791,7 +779,7 @@ export default function ShopUploadBillPage() {
 
       {/* TAB 2: MANUAL QUICK UPDATE */}
       {activeTab === "MANUAL" && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm max-w-xl space-y-6">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm w-full space-y-6">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
               <Plus className="w-5 h-5 text-health-600" />
@@ -901,7 +889,7 @@ export default function ShopUploadBillPage() {
 
       {/* TAB 3: CSV BULK IMPORT */}
       {activeTab === "CSV" && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5 max-w-2xl">
+        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm space-y-5 w-full">
           <div>
             <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
               <FileSpreadsheet className="w-5 h-5 text-health-600" />
@@ -949,5 +937,6 @@ export default function ShopUploadBillPage() {
         </div>
       )}
     </div>
+    </ShopShell>
   );
 }

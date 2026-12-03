@@ -276,25 +276,25 @@ export default function OrdersPage() {
         />
       )}
 
-      {/* Header Banner (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#d2f4d6] text-slate-950 py-8 sm:py-12 border-b border-emerald-200 shadow-2xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/80 border border-white text-slate-900 text-xs font-black uppercase tracking-wider">
+      {/* Header Banner (Full-Width Clean Editorial Aesthetic) */}
+      <div className="bg-[#d2f4d6] text-slate-950 py-7 sm:py-9 border-b border-emerald-200 shadow-2xs">
+        <div className="w-full px-4 sm:px-6 lg:px-8">
+          <div className="max-w-4xl space-y-1.5">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider">
               <ShoppingBag className="w-3.5 h-3.5 text-slate-900" />
               <span>Direct Pharmacy Hold &bull; 2-Hour Zero Prepayment Lock</span>
             </div>
-            <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
+            <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-mono uppercase text-slate-950">
               {language === "hi" ? "दवा रिजर्वेशन एवं बचत गणना" : "MY 2-HOUR HOLDS & CART"}
             </h1>
-            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-xl">
+            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-2xl">
               Lock in your prescribed medicines with zero prepayment. Guaranteed 2-hour hold timer protects stock while you travel to the counter or await express delivery.
             </p>
           </div>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-6">
+      <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
         {/* Checkout Confirmation Notification */}
         {checkoutSuccess && (
           <div className="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-5 flex items-center justify-between gap-4 text-emerald-950 animate-in fade-in duration-200 shadow-sm">

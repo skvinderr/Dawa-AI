@@ -10,10 +10,8 @@ export function Footer() {
   const hi = language === "hi";
 
   return (
-    <footer className="mt-12 w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pb-10">
-      
-      {/* 1. Large Architectural Lime Card (Exact Match to PILLS Reference) */}
-      <div className="rounded-3xl p-8 sm:p-12 bg-[#f4f7d9] border border-lime-200 flex flex-col justify-between shadow-2xs space-y-8">
+    <footer className="mt-auto w-full bg-[#f4f7d9] border-t border-lime-300/70">
+      <div className="w-full px-4 sm:px-6 lg:px-10 py-10 sm:py-12 flex flex-col justify-between space-y-8">
         
         {/* Top Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-lime-300/60 pb-6">

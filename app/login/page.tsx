@@ -146,7 +146,7 @@ function LoginContent() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 py-12 px-4 sm:px-6 lg:px-8 flex flex-col justify-center">
+    <div className="min-h-[calc(100vh-4rem)] w-full grid grid-cols-1 lg:grid-cols-12 bg-white">
       {/* Toast Notification */}
       {loginToast && (
         <div className="fixed top-6 left-1/2 -translate-x-1/2 z-50 bg-emerald-800 text-white px-6 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs sm:text-sm font-bold animate-in fade-in">
@@ -155,65 +155,116 @@ function LoginContent() {
         </div>
       )}
 
-      <div className="max-w-2xl mx-auto w-full space-y-8">
-        {/* Header */}
-        <div className="text-center space-y-2">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 text-slate-800 text-xs font-black uppercase tracking-wider border border-slate-200">
+      {/* LEFT PANEL: Full-Height Brand & Editorial Showcase */}
+      <div className="lg:col-span-5 bg-[#c5ddf5] p-8 sm:p-12 lg:p-14 flex flex-col justify-between border-b lg:border-b-0 lg:border-r border-blue-200 relative overflow-hidden">
+        <div className="space-y-4 relative z-10">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 text-slate-900 text-xs font-black uppercase tracking-wider">
             <Activity className="w-3.5 h-3.5 text-slate-900" />
-            <span>Dawa-AI Unified Access Portal</span>
+            <span>Dawa-AI Unified Platform</span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black text-slate-950 tracking-tight font-mono uppercase">
-            Sign In to Dawa-AI
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-500 max-w-md mx-auto">
-            Choose whether you are a citizen seeking affordable medicines, a licensed pharmacist managing orders, or a UP health officer.
+          <h2 className="text-3xl sm:text-4xl xl:text-5xl font-black font-mono uppercase tracking-tight text-slate-950 leading-none">
+            HEALTHCARE BUILT FOR SCALE
+          </h2>
+          <p className="text-xs sm:text-sm font-semibold text-slate-800 max-w-md leading-relaxed">
+            One connected platform linking Uttar Pradesh citizens, licensed retail chemists, and public health epidemiologists with live inventory and generic substitution.
           </p>
         </div>
 
-        {/* 3 Role Selection Tabs */}
-        <div className="bg-white p-2 rounded-2xl border border-slate-200 shadow-sm grid grid-cols-3 gap-2">
-          <button
-            type="button"
-            onClick={() => setSelectedRole("citizen")}
-            className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
-              selectedRole === "citizen"
-                ? "bg-health-700 text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            <User className="w-4 h-4" />
-            <span>1. Citizen (नागरिक)</span>
-          </button>
+        {/* 3 Pastel Feature Summary Pills */}
+        <div className="space-y-3 my-8 relative z-10">
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-blue-200/80 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#d2f4d6] flex items-center justify-center shrink-0">
+              <User className="w-4 h-4 text-slate-900" />
+            </div>
+            <div>
+              <div className="text-xs font-black uppercase tracking-wider text-slate-950">Citizens &amp; Families</div>
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">Save up to 85% with Jan Aushadhi exact-salt substitutes &amp; free 2-hour stock holds.</p>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSelectedRole("shopkeeper")}
-            className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
-              selectedRole === "shopkeeper"
-                ? "bg-emerald-700 text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            <Store className="w-4 h-4" />
-            <span>2. Chemist (दुकानदार)</span>
-          </button>
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-blue-200/80 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-[#fef4a7] flex items-center justify-center shrink-0">
+              <Store className="w-4 h-4 text-slate-900" />
+            </div>
+            <div>
+              <div className="text-xs font-black uppercase tracking-wider text-slate-950">Pharmacies &amp; Chemists</div>
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">AI invoice OCR stock sync, 3km demand radar, expiry alerts &amp; Copilot intelligence.</p>
+            </div>
+          </div>
 
-          <button
-            type="button"
-            onClick={() => setSelectedRole("admin")}
-            className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
-              selectedRole === "admin"
-                ? "bg-teal-800 text-white shadow-md"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>3. Health Dept (प्रशासन)</span>
-          </button>
+          <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-4 border border-blue-200/80 flex items-start gap-3">
+            <div className="w-9 h-9 rounded-xl bg-slate-900 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-white" />
+            </div>
+            <div>
+              <div className="text-xs font-black uppercase tracking-wider text-slate-950">Public Health Dept</div>
+              <p className="text-[11px] font-medium text-slate-600 mt-0.5">Privacy-preserving syndromic outbreak heatmaps &amp; district medicine shortage alerts.</p>
+            </div>
+          </div>
         </div>
 
-        {/* Selected Role Form Card */}
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-soft space-y-6">
+        <div className="text-[11px] font-bold text-slate-700 uppercase tracking-wider relative z-10">
+          30+ Pharmacies Live &bull; 77+ Certified Generics &bull; 24x7 Triage
+        </div>
+      </div>
+
+      {/* RIGHT PANEL: Full-Width Clean Role & Account Selector */}
+      <div className="lg:col-span-7 p-6 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-center bg-[#f8fafc]">
+        <div className="w-full max-w-2xl mx-auto space-y-6">
+          {/* Header */}
+          <div className="space-y-1.5">
+            <h1 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight font-mono uppercase">
+              Sign In to Dawa-AI
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-500">
+              Select your workspace role and account below to continue.
+            </p>
+          </div>
+
+          {/* 3 Role Selection Tabs */}
+          <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-3 gap-1.5">
+            <button
+              type="button"
+              onClick={() => setSelectedRole("citizen")}
+              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+                selectedRole === "citizen"
+                  ? "bg-black text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <User className="w-4 h-4" />
+              <span>1. Citizen (नागरिक)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedRole("shopkeeper")}
+              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+                selectedRole === "shopkeeper"
+                  ? "bg-black text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <Store className="w-4 h-4" />
+              <span>2. Chemist (दुकानदार)</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setSelectedRole("admin")}
+              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+                selectedRole === "admin"
+                  ? "bg-black text-white shadow-sm"
+                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
+              }`}
+            >
+              <ShieldCheck className="w-4 h-4" />
+              <span>3. Health Dept</span>
+            </button>
+          </div>
+
+          {/* Selected Role Form Card */}
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-2xs space-y-6">
           {/* TAB 1: CITIZEN */}
           {selectedRole === "citizen" && (
             <div className="space-y-5 animate-in fade-in duration-200">
@@ -434,14 +485,15 @@ function LoginContent() {
           )}
         </div>
 
-        {/* Back to Home Link */}
-        <div className="text-center">
-          <Link
-            href="/"
-            className="text-xs font-bold text-slate-500 hover:text-slate-800 transition-colors"
-          >
-            &larr; Back to Public Landing Page
-          </Link>
+          {/* Back to Home Link */}
+          <div className="text-center">
+            <Link
+              href="/"
+              className="text-xs font-bold text-slate-500 hover:text-slate-900 transition-colors"
+            >
+              &larr; Back to Public Landing Page
+            </Link>
+          </div>
         </div>
       </div>
     </div>

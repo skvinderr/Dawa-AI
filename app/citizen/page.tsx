@@ -95,76 +95,78 @@ export default function CitizenDashboardPage() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 pb-24">
-      {/* Personalized Welcome Header (Clean Editorial PILLS aesthetic) */}
-      <div className="bg-[#c5ddf5] rounded-3xl p-6 sm:p-10 text-slate-950 border border-blue-200/90 shadow-2xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-3 max-w-2xl z-10">
-          <div className="inline-flex items-center gap-2 bg-white/80 backdrop-blur-sm border border-white px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider text-slate-900">
-            <User className="w-3.5 h-3.5 text-slate-900" />
-            <span>Citizen Health &amp; Medicine Hub &bull; Dawa-AI UP</span>
-          </div>
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-16">
+      {/* Unified Welcome + Quick Search Hero Band (Full-Width Clean Editorial Aesthetic) */}
+      <div className="bg-[#c5ddf5] rounded-3xl p-6 sm:p-8 text-slate-950 border border-blue-200/90 shadow-2xs space-y-6">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="space-y-2.5 max-w-3xl">
+            <div className="inline-flex items-center gap-2 bg-white/85 px-3 py-1 rounded-full text-[11px] font-black uppercase tracking-wider text-slate-900">
+              <User className="w-3.5 h-3.5 text-slate-900" />
+              <span>Citizen Health Hub &bull; Dawa-AI UP</span>
+            </div>
 
-          <h1 className="text-3xl sm:text-5xl font-black tracking-tight font-mono uppercase text-slate-950">
-            Welcome, {user.name}
-          </h1>
+            <h1 className="text-2xl sm:text-4xl lg:text-5xl font-black tracking-tight font-mono uppercase text-slate-950 leading-none">
+              Welcome, {user.name}
+            </h1>
 
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800">
-            <span className="bg-white/80 px-3 py-1 rounded-full border border-blue-200">
-              {user.age} Years &bull; {user.category}
-            </span>
-            <span className="bg-white/80 px-3 py-1 rounded-full border border-blue-200">
-              Condition: {user.condition}
-            </span>
-          </div>
-        </div>
-
-        {/* Lifetime Savings Card */}
-        <div className="bg-white rounded-3xl p-6 border border-blue-200/80 shrink-0 text-left md:text-right space-y-1 shadow-sm z-10">
-          <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
-            YOUR LIFETIME MEDICINE SAVINGS
-          </div>
-          <div className="text-3xl sm:text-4xl font-black text-emerald-700 font-mono">
-            ₹{user.savedTotal.toLocaleString("en-IN")}
-          </div>
-          <p className="text-[11px] text-slate-600 font-semibold">Saved by choosing Jan Aushadhi &amp; Generics</p>
-        </div>
-      </div>
-
-      {/* Quick Search & Popular Chips */}
-      <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm space-y-4">
-        <form onSubmit={handleSearch} className="relative flex items-center">
-          <Search className="w-5 h-5 absolute left-4 text-slate-400" />
-          <input
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search prescribed medicine (e.g. Augmentin, Dolo, Telma, Metformin)..."
-            className="w-full pl-12 pr-28 py-3.5 rounded-2xl bg-slate-50 border border-slate-200 text-slate-800 text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-health-500"
-          />
-          <button
-            type="submit"
-            className="absolute right-2 px-5 py-2 bg-health-700 hover:bg-health-800 text-white font-bold rounded-xl text-xs transition-colors shadow-xs"
-          >
-            Find Stock
-          </button>
-        </form>
-
-        <div className="flex flex-wrap items-center gap-2 pt-1 text-xs">
-          <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-            Quick Savings:
-          </span>
-          {quickPopularMedicines.map((med) => (
-            <Link
-              key={med.name}
-              href={`/search?q=${encodeURIComponent(med.name)}`}
-              className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 hover:bg-health-50 text-slate-700 hover:text-health-800 font-semibold text-xs border border-slate-200 transition-colors"
-            >
-              <span>{med.name}</span>
-              <span className="text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">
-                {med.save} off
+            <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-slate-800 pt-1">
+              <span className="bg-white/85 px-3 py-1 rounded-full">
+                {user.age} Years &bull; {user.category}
               </span>
-            </Link>
-          ))}
+              <span className="bg-white/85 px-3 py-1 rounded-full">
+                {user.condition}
+              </span>
+            </div>
+          </div>
+
+          {/* Lifetime Savings Card */}
+          <div className="bg-white rounded-2xl px-6 py-4 border border-blue-200 shrink-0 text-left lg:text-right space-y-0.5 shadow-2xs">
+            <div className="text-[10px] font-black text-slate-500 uppercase tracking-widest">
+              YOUR LIFETIME SAVINGS
+            </div>
+            <div className="text-3xl sm:text-4xl font-black text-emerald-700 font-mono">
+              ₹{user.savedTotal.toLocaleString("en-IN")}
+            </div>
+            <p className="text-[11px] text-slate-600 font-semibold">By choosing Jan Aushadhi &amp; Generics</p>
+          </div>
+        </div>
+
+        {/* Integrated Search Bar & Quick Savings Chips */}
+        <div className="pt-4 border-t border-blue-300/60 space-y-3">
+          <form onSubmit={handleSearch} className="relative flex items-center">
+            <Search className="w-5 h-5 absolute left-4 text-slate-400" />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder="Search prescribed medicine (e.g. Augmentin, Dolo, Telma, Metformin)..."
+              className="w-full pl-12 pr-32 py-3.5 rounded-full bg-white border border-blue-200 text-slate-900 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black shadow-2xs"
+            />
+            <button
+              type="submit"
+              className="absolute right-2 px-6 py-2 bg-black hover:bg-slate-800 text-white font-black uppercase tracking-wider rounded-full text-xs transition-all"
+            >
+              Find Stock
+            </button>
+          </form>
+
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest">
+              Quick Savings:
+            </span>
+            {quickPopularMedicines.map((med) => (
+              <Link
+                key={med.name}
+                href={`/search?q=${encodeURIComponent(med.name)}`}
+                className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 hover:bg-white text-slate-900 font-bold text-xs border border-blue-200 transition-colors"
+              >
+                <span>{med.name}</span>
+                <span className="text-[10px] bg-[#d2f4d6] text-emerald-900 px-1.5 py-0.2 rounded-full font-black">
+                  -{med.save}
+                </span>
+              </Link>
+            ))}
+          </div>
         </div>
       </div>
 

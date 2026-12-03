@@ -219,7 +219,7 @@ export default function SchemesPage() {
   const eligibleCount = schemes.filter((s) => s.status === "ELIGIBLE").length;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+    <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-16">
       {/* Toast Notification */}
       {toastMessage && (
         <div className="fixed bottom-6 right-6 z-50 bg-slate-900 text-white px-5 py-3 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-semibold animate-fade-in border border-slate-700">
@@ -228,21 +228,21 @@ export default function SchemesPage() {
         </div>
       )}
 
-      {/* Top Banner */}
-      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div className="space-y-2">
-          <div className="inline-flex items-center gap-2 bg-health-50 text-health-800 text-xs font-bold px-3 py-1 rounded-full border border-health-200">
-            <ShieldAlert className="w-3.5 h-3.5 text-health-600" />
+      {/* Full-Width Top Banner */}
+      <div className="bg-[#fef4a7] rounded-3xl p-6 sm:p-7 border border-amber-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+        <div className="space-y-1.5">
+          <div className="inline-flex items-center gap-2 bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
+            <ShieldAlert className="w-3.5 h-3.5 text-slate-900" />
             {language === "hi"
               ? "आयुष्मान भारत एवं उत्तर प्रदेश सरकारी योजनाएं"
               : "Ayushman Bharat & UP State Entitlements"}
           </div>
-          <h1 className="text-2xl md:text-3xl font-extrabold text-slate-900">
+          <h1 className="text-2xl md:text-4xl font-black font-mono uppercase tracking-tight text-slate-950">
             {language === "hi"
               ? "सरकारी स्वास्थ्य योजनाएं एवं दवा सब्सिडी"
-              : "Government Health Schemes & Medicine Subsidies"}
+              : "GOVT HEALTH SCHEMES & SUBSIDIES"}
           </h1>
-          <p className="text-xs text-slate-500 max-w-2xl">
+          <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-3xl">
             {language === "hi"
               ? "केंद्र एवं उत्तर प्रदेश सरकार की स्वास्थ्य बीमा योजनाओं, मुफ्त अस्पताल दवाओं और जन औषधि छूट के लिए अपनी पात्रता जांचें।"
               : "Check your eligibility for Central & Uttar Pradesh healthcare schemes, free hospital medicines, and Jan Aushadhi discounts."}
@@ -250,67 +250,62 @@ export default function SchemesPage() {
         </div>
 
         {/* Counter Pill */}
-        <div className="flex items-center gap-3 bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 px-5 py-3.5 rounded-2xl shadow-xs shrink-0">
-          <div className="w-10 h-10 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-xs">
+        <div className="flex items-center gap-3 bg-white border border-amber-300 px-5 py-3.5 rounded-2xl shadow-2xs shrink-0">
+          <div className="w-11 h-11 rounded-xl bg-black text-white flex items-center justify-center font-black text-xl font-mono">
             {eligibleCount}
           </div>
           <div>
-            <div className="text-xs font-extrabold text-emerald-950">
+            <div className="text-xs font-black uppercase tracking-wider text-slate-950">
               {language === "hi"
                 ? `${eligibleCount} योजनाओं के पात्र`
                 : `${eligibleCount} Schemes Qualified`}
             </div>
-            <div className="text-[11px] text-emerald-700 font-medium">
+            <div className="text-[11px] text-slate-500 font-semibold">
               {language === "hi" ? "आपकी प्रोफाइल के आधार पर" : "Based on your profile"}
             </div>
           </div>
         </div>
       </div>
 
-      {/* Profile Form (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#fef4a7] rounded-3xl p-6 sm:p-8 text-slate-950 border border-amber-300 shadow-2xs space-y-6">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-amber-300/80 pb-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-white flex items-center justify-center border border-amber-300 text-slate-900 shadow-2xs">
-              <UserCheck className="w-5 h-5 text-slate-900" />
-            </div>
-            <div>
-              <h2 className="text-lg font-black font-mono uppercase tracking-tight text-slate-950">
+      {/* 2-COLUMN SPLIT WORKSPACE: Sticky Profile Evaluator (Left 4 cols) + Results (Right 8 cols) */}
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+
+      {/* Profile Form (Left Sticky Panel) */}
+      <div className="xl:col-span-4 xl:sticky xl:top-20 bg-white rounded-3xl p-6 text-slate-950 border border-slate-200 shadow-2xs space-y-5">
+        <div className="flex flex-col gap-3 border-b border-slate-100 pb-4">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5">
+              <div className="w-9 h-9 rounded-xl bg-[#fef4a7] flex items-center justify-center border border-amber-200 text-slate-900">
+                <UserCheck className="w-4 h-4 text-slate-900" />
+              </div>
+              <h2 className="text-sm font-black font-mono uppercase tracking-tight text-slate-950">
                 {language === "hi"
                   ? "अपनी योजना पात्रता जांचें"
-                  : "CHECK YOUR SCHEME ELIGIBILITY"}
+                  : "PROFILE ELIGIBILITY"}
               </h2>
-              <p className="text-xs text-slate-700 font-medium">
-                {language === "hi"
-                  ? "वैकल्पिक विवरण दर्ज करें — हमारा इंजन नियमों का स्वचालित मूल्यांकन कर पात्रता बताएगा।"
-                  : "All fields are optional — Dawa-AI evaluates rules deterministically against UP health guidelines."}
-              </p>
             </div>
-          </div>
 
-          {/* Auto-derived Senior Citizen Badges */}
-          <div className="flex items-center gap-2">
             {isSuperSenior ? (
-              <span className="bg-black text-white text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full shadow-xs flex items-center gap-1.5 animate-pulse">
-                <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                {language === "hi"
-                  ? "70+ वरिष्ठ नागरिक (वय वंदना कवर)"
-                  : "Super Senior 70+ (Vay Vandana)"}
+              <span className="bg-black text-white text-[10px] font-black uppercase px-2.5 py-1 rounded-full flex items-center gap-1">
+                <Sparkles className="w-3 h-3 text-amber-300" />
+                70+ Cover
               </span>
             ) : isSenior ? (
-              <span className="bg-white text-slate-900 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full border border-amber-300 shadow-2xs flex items-center gap-1.5">
-                <Award className="w-3.5 h-3.5 text-slate-900" />
-                {language === "hi"
-                  ? "वरिष्ठ नागरिक (60+ आयु)"
-                  : "Senior Citizen (60+ Age)"}
+              <span className="bg-[#fef4a7] text-slate-900 text-[10px] font-black uppercase px-2.5 py-1 rounded-full border border-amber-300">
+                60+ Senior
               </span>
             ) : null}
           </div>
+          <p className="text-xs text-slate-500 font-medium">
+            {language === "hi"
+              ? "वैकल्पिक विवरण दर्ज करें — हमारा इंजन नियमों का स्वचालित मूल्यांकन कर पात्रता बताएगा।"
+              : "All fields are optional — Dawa-AI evaluates rules deterministically against UP health guidelines."}
+          </p>
         </div>
 
-        {/* Profile Inputs Grid (Clean High-Contrast Form) */}
-        <form onSubmit={handleCheckEligibility} className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* Profile Inputs */}
+        <form onSubmit={handleCheckEligibility} className="space-y-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* 1. Age */}
             <div className="space-y-1.5">
               <label className="block text-[11px] font-black uppercase tracking-wider text-slate-950">
@@ -399,7 +394,7 @@ export default function SchemesPage() {
           </div>
 
           {/* Row 2: Pregnant & Chronic Condition Toggles */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+          <div className="space-y-3 pt-1">
             {/* Pregnant Toggle */}
             <div className="p-4 rounded-2xl bg-white border border-amber-200 shadow-2xs flex items-center justify-between">
               <div className="flex items-center gap-2.5">
@@ -474,13 +469,13 @@ export default function SchemesPage() {
           </div>
 
           {/* Explicit Consent Checkbox (Requirement 1) */}
-          <div className="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <label className="flex items-center gap-2.5 cursor-pointer select-none text-xs text-slate-950 font-bold">
+          <div className="pt-2 flex flex-col gap-3">
+            <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-slate-800 font-bold">
               <input
                 type="checkbox"
                 checked={consentToSave}
                 onChange={(e) => setConsentToSave(e.target.checked)}
-                className="w-4 h-4 rounded text-black focus:ring-black border-slate-400 bg-white"
+                className="w-4 h-4 mt-0.5 rounded text-black focus:ring-black border-slate-400 bg-white"
               />
               <span>
                 {language === "hi"
@@ -492,7 +487,7 @@ export default function SchemesPage() {
             <button
               type="submit"
               disabled={evaluating}
-              className="px-8 py-3.5 bg-black hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60 shrink-0"
+              className="w-full py-3.5 bg-black hover:bg-slate-800 text-white rounded-full text-xs font-black uppercase tracking-widest shadow-md transition-all active:scale-95 flex items-center justify-center gap-2 disabled:opacity-60"
             >
               {evaluating ? (
                 <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
@@ -513,6 +508,8 @@ export default function SchemesPage() {
         </form>
       </div>
 
+      {/* RIGHT PANEL: Filter Chips & Scheme Cards (8 cols) */}
+      <div className="xl:col-span-8 space-y-5">
       {/* Filter Chips & Search Bar */}
       <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -745,6 +742,8 @@ export default function SchemesPage() {
             ? "दर्शायी गई पात्रता आपकी दर्ज जानकारी के आधार पर एक प्रारंभिक संकेतक है। कृपया किसी भी स्वास्थ्य योजना के तहत लाभ या भर्ती हेतु आधिकारिक सरकारी पोर्टल (जैसे beneficiary.nha.gov.in या uphealth.up.nic.in) अथवा निकटतम सरकारी अस्पताल पर आवश्यक दस्तावेजों की पुष्टि अवश्य करें।"
             : "Eligibility is indicative based on your profile inputs. Please verify rules, required documentation, and hospital empaneled lists on the official government portal (e.g. beneficiary.nha.gov.in or uphealth.up.nic.in) before clinical or hospital application."}
         </p>
+      </div>
+      </div>
       </div>
     </div>
   );
