@@ -15,8 +15,10 @@ import {
   ShieldCheck,
   Percent,
   Check,
-  TrendingDown
+  TrendingDown,
+  Navigation,
 } from "lucide-react";
+import { getGoogleMapsDirectionsUrl } from "@/lib/locations";
 import {
   SubstitutionEngineResponse,
   SubstituteResult,
@@ -273,11 +275,25 @@ export function SubstitutePanel({
 
                       {/* In Stock & Store Location */}
                       {sub.nearestStore && (
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium">
-                          <MapPin className="w-3.5 h-3.5 text-emerald-600" />
+                        <div className="inline-flex flex-wrap items-center gap-2 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-medium">
+                          <MapPin className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                           <span>
                             In stock at <strong>{sub.nearestStore.storeName}</strong> ({sub.nearestStore.distanceKm} km away)
                           </span>
+                          <a
+                            href={getGoogleMapsDirectionsUrl(
+                              sub.nearestStore.lat,
+                              sub.nearestStore.lng,
+                              userLat,
+                              userLng
+                            )}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="inline-flex items-center gap-0.5 text-[10px] font-black uppercase text-emerald-900 underline hover:text-black"
+                          >
+                            <Navigation className="w-2.5 h-2.5" />
+                            <span>Directions</span>
+                          </a>
                         </div>
                       )}
                     </div>
