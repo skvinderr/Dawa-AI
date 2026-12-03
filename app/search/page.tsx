@@ -259,10 +259,19 @@ function SearchContent() {
   };
 
   // Map pins: plot stores for first medicine (if results exist) so map displays prices, otherwise plot area stores
-  const mapPins: MapStorePin[] =
+  const rawMapPins: MapStorePin[] =
     medicines.length > 0 && medicines[0].stores.length > 0
       ? medicines[0].stores
       : areaStores;
+
+  const selectedAreaPins = onlySelectedArea
+    ? rawMapPins.filter(
+        (pin) => pin.area.toLowerCase() === selectedArea.toLowerCase()
+      )
+    : rawMapPins;
+
+  const mapPins: MapStorePin[] =
+    selectedAreaPins.length > 0 ? selectedAreaPins : rawMapPins;
 
   const mapTitleMedicine =
     medicines.length > 0 ? medicines[0].brandName : undefined;
