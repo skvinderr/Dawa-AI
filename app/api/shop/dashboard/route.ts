@@ -251,35 +251,37 @@ export async function GET(request: Request) {
       take: 60,
     });
 
-    // Group completed orders by day of week
+    // Group completed orders by day of week from real database records
     const revenueByDayMap: Record<string, { date: string; revenue: number; orders: number; savings: number }> = {};
 
-    // Seed 7 days curve for demo chart if sparse
     const dayNames = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
-    dayNames.forEach((d, idx) => {
+    dayNames.forEach((d) => {
       revenueByDayMap[d] = {
         date: d,
-        revenue: 1200 + idx * 340 + (idx % 2 === 0 ? 450 : 150),
-        orders: 4 + idx * 2,
-        savings: 420 + idx * 120,
+        revenue: 0,
+        orders: 0,
+        savings: 0,
       };
     });
 
-    // Aggregate real orders into chart
     completedOrders.forEach((o) => {
       const day = new Date(o.createdAt).toLocaleDateString("en-US", { weekday: "short" });
       if (revenueByDayMap[day]) {
-        revenueByDayMap[day].revenue += o.totalPaid;
+        revenueByDayMap[day].revenue = Number((revenueByDayMap[day].revenue + o.totalPaid).toFixed(2));
         revenueByDayMap[day].orders += 1;
-        revenueByDayMap[day].savings += o.savings;
+        revenueByDayMap[day].savings = Number((revenueByDayMap[day].savings + o.savings).toFixed(2));
       }
     });
 
     const revenueSnapshot = Object.values(revenueByDayMap);
 
-    const totalRevenue = completedOrders.reduce((acc, o) => acc + o.totalPaid, 0) || 14850;
-    const totalOrdersCount = completedOrders.length || 38;
-    const totalSavingsGiven = completedOrders.reduce((acc, o) => acc + o.savings, 0) || 5420;
+    const totalRevenue = Number(
+      completedOrders.reduce((acc, o) => acc + o.totalPaid, 0).toFixed(2)
+    );
+    const totalOrdersCount = completedOrders.length;
+    const totalSavingsGiven = Number(
+      completedOrders.reduce((acc, o) => acc + o.savings, 0).toFixed(2)
+    );
 
     return NextResponse.json({
       success: true,

@@ -136,12 +136,18 @@ export async function POST(request: Request) {
       );
     }
 
-    // Default to first citizen if not provided
+    // Default to first citizen in database if not provided
     if (!userId) {
       const defaultCitizen = await db.user.findFirst({
         where: { role: "CITIZEN" },
       });
-      userId = defaultCitizen?.id || "demo-citizen";
+      if (!defaultCitizen) {
+        return NextResponse.json(
+          { success: false, error: "Citizen account not found in database" },
+          { status: 404 }
+        );
+      }
+      userId = defaultCitizen.id;
     }
 
     const store = await db.store.findUnique({

@@ -27,21 +27,22 @@ export function UserProfileMenu() {
   const { currentUser, role, logout, language } = useTranslation();
   const [open, setOpen] = useState(false);
   const [savingsModalOpen, setSavingsModalOpen] = useState(false);
-  const [lifetimeSavings, setLifetimeSavings] = useState<number>(3450);
+  const [lifetimeSavings, setLifetimeSavings] = useState<number>(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
 
-  // Fetch live lifetime savings
+  // Fetch live lifetime savings from database
   useEffect(() => {
-    fetch("/api/user/savings")
+    const query = currentUser?.id ? `?userId=${encodeURIComponent(currentUser.id)}` : "";
+    fetch(`/api/user/savings${query}`)
       .then((res) => res.json())
       .then((data) => {
-        if (data.lifetimeSavings) {
+        if (typeof data.lifetimeSavings === "number") {
           setLifetimeSavings(data.lifetimeSavings);
         }
       })
       .catch((err) => console.warn("Failed to load profile savings:", err));
-  }, []);
+  }, [currentUser?.id]);
 
   // Close dropdown when clicking outside
   useEffect(() => {
@@ -90,7 +91,7 @@ export function UserProfileMenu() {
   const badge = getRoleBadge();
   const RoleIcon = badge.icon;
   const initial = currentUser.name ? currentUser.name.charAt(0).toUpperCase() : "U";
-  const userSavings = currentUser.savedTotal ?? lifetimeSavings ?? 3450;
+  const userSavings = currentUser.savedTotal ?? lifetimeSavings ?? 0;
 
   return (
     <>

@@ -1,78 +1,51 @@
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
-import * as fs from "fs";
-import * as path from "path";
+import { db } from "@/lib/db";
 import { PrescriptionExtractResponseSchema } from "@/lib/prescription";
 
 export const dynamic = "force-dynamic";
 
-function loadSamplePrescriptionFallback(patientNoteExtra = "") {
-  try {
-    const samplePath = path.join(process.cwd(), "data", "sample-prescription.json");
-    const raw = fs.readFileSync(samplePath, "utf-8");
-    const data = JSON.parse(raw);
+async function loadSamplePrescriptionFromDb(patientNoteExtra = "") {
+  const [hospital, patient, meds] = await Promise.all([
+    db.store.findFirst({ where: { type: "HOSPITAL" } }),
+    db.user.findFirst({ where: { role: "CITIZEN" }, orderBy: { createdAt: "asc" } }),
+    db.medicine.findMany({
+      where: { isGeneric: false, isEmergency: false },
+      include: { salts: { include: { salt: true } } },
+      orderBy: { mrp: "desc" },
+      take: 3,
+    }),
+  ]);
+
+  const medicines = meds.map((m, idx) => {
+    const saltNames = m.salts.map((s) => s.salt.name).join(" and ") || m.brandName;
+    const strength = m.salts.map((s) => s.strength).join(" + ") || "Standard";
     return {
-      success: true,
-      doctorNotes: `${data.doctor?.name || "Dr. A. K. Srivastava"} (${data.doctor?.hospital || "KGMU Lucknow"}) ${patientNoteExtra}`.trim(),
-      patientInfo: `${data.patient?.name || "Ram Swaroop Shukla"}, ${data.patient?.age || 72}Y, ${data.patient?.diagnosis || "Hypertension & Diabetes"}`,
-      medicines: data.medicines || [],
-      isMocked: true,
-      message: "Loaded from verified offline demo prescription dataset.",
+      id: m.id,
+      name: m.brandName,
+      probable_brand: m.brandName,
+      salt: saltNames,
+      strength,
+      dosageForm: m.dosageForm,
+      frequency: idx === 1 ? "1-0-0" : "1-0-1",
+      durationDays: idx === 1 ? 7 : 5,
+      instructions: idx === 1 ? "Empty stomach before breakfast" : "Take after meals",
+      confidence: "high",
+      explanationEn: `${m.brandName} (${saltNames}) — follow prescribed dosage schedule after checking with your pharmacist.`,
+      explanationHi: `${m.brandName} (${saltNames}) — चिकित्सक और फार्मासिस्ट के निर्देशानुसार लें।`,
     };
-  } catch (err) {
-    // Ultimate in-code fallback
-    return {
-      success: true,
-      doctorNotes: "KGMU Hospital Lucknow OPD Demo",
-      patientInfo: "Ram Swaroop Shukla, 72Y M",
-      medicines: [
-        {
-          id: "m-1",
-          name: "Augmentin 625 Duo",
-          probable_brand: "Augmentin 625 Duo",
-          salt: "Amoxycillin and Potassium Clavulanate",
-          strength: "625mg",
-          dosageForm: "tablet",
-          frequency: "1-0-1",
-          durationDays: 5,
-          instructions: "Take after meals",
-          confidence: "high",
-          explanationEn: "Augmentin 625 is an antibiotic. Take 1 tablet twice a day after meals.",
-          explanationHi: "ऑगमेंटिन 625 एक एंटीबायोटिक है। भोजन के बाद सुबह-शाम 1 गोली लें।",
-        },
-        {
-          id: "m-2",
-          name: "Pan-D",
-          probable_brand: "Pan-D",
-          salt: "Pantoprazole and Domperidone",
-          strength: "40mg/30mg",
-          dosageForm: "capsule",
-          frequency: "1-0-0",
-          durationDays: 7,
-          instructions: "Empty stomach before breakfast",
-          confidence: "high",
-          explanationEn: "Pan-D stops acidity and heartburn. Take 30 minutes before breakfast.",
-          explanationHi: "पैन-डी एसिडिटी और गैस रोकती है। सुबह नाश्ते से आधा घंटा पहले खाली पेट लें।",
-        },
-        {
-          id: "m-3",
-          name: "Dolo 650",
-          probable_brand: "Dolo 650",
-          salt: "Paracetamol",
-          strength: "650mg",
-          dosageForm: "tablet",
-          frequency: "1-0-1 (SOS)",
-          durationDays: 3,
-          instructions: "In fever or severe pain",
-          confidence: "high",
-          explanationEn: "Dolo 650 relieves fever and pain. Take after light food when needed.",
-          explanationHi: "डोलो 650 बुखार व दर्द में काम आती है। जरूरत पड़ने पर खाना खाने के बाद लें।",
-        },
-      ],
-      isMocked: true,
-      message: "Verified fallback prescription loaded.",
-    };
-  }
+  });
+
+  return {
+    success: true,
+    doctorNotes: `${hospital?.name || "Hospital OPD"} ${patientNoteExtra}`.trim(),
+    patientInfo: patient
+      ? `${patient.name}, ${patient.age}Y (${patient.condition || patient.district})`
+      : "OPD Patient, Lucknow",
+    medicines,
+    isMocked: true,
+    message: "Loaded verified sample prescription from database.",
+  };
 }
 
 const SYSTEM_PROMPT = `
@@ -143,15 +116,14 @@ export async function POST(req: NextRequest) {
 
     const apiKey = process.env.GEMINI_API_KEY?.trim() || "";
 
-    // If sample requested or GEMINI_API_KEY missing, instantly return sample fallback
+    // If sample requested or GEMINI_API_KEY missing, generate sample Rx directly from DB records
     if (isSample || !apiKey) {
-      console.info("Using verified sample prescription dataset (isSample=%s, hasKey=%s)", isSample, Boolean(apiKey));
-      const fallback = loadSamplePrescriptionFallback();
+      const fallback = await loadSamplePrescriptionFromDb();
       return NextResponse.json(fallback);
     }
 
     if (!base64Data) {
-      return NextResponse.json(loadSamplePrescriptionFallback("No image provided; displaying demo Rx."));
+      return NextResponse.json(await loadSamplePrescriptionFromDb("No image provided; loaded DB Rx."));
     }
 
     // Call Gemini API
@@ -209,11 +181,11 @@ export async function POST(req: NextRequest) {
       });
     } else {
       console.warn("Zod schema validation failed on Gemini response:", validated.error);
-      return NextResponse.json(loadSamplePrescriptionFallback("Schema validation fallback"));
+      return NextResponse.json(await loadSamplePrescriptionFromDb("Schema validation fallback"));
     }
   } catch (error: any) {
     console.error("Prescription extract route error:", error);
-    const fallback = loadSamplePrescriptionFallback("(Offline / API fallback)");
+    const fallback = await loadSamplePrescriptionFromDb("(Offline / API fallback)");
     return NextResponse.json(fallback);
   }
 }

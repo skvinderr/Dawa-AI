@@ -105,12 +105,12 @@ export async function POST(request: Request) {
       }
     }
 
-    // Default to the first demo citizen user if none provided
+    // Default to first citizen user in database if none provided
     if (!userId) {
       const defaultUser = await db.user.findFirst({
         where: { role: "CITIZEN" },
       });
-      userId = defaultUser?.id || "demo-citizen";
+      userId = defaultUser?.id || null;
     }
 
     const newMessage = await db.message.create({

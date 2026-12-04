@@ -1,8 +1,6 @@
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
-import fs from "fs";
-import path from "path";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
@@ -172,14 +170,26 @@ If any field like batch or expiry is unclear, make your best clinical guess. Ret
       }
     }
 
-    // 2. Fallback to /data/sample-bill.json if Gemini is unavailable or failed
+    // 2. Fallback to database catalog if Gemini is unavailable or sample mode requested
     if (!extractedData) {
-      const samplePath = path.join(process.cwd(), "data", "sample-bill.json");
-      const content = fs.readFileSync(samplePath, "utf-8");
-      const sampleJson = JSON.parse(content);
-      const validated = BillExtractResponseSchema.parse(sampleJson);
-      extractedData = validated;
-      extractionSource = forceMock ? "mock_demo" : "sample_bill_fallback";
+      const sampleMeds = allMedicines.slice(0, 6);
+      const todayStr = new Date().toISOString().split("T")[0];
+      const nextYear = new Date(Date.now() + 540 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
+      extractedData = {
+        invoiceNumber: `INV-DB-${Date.now().toString().slice(-5)}`,
+        distributorName: "Awadh Pharma Distributors, Lucknow",
+        invoiceDate: todayStr,
+        items: sampleMeds.map((m, idx) => ({
+          productName: m.brandName,
+          batchNo: `LKO-${2026 + idx}-${101 + idx}`,
+          expiryDate: nextYear,
+          quantity: 20 + idx * 5,
+          mrp: m.mrp,
+          purchaseRate: Number((m.mrp * 0.72).toFixed(2)),
+          manufacturer: m.manufacturer,
+        })),
+      };
+      extractionSource = forceMock ? "db_sample" : "db_catalog_fallback";
     }
 
     // 3. Process each line item with fuzzy-matching against database
