@@ -16,8 +16,6 @@ import {
   Menu,
   X,
   AlertTriangle,
-  SunMoon,
-  Type,
   LogIn,
   ChevronDown,
   ArrowRight,
@@ -30,10 +28,6 @@ export function Navbar() {
     language,
     isLoggedIn,
     currentUser,
-    isLargeText,
-    toggleLargeText,
-    isHighContrast,
-    toggleHighContrast,
   } = useTranslation();
   const pathname = usePathname();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -275,34 +269,6 @@ export function Navbar() {
               </button>
 
               <SchemeNotificationBell />
-
-              {/* Accessibility Controls: Large Text & High Contrast */}
-              <div className="flex items-center bg-slate-100 p-0.5 rounded-xl border border-slate-200">
-                <button
-                  type="button"
-                  onClick={toggleLargeText}
-                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${isLargeText
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                    }`}
-                  title={isLargeText ? "Normal text size" : "Large text size (A+)"}
-                  aria-label="Toggle large text mode"
-                >
-                  <Type className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={toggleHighContrast}
-                  className={`p-1.5 rounded-lg text-xs font-black transition-all ${isHighContrast
-                    ? "bg-slate-900 text-white shadow-xs"
-                    : "text-slate-600 hover:text-slate-900 hover:bg-slate-200"
-                    }`}
-                  title={isHighContrast ? "Normal contrast" : "High contrast mode"}
-                  aria-label="Toggle high contrast mode"
-                >
-                  <SunMoon className="w-3.5 h-3.5" />
-                </button>
-              </div>
 
               {/* Language Switcher */}
               <LanguageToggle />

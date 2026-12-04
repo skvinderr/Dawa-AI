@@ -38,11 +38,6 @@ interface LanguageContextType {
   logout: () => void;
   t: (keyPath: string) => string;
   dict: typeof en;
-  // Accessibility
-  isLargeText: boolean;
-  toggleLargeText: () => void;
-  isHighContrast: boolean;
-  toggleHighContrast: () => void;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
@@ -52,8 +47,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [role, setRoleState] = useState<UserRole>("citizen");
   const [currentUser, setCurrentUserState] = useState<AuthUser | null>(null);
   const [isLoggedIn, setIsLoggedInState] = useState<boolean>(false);
-  const [isLargeText, setIsLargeTextState] = useState<boolean>(false);
-  const [isHighContrast, setIsHighContrastState] = useState<boolean>(false);
 
   useEffect(() => {
     // 1. Language persistence
@@ -89,7 +82,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           setCurrentUserState(authObj);
           setIsLoggedInState(true);
           setRoleState("citizen");
-        } catch (e) {}
+        } catch (e) { }
       } else if (savedRole === "shopkeeper" && storeUser) {
         try {
           const s = JSON.parse(storeUser);
@@ -97,7 +90,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           setCurrentUserState(authObj);
           setIsLoggedInState(true);
           setRoleState("shopkeeper");
-        } catch (e) {}
+        } catch (e) { }
       } else if (savedRole === "admin" && adminUser) {
         try {
           const a = JSON.parse(adminUser);
@@ -105,22 +98,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
           setCurrentUserState(authObj);
           setIsLoggedInState(true);
           setRoleState("admin");
-        } catch (e) {}
+        } catch (e) { }
       }
-    }
-
-    // 3. Accessibility: Large Text
-    const savedLargeText = localStorage.getItem("dawaasetu_large_text") === "true";
-    if (savedLargeText) {
-      setIsLargeTextState(true);
-      document.documentElement.classList.add("large-text");
-    }
-
-    // 4. Accessibility: High Contrast
-    const savedHighContrast = localStorage.getItem("dawaasetu_high_contrast") === "true";
-    if (savedHighContrast) {
-      setIsHighContrastState(true);
-      document.documentElement.classList.add("high-contrast");
     }
   }, []);
 
@@ -151,32 +130,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     localStorage.removeItem("dawaasetu_store");
     localStorage.removeItem("dawaasetu_admin");
     localStorage.removeItem("dawaasetu_role");
-  };
-
-  const toggleLargeText = () => {
-    setIsLargeTextState((prev) => {
-      const next = !prev;
-      localStorage.setItem("dawaasetu_large_text", String(next));
-      if (next) {
-        document.documentElement.classList.add("large-text");
-      } else {
-        document.documentElement.classList.remove("large-text");
-      }
-      return next;
-    });
-  };
-
-  const toggleHighContrast = () => {
-    setIsHighContrastState((prev) => {
-      const next = !prev;
-      localStorage.setItem("dawaasetu_high_contrast", String(next));
-      if (next) {
-        document.documentElement.classList.add("high-contrast");
-      } else {
-        document.documentElement.classList.remove("high-contrast");
-      }
-      return next;
-    });
   };
 
   const dict = translations[language] || en;
@@ -216,10 +169,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         logout,
         t,
         dict,
-        isLargeText,
-        toggleLargeText,
-        isHighContrast,
-        toggleHighContrast,
       }}
     >
       {children}
