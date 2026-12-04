@@ -113,6 +113,7 @@ function SearchContent() {
   const [onlySelectedArea, setOnlySelectedArea] = useState(false);
   const [expandedStoresMed, setExpandedStoresMed] = useState<Record<string, boolean>>({});
   const [reservedToast, setReservedToast] = useState<string | null>(null);
+  const [apiError, setApiError] = useState<string | null>(null);
 
   const areas = Object.keys(LUCKNOW_AREA_COORDS);
 
@@ -123,6 +124,7 @@ function SearchContent() {
     coords?: { lat: number; lng: number } | null
   ) => {
     setLoading(true);
+    setApiError(null);
     const params = new URLSearchParams();
     if (searchQuery) params.set("q", searchQuery);
     if (area) params.set("area", area);
@@ -133,8 +135,11 @@ function SearchContent() {
     }
 
     fetch(`/api/search?${params.toString()}`)
-      .then((res) => res.json())
-      .then((data) => {
+      .then(async (res) => {
+        const data = await res.json();
+        if (!res.ok || data.success === false) {
+          throw new Error(data.error || `Search request failed (${res.status})`);
+        }
         if (data.medicines) {
           setMedicines(data.medicines);
         }
@@ -145,7 +150,10 @@ function SearchContent() {
           setRefLocation(data.referenceLocation);
         }
       })
-      .catch((err) => console.error(err))
+      .catch((err) => {
+        console.error(err);
+        setApiError(err instanceof Error ? err.message : "Failed to load pharmacy inventory.");
+      })
       .finally(() => setLoading(false));
   };
 
@@ -499,6 +507,18 @@ function SearchContent() {
                 <CardSkeleton />
                 <CardSkeleton />
                 <CardSkeleton />
+              </div>
+            ) : apiError ? (
+              <div className="bg-red-50 border border-red-200 rounded-3xl p-6 text-center space-y-3">
+                <p className="text-sm font-black text-red-900">Unable to load pharmacy data</p>
+                <p className="text-xs font-medium text-red-700 break-words max-w-xl mx-auto">{apiError}</p>
+                <button
+                  type="button"
+                  onClick={() => fetchResults(query.trim(), selectedArea, sortBy, gpsCoords)}
+                  className="px-5 py-2 rounded-full bg-black text-white text-xs font-black uppercase tracking-wider"
+                >
+                  Retry Search
+                </button>
               </div>
             ) : medicines.length === 0 ? (
               <EmptyState

@@ -19,12 +19,13 @@ import {
   Navigation,
 } from "lucide-react";
 import { getGoogleMapsDirectionsUrl } from "@/lib/locations";
-import {
+import type {
   SubstitutionEngineResponse,
   SubstituteResult,
-  MANDATORY_DISCLAIMER,
-  NTI_SAFETY_WARNING,
 } from "@/lib/substitution";
+
+const DEFAULT_DISCLAIMER =
+  "Substitutes have the same active ingredient and strength. Confirm with your doctor or pharmacist before switching.";
 
 interface SubstitutePanelProps {
   medicineId: string;
@@ -388,7 +389,7 @@ export function SubstitutePanel({
           {/* Mandatory Disclaimer */}
           <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl flex items-center gap-2 text-xs text-emerald-900 font-medium">
             <ShieldCheck className="w-4 h-4 text-emerald-700 shrink-0" />
-            <span>{disclaimer || MANDATORY_DISCLAIMER}</span>
+            <span>{disclaimer || DEFAULT_DISCLAIMER}</span>
           </div>
         </div>
       )}
