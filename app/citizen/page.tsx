@@ -40,25 +40,59 @@ export default function CitizenDashboardPage() {
   const { language } = useTranslation();
 
   const [user, setUser] = useState<CitizenUser>({
-    id: "user-ram",
-    name: "Ram Swaroop Shukla",
-    age: 72,
-    category: "Senior Citizen (70+)",
-    phone: "+91 98390 12001",
-    condition: "Type-2 Diabetes & Hypertension",
-    scheme: "Ayushman Bharat PM-JAY Vay Vandana",
-    savedTotal: 3450,
+    id: "",
+    name: "Citizen",
+    age: 0,
+    category: "UP Resident",
+    phone: "",
+    condition: "Loading health profile...",
+    scheme: "Checking schemes...",
+    savedTotal: 0,
   });
 
   const [searchQuery, setSearchQuery] = useState("");
   const [activeHoldCount, setActiveHoldCount] = useState(0);
+  const [quickPopularMedicines, setQuickPopularMedicines] = useState<
+    Array<{ name: string; generic: string; save: string }>
+  >([]);
 
   useEffect(() => {
     try {
       const stored = localStorage.getItem("dawaasetu_user");
+      let activeUserId = "";
       if (stored) {
-        setUser(JSON.parse(stored));
+        const parsed = JSON.parse(stored);
+        setUser(parsed);
+        activeUserId = parsed.id || "";
       }
+
+      fetch("/api/auth/profiles")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.citizens) && data.citizens.length > 0) {
+            const matched =
+              data.citizens.find((c: any) => c.id === activeUserId) || data.citizens[0];
+            if (!stored || activeUserId === matched.id) {
+              setUser(matched);
+            }
+          }
+        })
+        .catch((e) => console.warn("Profile fetch error:", e));
+
+      fetch("/api/catalog/featured")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success && Array.isArray(data.products)) {
+            setQuickPopularMedicines(
+              data.products.slice(0, 5).map((p: any) => ({
+                name: p.brandedName || p.name,
+                generic: p.brandName,
+                save: p.savings,
+              }))
+            );
+          }
+        })
+        .catch((e) => console.warn("Popular medicines fetch error:", e));
 
       // Check active orders
       fetch("/api/orders")
@@ -85,14 +119,6 @@ export default function CitizenDashboardPage() {
       router.push("/search");
     }
   };
-
-  const quickPopularMedicines = [
-    { name: "Augmentin 625", generic: "Jan Aushadhi Amoxyclav", save: "75%" },
-    { name: "Dolo 650", generic: "Jan Aushadhi Paracetamol", save: "65%" },
-    { name: "Glycomet 500", generic: "Jan Aushadhi Metformin", save: "83%" },
-    { name: "Telma 40", generic: "Jan Aushadhi Telmisartan", save: "84%" },
-    { name: "Pan 40", generic: "Jan Aushadhi Pantoprazole", save: "81%" },
-  ];
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-16">

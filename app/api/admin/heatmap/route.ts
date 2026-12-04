@@ -210,6 +210,7 @@ export async function POST(request: Request) {
       where: {
         area: {
           contains: area,
+          mode: "insensitive",
         },
       },
     });

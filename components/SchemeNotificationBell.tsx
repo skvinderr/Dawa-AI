@@ -25,41 +25,31 @@ export function SchemeNotificationBell() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const schemeNotifications = [
-    {
-      id: "vay-vandana",
-      titleEn: "Ayushman Vay Vandana (70+ Seniors)",
-      titleHi: "आयुष्मान वय वंदना (70+ वरिष्ठ नागरिक)",
-      subtitleEn: "Universal ₹5,00,000 health cover for all seniors aged 70+ without family income limit.",
-      subtitleHi: "70 वर्ष से अधिक आयु के सभी बुजुर्गों के लिए बिना आय सीमा ₹5 लाख का समर्पित कवर।",
-      badgeEn: "New Universal Cover",
-      badgeHi: "नया सार्वभौमिक कवर",
-      badgeColor: "bg-amber-100 text-amber-800",
-      actionUrl: "/schemes?filter=SENIOR",
-    },
-    {
-      id: "free-drugs-up",
-      titleEn: "UP Free Drugs Service Initiative",
-      titleHi: "यूपी निःशुल्क औषधि सेवा योजना",
-      subtitleEn: "100% free essential medicines for all outpatients at UP Govt hospitals & CHCs.",
-      subtitleHi: "उत्तर प्रदेश के सभी सरकारी अस्पतालों (KGMU, बलरामपुर) में 300+ आवश्यक दवाएं 100% मुफ्त।",
-      badgeEn: "100% Free at Govt PHC",
-      badgeHi: "सरकारी अस्पताल में मुफ्त",
-      badgeColor: "bg-emerald-100 text-emerald-800",
-      actionUrl: "/schemes",
-    },
-    {
-      id: "np-ncd-chronic",
-      titleEn: "NP-NCD Chronic Refill Program",
-      titleHi: "एनसीडी मुफ्त क्रॉनिक दवा रिफिल",
-      subtitleEn: "Free monthly refills for Diabetes & BP medications at local Ayushman Arogya Mandir.",
-      subtitleHi: "डायबिटीज और बीपी की दवाओं का हर महीने मुफ्त कोटा स्थानीय आरोग्य मंदिर से पाएं।",
-      badgeEn: "Chronic Refill",
-      badgeHi: "मासिक मुफ्त दवा",
-      badgeColor: "bg-blue-100 text-blue-800",
-      actionUrl: "/schemes?filter=CHRONIC",
-    },
-  ];
+  const [schemeNotifications, setSchemeNotifications] = useState<
+    Array<{
+      id: string;
+      titleEn: string;
+      titleHi: string;
+      subtitleEn: string;
+      subtitleHi: string;
+      badgeEn: string;
+      badgeHi: string;
+      badgeColor: string;
+      actionUrl: string;
+    }>
+  >([]);
+
+  useEffect(() => {
+    fetch("/api/schemes?alertsOnly=true")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.alerts)) {
+          setSchemeNotifications(data.alerts);
+          setUnreadCount(data.alerts.length);
+        }
+      })
+      .catch((err) => console.warn("Failed to load scheme alerts:", err));
+  }, []);
 
   const handleOpen = () => {
     setIsOpen(!isOpen);

@@ -64,12 +64,12 @@ interface OrderRecord {
 export default function OrdersPage() {
   const { t, language } = useTranslation();
 
-  // Active Cart State (synced from localStorage or initialized with realistic Jan Aushadhi items)
+  // Active Cart State (synced from localStorage or fetched from database)
   const [cartItems, setCartItems] = useState<CartItemSavingsInput[]>([]);
   const [storeInfo, setStoreInfo] = useState<{ id: string; name: string; area: string }>({
-    id: "store-1",
-    name: "PM Jan Aushadhi Kendra - Hazratganj",
-    area: "Hazratganj, Lucknow",
+    id: "",
+    name: "Loading pharmacy...",
+    area: "Lucknow",
   });
 
   // Delivery vs Pickup selection
@@ -78,14 +78,7 @@ export default function OrdersPage() {
   const [paymentMethod, setPaymentMethod] = useState<"PAY_AT_STORE" | "PAY_ONLINE_DEMO">("PAY_AT_STORE");
 
   // Non-blocking Nudge for generic savings
-  const [nudge, setNudge] = useState<CheaperNudge | null>({
-    medicineName: "Telma 40",
-    substituteName: "Jan Aushadhi Telmisartan 40",
-    storeName: "PM Jan Aushadhi Kendra - Hazratganj",
-    distanceKm: 1.2,
-    potentialSavings: 123.0,
-    substitutePrice: 22.0,
-  });
+  const [nudge, setNudge] = useState<CheaperNudge | null>(null);
 
   const [checkoutSuccess, setCheckoutSuccess] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -96,7 +89,7 @@ export default function OrdersPage() {
   // Chat Drawer state
   const [activeChatOrder, setActiveChatOrder] = useState<OrderRecord | null>(null);
 
-  // Sync cart from localStorage on mount
+  // Sync cart from localStorage or load database starter cart on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem("dawaasetu_cart");
@@ -124,33 +117,16 @@ export default function OrdersPage() {
         }
       }
 
-      // Default demo cart if nothing in localStorage
-      setCartItems([
-        {
-          medicineId: "med-aug",
-          medicineName: "Jan Aushadhi Amoxyclav 625 (10 Tabs)",
-          quantity: 1,
-          actualPrice: 54.0,
-          baselinePrice: 220.0,
-          highestNearbyPrice: 220.0,
-        },
-        {
-          medicineId: "med-dolo",
-          medicineName: "Jan Aushadhi Paracetamol 650 (15 Tabs)",
-          quantity: 2,
-          actualPrice: 10.5,
-          baselinePrice: 34.0,
-          highestNearbyPrice: 34.0,
-        },
-        {
-          medicineId: "med-telma-branded",
-          medicineName: "Telma 40 (Branded, 15 Tabs)",
-          quantity: 1,
-          actualPrice: 145.0,
-          baselinePrice: 145.0,
-          highestNearbyPrice: 148.0,
-        },
-      ]);
+      fetch("/api/orders/defaults")
+        .then((res) => res.json())
+        .then((data) => {
+          if (data.success) {
+            if (data.store) setStoreInfo(data.store);
+            if (Array.isArray(data.cartItems)) setCartItems(data.cartItems);
+            if (data.nudge) setNudge(data.nudge);
+          }
+        })
+        .catch((err) => console.warn("Default checkout load error:", err));
     } catch (e) {
       console.warn("Cart parse error:", e);
     }

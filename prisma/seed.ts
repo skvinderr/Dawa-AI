@@ -24,7 +24,7 @@ async function main() {
   await prisma.user.deleteMany();
 
   // ----------------------------------------------------------------
-  // 1. SEED USERS (3 Citizens + 3 Shopkeepers)
+  // 1. SEED USERS (3 Citizens + 3 Shopkeepers + 2 Health Officers)
   // ----------------------------------------------------------------
   console.log("Seeding Users...");
   const user1Senior = await prisma.user.create({
@@ -35,6 +35,9 @@ async function main() {
       age: 72,
       annualIncome: 180000,
       category: "GENERAL",
+      displayCategory: "Senior Citizen (70+)",
+      condition: "Type-2 Diabetes & Hypertension",
+      schemeSummary: "Ayushman Bharat PM-JAY Vay Vandana",
       district: "Lucknow",
       hasChronicCondition: true, // Diabetes & Hypertension
       savedTotal: 3450.0,
@@ -50,6 +53,9 @@ async function main() {
       age: 26,
       annualIncome: 240000,
       category: "OBC",
+      displayCategory: "OBC / Pregnant Mother",
+      condition: "2nd Trimester Antenatal Care",
+      schemeSummary: "Pradhan Mantri Surakshit Matritva (PMSMA)",
       district: "Lucknow",
       hasChronicCondition: false,
       savedTotal: 1280.0,
@@ -65,10 +71,41 @@ async function main() {
       age: 44,
       annualIncome: 95000,
       category: "BPL",
+      displayCategory: "BPL / Antyodaya",
+      condition: "Chronic Gastric & Asthma",
+      schemeSummary: "Mukhyamantri Jan Arogya & Jan Aushadhi",
       district: "Lucknow",
       hasChronicCondition: true, // Asthma / Gastric
       savedTotal: 4890.0,
       role: "CITIZEN",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      name: "Dr. Manoj Kumar Srivastava",
+      phone: "+91 522 2230101",
+      language: "en",
+      age: 54,
+      district: "Lucknow",
+      designation: "Chief Medical Officer (CMO), Lucknow",
+      department: "Directorate of Medical & Health Services, Uttar Pradesh",
+      jurisdiction: "Lucknow District (All 8 Tehsils)",
+      role: "ADMIN",
+    },
+  });
+
+  await prisma.user.create({
+    data: {
+      name: "Dr. Ananya Tripathi",
+      phone: "+91 522 2230102",
+      language: "en",
+      age: 41,
+      district: "Lucknow",
+      designation: "State Surveillance Officer & Epidemiologist",
+      department: "UP Integrated Disease Surveillance Programme (IDSP)",
+      jurisdiction: "All 75 Districts of Uttar Pradesh",
+      role: "ADMIN",
     },
   });
 
@@ -223,6 +260,17 @@ async function main() {
         lng: 81.00381,
         phone: "+91 522 6692000",
         ownerName: "RMLIMS Hospital Trust",
+        openHours: "24 Hours Open",
+      },
+      {
+        name: "Balrampur District Hospital Pharmacy",
+        type: StoreType.HOSPITAL,
+        address: "Golaganj, Kaiserbagh, Lucknow - 226001",
+        area: "Hazratganj",
+        lat: 26.8528,
+        lng: 80.9363,
+        phone: "+91 522 2222234",
+        ownerName: "Balrampur Hospital Board",
         openHours: "24 Hours Open",
       },
 
@@ -505,7 +553,11 @@ async function main() {
     ];
 
   const createdStores: any[] = [];
-  for (const s of storeRawList) {
+  for (let sIdx = 0; sIdx < storeRawList.length; sIdx++) {
+    const s = storeRawList[sIdx];
+    const is24x7 = s.openHours.toLowerCase().includes("24");
+    const isColdChain = s.type === StoreType.HOSPITAL || s.type === StoreType.JAN_AUSHADHI || is24x7;
+    const prefix = s.type === StoreType.JAN_AUSHADHI ? "JAK" : s.type === StoreType.HOSPITAL ? "HSP" : "RET";
     const store = await prisma.store.create({
       data: {
         name: s.name,
@@ -517,6 +569,9 @@ async function main() {
         phone: s.phone,
         ownerName: s.ownerName,
         openHours: s.openHours,
+        licenseNo: `UP/LKO/${prefix}/2022/${String(sIdx + 14).padStart(3, "0")}`,
+        open24x7: is24x7,
+        coldChainVerified: isColdChain,
         isVerified: true,
       },
     });
@@ -553,6 +608,10 @@ async function main() {
     { name: "Levothyroxine Sodium", category: "thyroid hormone", isNarrowTherapeuticIndex: true }, // Narrow Therapeutic Index!
     { name: "Dextromethorphan Hydrobromide", category: "antitussive / cough suppressant", isNarrowTherapeuticIndex: false },
     { name: "Ambroxol Hydrochloride", category: "mucolytic expectorant", isNarrowTherapeuticIndex: false },
+    { name: "Human Insulin", category: "endocrine emergency", isNarrowTherapeuticIndex: true },
+    { name: "Anti-Snake Venom Serum", category: "toxicology emergency", isNarrowTherapeuticIndex: false },
+    { name: "Anti-Rabies Vaccine", category: "infectious emergency", isNarrowTherapeuticIndex: false },
+    { name: "Epinephrine", category: "resuscitation emergency", isNarrowTherapeuticIndex: true },
   ];
 
   const saltMap: Record<string, any> = {};
@@ -579,6 +638,17 @@ async function main() {
     isJanAushadhi: boolean;
     isScheduledPriceControlled: boolean;
     ceilingPrice?: number;
+    isFeatured?: boolean;
+    featuredCategory?: string;
+    featuredOrder?: number;
+    brandEquivalent?: string;
+    isEmergency?: boolean;
+    emergencyCode?: string;
+    emergencyCategoryEn?: string;
+    emergencyCategoryHi?: string;
+    indicationEn?: string;
+    indicationHi?: string;
+    nameHi?: string;
     salts: Array<{ saltName: string; strength: string }>;
   }
 
@@ -1557,10 +1627,135 @@ async function main() {
         { saltName: "Ambroxol Hydrochloride", strength: "15mg/5ml" },
       ],
     },
+
+    // --- Emergency Life-Saving Medicines (24x7 Hospital & Cold-Chain) ---
+    {
+      brandName: "Human Insulin (Regular / 30/70 40IU)",
+      nameHi: "ह्यूमन इंसुलिन (रेगुलर / 30/70)",
+      manufacturer: "Novo Nordisk / BPPI Cold-Chain",
+      dosageForm: "injection",
+      packSize: 1,
+      mrp: 158.0,
+      isGeneric: true,
+      isJanAushadhi: true,
+      isScheduledPriceControlled: true,
+      ceilingPrice: 170.0,
+      isEmergency: true,
+      emergencyCode: "insulin",
+      emergencyCategoryEn: "Endocrine Emergency",
+      emergencyCategoryHi: "डायबिटीज आपातकाल",
+      indicationEn: "Urgent for diabetic ketoacidosis, uncontrolled high blood sugar, and critical insulin refills.",
+      indicationHi: "डायबिटीज कीटोएसिडोसिस एवं अनियंत्रित शुगर में तत्काल इंसुलिन आवश्यकता।",
+      salts: [{ saltName: "Human Insulin", strength: "40IU/ml" }],
+    },
+    {
+      brandName: "Anti-Snake Venom Serum (ASVS Polyvalent)",
+      nameHi: "एंटी-स्नेक वेनम सीरम (ASVS)",
+      manufacturer: "Bharat Serums & Vaccines",
+      dosageForm: "injection",
+      packSize: 1,
+      mrp: 490.0,
+      isGeneric: true,
+      isJanAushadhi: false,
+      isScheduledPriceControlled: true,
+      ceilingPrice: 520.0,
+      isEmergency: true,
+      emergencyCode: "asvs",
+      emergencyCategoryEn: "Toxicology Emergency",
+      emergencyCategoryHi: "सर्पदंश विष-निवारक",
+      indicationEn: "Life-saving antidote for venomous bites from Russell's Viper, Saw-scaled Viper, Common Krait, and Indian Cobra.",
+      indicationHi: "विषैले सांप (कोबरा, करैत, वाइपर) के डंक का तत्काल जीवन-रक्षक एंटीडोट।",
+      salts: [{ saltName: "Anti-Snake Venom Serum", strength: "10ml Vial" }],
+    },
+    {
+      brandName: "Anti-Rabies Vaccine (Rabipur / Abhayrab)",
+      nameHi: "एंटी-रेबीज वैक्सीन (ARV)",
+      manufacturer: "Indian Immunologicals",
+      dosageForm: "injection",
+      packSize: 1,
+      mrp: 350.0,
+      isGeneric: true,
+      isJanAushadhi: false,
+      isScheduledPriceControlled: true,
+      ceilingPrice: 380.0,
+      isEmergency: true,
+      emergencyCode: "rabies",
+      emergencyCategoryEn: "Infectious Emergency",
+      emergencyCategoryHi: "रेबीज बचाव टीका",
+      indicationEn: "Critical post-exposure prophylaxis for animal bites (dogs, monkeys, bats) to prevent fatal rabies infection.",
+      indicationHi: "कुत्ते, बंदर या आवारा जानवर के काटने पर जानलेवा रेबीज से बचाव का टीका।",
+      salts: [{ saltName: "Anti-Rabies Vaccine", strength: "2.5IU/0.5ml" }],
+    },
+    {
+      brandName: "Epinephrine / Adrenaline Injection (1:1000)",
+      nameHi: "एपिनेफ्रीन / एड्रेनालाईन इंजेक्शन",
+      manufacturer: "Neon Laboratories",
+      dosageForm: "injection",
+      packSize: 1,
+      mrp: 45.0,
+      isGeneric: true,
+      isJanAushadhi: false,
+      isScheduledPriceControlled: true,
+      ceilingPrice: 55.0,
+      isEmergency: true,
+      emergencyCode: "epinephrine",
+      emergencyCategoryEn: "Resuscitation Emergency",
+      emergencyCategoryHi: "तीव्र एलर्जी पुनर्जीवन",
+      indicationEn: "First-line life support for acute anaphylaxis, severe drug allergies, and acute respiratory arrest.",
+      indicationHi: "तीव्र एलर्जिक शॉक (एनाफिलेक्सिस) एवं सांस नली अवरोध में प्रथम पंक्ति का जीवन रक्षक।",
+      salts: [{ saltName: "Epinephrine", strength: "1mg/ml" }],
+    },
   ];
+
+  const featuredMetaByBrand: Record<
+    string,
+    { featuredCategory: string; featuredOrder: number; brandEquivalent: string }
+  > = {
+    "Jan Aushadhi Telmisartan 40": {
+      featuredCategory: "HYPERTENSION",
+      featuredOrder: 1,
+      brandEquivalent: "Telma 40 Generic",
+    },
+    "Jan Aushadhi Paracetamol 650": {
+      featuredCategory: "FEVER & PAIN",
+      featuredOrder: 2,
+      brandEquivalent: "Dolo 650 Generic",
+    },
+    "Jan Aushadhi Metformin 500": {
+      featuredCategory: "DIABETES CARE",
+      featuredOrder: 3,
+      brandEquivalent: "Glycomet Generic",
+    },
+    "Jan Aushadhi Pantoprazole 40": {
+      featuredCategory: "GASTRO & ACIDITY",
+      featuredOrder: 4,
+      brandEquivalent: "Pan 40 Generic",
+    },
+    "Jan Aushadhi Azithromycin 500": {
+      featuredCategory: "ANTIBACTERIAL",
+      featuredOrder: 5,
+      brandEquivalent: "Azithral Generic",
+    },
+    "Jan Aushadhi Amoxyclav 625": {
+      featuredCategory: "ANTIBIOTIC",
+      featuredOrder: 6,
+      brandEquivalent: "Augmentin Generic",
+    },
+    "Jan Aushadhi Cetirizine 10": {
+      featuredCategory: "ALLERGY RELIEF",
+      featuredOrder: 7,
+      brandEquivalent: "Cetzine Generic",
+    },
+    "Jan Aushadhi ORS Sachet": {
+      featuredCategory: "DEHYDRATION",
+      featuredOrder: 8,
+      brandEquivalent: "Electral Generic",
+    },
+  };
 
   const createdMedicines: any[] = [];
   for (const m of medicineList) {
+    const feat = featuredMetaByBrand[m.brandName];
     const med = await prisma.medicine.create({
       data: {
         brandName: m.brandName,
@@ -1572,6 +1767,17 @@ async function main() {
         isJanAushadhi: m.isJanAushadhi,
         isScheduledPriceControlled: m.isScheduledPriceControlled,
         ceilingPrice: m.ceilingPrice || null,
+        isFeatured: Boolean(feat),
+        featuredCategory: feat?.featuredCategory || null,
+        featuredOrder: feat?.featuredOrder ?? null,
+        brandEquivalent: feat?.brandEquivalent || null,
+        isEmergency: Boolean(m.isEmergency),
+        emergencyCode: m.emergencyCode || null,
+        emergencyCategoryEn: m.emergencyCategoryEn || null,
+        emergencyCategoryHi: m.emergencyCategoryHi || null,
+        indicationEn: m.indicationEn || null,
+        indicationHi: m.indicationHi || null,
+        nameHi: m.nameHi || null,
       },
     });
 
@@ -1604,11 +1810,12 @@ async function main() {
   const now = new Date();
   let nearExpiryCount = 0;
   let outOfStockCount = 0;
-  let totalInventoryCount = 0;
+  const inventoryData: any[] = [];
 
   for (let sIdx = 0; sIdx < createdStores.length; sIdx++) {
     const store = createdStores[sIdx];
     const isJanAushadhiStore = store.type === StoreType.JAN_AUSHADHI;
+    const isHospitalStore = store.type === StoreType.HOSPITAL;
 
     // Filter available medicines: Jan Aushadhi stores carry all Jan Aushadhi + selected generics
     for (let mIdx = 0; mIdx < createdMedicines.length; mIdx++) {
@@ -1633,7 +1840,9 @@ async function main() {
 
       // Store stock probability
       let shouldStock = false;
-      if (isJanAushadhiStore) {
+      if (med.isEmergency) {
+        shouldStock = isHospitalStore || Boolean(store.open24x7) || (isJanAushadhiStore && Math.random() < 0.7);
+      } else if (isJanAushadhiStore) {
         // High probability for Jan Aushadhi medicines, low for premium
         shouldStock = med.isJanAushadhi ? (isBasicEssential || Math.random() < 0.95) : Math.random() < 0.15;
       } else {
@@ -1655,9 +1864,9 @@ async function main() {
         sellingPrice = maxAllowedPrice;
       }
 
-      // Quantity: basic essentials always in stock (25-80 units); 5% OOS only on specialty meds
+      // Quantity: basic essentials & emergency vials always in stock (25-80 units); 5% OOS only on specialty meds
       let quantity = Math.floor(Math.random() * 55) + 25;
-      if (!isBasicEssential && Math.random() < 0.05) {
+      if (!isBasicEssential && !med.isEmergency && Math.random() < 0.05) {
         quantity = 0; // Deliberate Out-of-Stock
         outOfStockCount++;
       }
@@ -1675,23 +1884,25 @@ async function main() {
 
       const batchNo = `B-${sIdx + 101}-${mIdx + 1}-${Math.floor(Math.random() * 900) + 100}`;
 
-      await prisma.inventory.create({
-        data: {
-          storeId: store.id,
-          medicineId: med.id,
-          quantity: quantity,
-          sellingPrice: sellingPrice,
-          expiryDate: expiryDate,
-          batchNo: batchNo,
-          lastUpdated: new Date(now.getTime() - Math.floor(Math.random() * 48) * 3600 * 1000),
-        },
+      inventoryData.push({
+        storeId: store.id,
+        medicineId: med.id,
+        quantity: quantity,
+        sellingPrice: sellingPrice,
+        expiryDate: expiryDate,
+        batchNo: batchNo,
+        lastUpdated: new Date(now.getTime() - Math.floor(Math.random() * 48) * 3600 * 1000),
       });
-      totalInventoryCount++;
     }
   }
 
+  await prisma.inventory.createMany({
+    data: inventoryData,
+    skipDuplicates: true,
+  });
+
   console.log(
-    `Inventory created: ${totalInventoryCount} rows (${outOfStockCount} out-of-stock, ${nearExpiryCount} near-expiry <45d)`
+    `Inventory created: ${inventoryData.length} rows (${outOfStockCount} out-of-stock, ${nearExpiryCount} near-expiry <45d)`
   );
 
   // ----------------------------------------------------------------
@@ -1780,6 +1991,14 @@ async function main() {
     },
     {
       name: "National Programme for Prevention & Control of NCDs (NP-NCD)",
+      titleHi: "एनसीडी मुफ्त क्रॉनिक दवा रिफिल",
+      subtitleEn: "Free monthly refills for Diabetes & BP medications at local Ayushman Arogya Mandir.",
+      subtitleHi: "डायबिटीज और बीपी की दवाओं का हर महीने मुफ्त कोटा स्थानीय आरोग्य मंदिर से पाएं।",
+      badgeEn: "Chronic Refill",
+      badgeHi: "मासिक मुफ्त दवा",
+      badgeColor: "bg-blue-100 text-blue-800",
+      actionUrl: "/schemes?filter=CHRONIC",
+      isFeaturedAlert: true,
       description:
         "Free screening, diagnosis, and continuous monthly drug supply for non-communicable diseases: Diabetes, Hypertension, and Common Cancers through NCD clinics across UP.",
       eligibility: JSON.stringify({
@@ -1799,6 +2018,14 @@ async function main() {
     },
     {
       name: "Free Drugs Service Initiative (UP State Public Health)",
+      titleHi: "यूपी निःशुल्क औषधि सेवा योजना",
+      subtitleEn: "100% free essential medicines for all outpatients at UP Govt hospitals & CHCs.",
+      subtitleHi: "उत्तर प्रदेश के सभी सरकारी अस्पतालों (KGMU, बलरामपुर) में 300+ आवश्यक दवाएं 100% मुफ्त।",
+      badgeEn: "100% Free at Govt PHC",
+      badgeHi: "सरकारी अस्पताल में मुफ्त",
+      badgeColor: "bg-emerald-100 text-emerald-800",
+      actionUrl: "/schemes",
+      isFeaturedAlert: true,
       description:
         "Universal free provision of essential medicines at all government healthcare facilities in Uttar Pradesh (District Hospitals, CHCs, PHCs, and Medical Colleges).",
       eligibility: JSON.stringify({
@@ -1837,6 +2064,14 @@ async function main() {
     },
     {
       name: "Ayushman Bharat PM-JAY Vay Vandana (Senior Citizens 70+)",
+      titleHi: "आयुष्मान वय वंदना (70+ वरिष्ठ नागरिक)",
+      subtitleEn: "Universal ₹5,00,000 health cover for all seniors aged 70+ without family income limit.",
+      subtitleHi: "70 वर्ष से अधिक आयु के सभी बुजुर्गों के लिए बिना आय सीमा ₹5 लाख का समर्पित कवर।",
+      badgeEn: "New Universal Cover",
+      badgeHi: "नया सार्वभौमिक कवर",
+      badgeColor: "bg-amber-100 text-amber-800",
+      actionUrl: "/schemes?filter=SENIOR",
+      isFeaturedAlert: true,
       description:
         "Newly launched special universal health coverage for all senior citizens aged 70 years and above, irrespective of socioeconomic status or family income.",
       eligibility: JSON.stringify({
@@ -1966,12 +2201,10 @@ async function main() {
     });
   }
 
-  // Insert all 400 SearchEvents
-  for (const se of searchEventsData) {
-    await prisma.searchEvent.create({
-      data: se,
-    });
-  }
+  // Insert all 400 SearchEvents in one batch
+  await prisma.searchEvent.createMany({
+    data: searchEventsData,
+  });
 
   // ----------------------------------------------------------------
   // 8. SEED ORDERS, ORDER ITEMS & MESSAGES (~150 completed orders across 6 months)

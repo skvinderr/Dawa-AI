@@ -1,5 +1,5 @@
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -17,8 +17,11 @@ model Store {
   lng         Float
   phone       String
   ownerName   String
-  openHours   String      @default("08:00 AM - 10:00 PM")
-  isVerified  Boolean     @default(true)
+  openHours         String      @default("08:00 AM - 10:00 PM")
+  licenseNo         String?
+  open24x7          Boolean     @default(false)
+  coldChainVerified Boolean     @default(false)
+  isVerified        Boolean     @default(true)
   inventory   Inventory[]
   orders      Order[]
   messages    Message[]
@@ -51,6 +54,17 @@ model Medicine {
   isJanAushadhi              Boolean        @default(false)
   isScheduledPriceControlled Boolean        @default(false)
   ceilingPrice               Float?
+  isFeatured                 Boolean        @default(false)
+  featuredCategory           String?
+  featuredOrder              Int?
+  brandEquivalent            String?
+  isEmergency                Boolean        @default(false)
+  emergencyCode              String?        @unique
+  emergencyCategoryEn        String?
+  emergencyCategoryHi        String?
+  indicationEn               String?
+  indicationHi               String?
+  nameHi                     String?
   salts                      MedicineSalt[]
   inventory                  Inventory[]
   orderItems                 OrderItem[]
@@ -61,6 +75,8 @@ model Medicine {
   @@index([brandName])
   @@index([isJanAushadhi])
   @@index([isGeneric])
+  @@index([isFeatured])
+  @@index([isEmergency])
 }
 
 model MedicineSalt {
@@ -163,14 +179,22 @@ model SearchEvent {
 }
 
 model Scheme {
-  id          String   @id @default(cuid())
-  name        String
-  description String
-  eligibility String   // JSON string representing age range, income ceiling, state, categories, conditions
-  benefitText String
-  howToApply  String
-  officialUrl String?
-  createdAt   DateTime @default(now())
+  id              String   @id @default(cuid())
+  name            String
+  titleHi         String?
+  description     String
+  subtitleEn      String?
+  subtitleHi      String?
+  badgeEn         String?
+  badgeHi         String?
+  badgeColor      String?
+  actionUrl       String?
+  isFeaturedAlert Boolean  @default(false)
+  eligibility     String   // JSON string representing age range, income ceiling, state, categories, conditions
+  benefitText     String
+  howToApply      String
+  officialUrl     String?
+  createdAt       DateTime @default(now())
 }
 
 model User {
@@ -181,7 +205,13 @@ model User {
   age                 Int
   annualIncome        Float?
   category            String?       // BPL, GENERAL, EWS, SC, ST, OBC
+  displayCategory     String?
+  condition           String?
+  schemeSummary       String?
   district            String        @default("Lucknow")
+  designation         String?
+  department          String?
+  jurisdiction        String?
   hasChronicCondition Boolean       @default(false)
   savedTotal          Float         @default(0.0)
   role                String        @default("CITIZEN") // CITIZEN, SHOPKEEPER, ADMIN
@@ -192,4 +222,5 @@ model User {
   updatedAt           DateTime      @updatedAt
 
   @@index([phone])
+  @@index([role])
 }

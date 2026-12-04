@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   AlertTriangle,
   Phone,
@@ -18,7 +18,7 @@ import {
 import { useTranslation } from "@/lib/i18n";
 
 interface EmergencyMedicine {
-  id: "insulin" | "asvs" | "rabies" | "epinephrine";
+  id: string;
   nameEn: string;
   nameHi: string;
   categoryEn: string;
@@ -41,193 +41,6 @@ interface EmergencyMedicine {
   }>;
 }
 
-const EMERGENCY_MEDICINES: EmergencyMedicine[] = [
-  {
-    id: "insulin",
-    nameEn: "Human Insulin (Regular / 30/70 40IU)",
-    nameHi: "ह्यूमन इंसुलिन (रेगुलर / 30/70)",
-    categoryEn: "Endocrine Emergency",
-    categoryHi: "डायबिटीज आपातकाल",
-    indicationEn: "Urgent for diabetic ketoacidosis, uncontrolled high blood sugar, and critical insulin refills.",
-    indicationHi: "डायबिटीज कीटोएसिडोसिस एवं अनियंत्रित शुगर में तत्काल इंसुलिन आवश्यकता।",
-    facilities: [
-      {
-        name: "KGMU Trauma Centre 24x7 Pharmacy",
-        type: "HOSPITAL",
-        address: "Shah Mina Rd, Chowk",
-        area: "Chowk",
-        distanceKm: 0.8,
-        phone: "+915222257540",
-        inStock: true,
-        stockQty: 45,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8682,
-        lng: 80.9125,
-      },
-      {
-        name: "Balrampur District Hospital Pharmacy",
-        type: "HOSPITAL",
-        address: "Golaganj, Kaiserbagh",
-        area: "Kaiserbagh",
-        distanceKm: 1.4,
-        phone: "+915222222234",
-        inStock: true,
-        stockQty: 30,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8528,
-        lng: 80.9363,
-      },
-      {
-        name: "PM Jan Aushadhi Kendra - Chowk",
-        type: "JAN_AUSHADHI",
-        address: "Near Victoria Street",
-        area: "Chowk",
-        distanceKm: 1.1,
-        phone: "+919450000101",
-        inStock: true,
-        stockQty: 18,
-        coldChainVerified: true,
-        open24x7: false,
-        lat: 26.865,
-        lng: 80.915,
-      },
-    ],
-  },
-  {
-    id: "asvs",
-    nameEn: "Anti-Snake Venom Serum (ASVS Polyvalent)",
-    nameHi: "एंटी-स्नेक वेनम सीरम (ASVS)",
-    categoryEn: "Toxicology Emergency",
-    categoryHi: "सर्पदंश विष-निवारक",
-    indicationEn: "Life-saving antidote for venomous bites from Russell's Viper, Saw-scaled Viper, Common Krait, and Indian Cobra.",
-    indicationHi: "विषैले सांप (कोबरा, करैत, वाइपर) के डंक का तत्काल जीवन-रक्षक एंटीडोट।",
-    facilities: [
-      {
-        name: "KGMU Emergency Toxicology Ward",
-        type: "HOSPITAL",
-        address: "Trauma Block, Shah Mina Rd",
-        area: "Chowk",
-        distanceKm: 0.8,
-        phone: "+915222257540",
-        inStock: true,
-        stockQty: 28,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8682,
-        lng: 80.9125,
-      },
-      {
-        name: "Dr. Ram Manohar Lohia Institute of Medical Sciences",
-        type: "HOSPITAL",
-        address: "Vibhuti Khand, Gomti Nagar",
-        area: "Gomti Nagar",
-        distanceKm: 3.2,
-        phone: "+915226692000",
-        inStock: true,
-        stockQty: 20,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8604,
-        lng: 81.0095,
-      },
-    ],
-  },
-  {
-    id: "rabies",
-    nameEn: "Anti-Rabies Vaccine (Rabipur / Abhayrab)",
-    nameHi: "एंटी-रेबीज वैक्सीन (ARV)",
-    categoryEn: "Infectious Emergency",
-    categoryHi: "रेबीज बचाव टीका",
-    indicationEn: "Critical post-exposure prophylaxis for animal bites (dogs, monkeys, bats) to prevent fatal rabies infection.",
-    indicationHi: "कुत्ते, बंदर या आवारा जानवर के काटने पर जानलेवा रेबीज से बचाव का टीका।",
-    facilities: [
-      {
-        name: "Balrampur District Hospital ARV Clinic",
-        type: "HOSPITAL",
-        address: "Golaganj, Kaiserbagh",
-        area: "Kaiserbagh",
-        distanceKm: 1.4,
-        phone: "+915222222234",
-        inStock: true,
-        stockQty: 60,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8528,
-        lng: 80.9363,
-      },
-      {
-        name: "Sanjivani Chemist 24x7",
-        type: "PRIVATE",
-        address: "Civil Lines, Hazratganj",
-        area: "Hazratganj",
-        distanceKm: 1.9,
-        phone: "+919876543210",
-        inStock: true,
-        stockQty: 15,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8528,
-        lng: 80.9463,
-      },
-      {
-        name: "PM Jan Aushadhi Kendra - Aliganj",
-        type: "JAN_AUSHADHI",
-        address: "Sector B, Aliganj",
-        area: "Aliganj",
-        distanceKm: 2.5,
-        phone: "+919450000104",
-        inStock: true,
-        stockQty: 12,
-        coldChainVerified: true,
-        open24x7: false,
-        lat: 26.8872,
-        lng: 80.9388,
-      },
-    ],
-  },
-  {
-    id: "epinephrine",
-    nameEn: "Epinephrine / Adrenaline Injection (1:1000)",
-    nameHi: "एपिनेफ्रीन / एड्रेनालाईन इंजेक्शन",
-    categoryEn: "Resuscitation Emergency",
-    categoryHi: "तीव्र एलर्जी पुनर्जीवन",
-    indicationEn: "First-line life support for acute anaphylaxis, severe drug allergies, and acute respiratory arrest.",
-    indicationHi: "तीव्र एलर्जिक शॉक (एनाफिलेक्सिस) एवं सांस नली अवरोध में प्रथम पंक्ति का जीवन रक्षक।",
-    facilities: [
-      {
-        name: "KGMU Resuscitation & ICU Pharmacy",
-        type: "HOSPITAL",
-        address: "Chowk, Lucknow",
-        area: "Chowk",
-        distanceKm: 0.8,
-        phone: "+915222257540",
-        inStock: true,
-        stockQty: 40,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.8682,
-        lng: 80.9125,
-      },
-      {
-        name: "Apollomed 24x7 Chemist",
-        type: "PRIVATE",
-        address: "Sapru Marg, Hazratganj",
-        area: "Hazratganj",
-        distanceKm: 1.8,
-        phone: "+919839000000",
-        inStock: true,
-        stockQty: 22,
-        coldChainVerified: true,
-        open24x7: true,
-        lat: 26.855,
-        lng: 80.948,
-      },
-    ],
-  },
-];
-
 export function MedicineEmergencyModal({
   isOpen,
   onClose,
@@ -236,20 +49,36 @@ export function MedicineEmergencyModal({
   onClose: () => void;
 }) {
   const { language } = useTranslation();
-  const [selectedMedId, setSelectedMedId] = useState<
-    "insulin" | "asvs" | "rabies" | "epinephrine"
-  >("insulin");
+  const [emergencyMedicines, setEmergencyMedicines] = useState<EmergencyMedicine[]>([]);
+  const [selectedMedId, setSelectedMedId] = useState<string>("insulin");
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen || emergencyMedicines.length > 0) return;
+    setLoading(true);
+    fetch("/api/emergency")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.medicines) && data.medicines.length > 0) {
+          setEmergencyMedicines(data.medicines);
+          setSelectedMedId(data.medicines[0].id);
+        }
+      })
+      .catch((err) => console.error("Failed to fetch emergency stock:", err))
+      .finally(() => setLoading(false));
+  }, [isOpen, emergencyMedicines.length]);
 
   if (!isOpen) return null;
 
   const currentMed =
-    EMERGENCY_MEDICINES.find((m) => m.id === selectedMedId) ||
-    EMERGENCY_MEDICINES[0];
+    emergencyMedicines.find((m) => m.id === selectedMedId) ||
+    emergencyMedicines[0] ||
+    null;
 
   // Sort facilities by distance
-  const sortedFacilities = [...currentMed.facilities].sort(
-    (a, b) => a.distanceKm - b.distanceKm
-  );
+  const sortedFacilities = currentMed
+    ? [...currentMed.facilities].sort((a, b) => a.distanceKm - b.distanceKm)
+    : [];
 
   return (
     <div
@@ -313,9 +142,15 @@ export function MedicineEmergencyModal({
 
         {/* Medication Selector Tabs */}
         <div className="p-4 sm:p-6 space-y-5">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {EMERGENCY_MEDICINES.map((med) => {
-              const isActive = med.id === selectedMedId;
+          {loading || !currentMed ? (
+            <div className="py-12 text-center text-xs font-bold text-slate-500 animate-pulse">
+              Loading verified 24x7 hospital &amp; pharmacy stock from database...
+            </div>
+          ) : (
+            <>
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                {emergencyMedicines.map((med) => {
+                  const isActive = med.id === currentMed.id;
               return (
                 <button
                   key={med.id}
@@ -439,6 +274,8 @@ export function MedicineEmergencyModal({
               ))}
             </div>
           </div>
+            </>
+          )}
         </div>
 
         {/* Footer */}

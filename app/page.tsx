@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/lib/i18n";
@@ -138,88 +138,31 @@ export default function LandingPage() {
     { name: "Bone & Joint Support", query: "Calcium", chipColor: "bg-rose-100 text-rose-600" },
   ];
 
-  const products = [
-    {
-      category: "HYPERTENSION",
-      name: "Telmisartan 40mg",
-      brandEquivalent: "Telma 40 Generic",
-      price: 18.0,
-      mrp: 145.0,
-      savings: "88%",
-      salt: "Telmisartan IP 40mg",
-      query: "Telmisartan",
-    },
-    {
-      category: "FEVER & PAIN",
-      name: "Paracetamol 650mg",
-      brandEquivalent: "Dolo 650 Generic",
-      price: 11.0,
-      mrp: 34.0,
-      savings: "68%",
-      salt: "Paracetamol IP 650mg",
-      query: "Paracetamol",
-    },
-    {
-      category: "DIABETES CARE",
-      name: "Metformin 500mg SR",
-      brandEquivalent: "Glycomet Generic",
-      price: 14.0,
-      mrp: 65.0,
-      savings: "78%",
-      salt: "Metformin Hydrochloride 500mg",
-      query: "Metformin",
-    },
-    {
-      category: "GASTRO & ACIDITY",
-      name: "Pantoprazole 40mg",
-      brandEquivalent: "Pan 40 Generic",
-      price: 22.0,
-      mrp: 120.0,
-      savings: "82%",
-      salt: "Pantoprazole Sodium 40mg",
-      query: "Pantoprazole",
-    },
-    {
-      category: "ANTIBACTERIAL",
-      name: "Azithromycin 500mg",
-      brandEquivalent: "Azithral Generic",
-      price: 48.0,
-      mrp: 135.0,
-      savings: "64%",
-      salt: "Azithromycin IP 500mg",
-      query: "Azithromycin",
-    },
-    {
-      category: "ANTIBIOTIC",
-      name: "Amoxyclav 625 Duo",
-      brandEquivalent: "Augmentin Generic",
-      price: 58.0,
-      mrp: 210.0,
-      savings: "72%",
-      salt: "Amoxicillin + Clavulanate",
-      query: "Amoxyclav",
-    },
-    {
-      category: "ALLERGY RELIEF",
-      name: "Cetirizine 10mg",
-      brandEquivalent: "Cetzine Generic",
-      price: 8.5,
-      mrp: 38.0,
-      savings: "77%",
-      salt: "Cetirizine Dihydrochloride",
-      query: "Cetirizine",
-    },
-    {
-      category: "DEHYDRATION",
-      name: "Oral Rehydration Salts (ORS)",
-      brandEquivalent: "Electral Generic",
-      price: 12.0,
-      mrp: 24.5,
-      savings: "51%",
-      salt: "WHO Formulation ORS",
-      query: "ORS",
-    },
-  ];
+  const [products, setProducts] = useState<
+    Array<{
+      category: string;
+      name: string;
+      brandEquivalent: string;
+      price: number;
+      mrp: number;
+      savings: string;
+      salt: string;
+      query: string;
+    }>
+  >([]);
+  const [productsLoading, setProductsLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/catalog/featured")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products)) {
+          setProducts(data.products);
+        }
+      })
+      .catch((err) => console.error("Failed to fetch featured products:", err))
+      .finally(() => setProductsLoading(false));
+  }, []);
 
   return (
     <div className="flex flex-col min-h-screen bg-[#f3f4f6] text-slate-900 font-sans p-2 sm:p-4 lg:p-6 space-y-6">
@@ -456,7 +399,22 @@ export default function LandingPage() {
         </div>
 
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-          {products.map((item) => (
+          {productsLoading && products.length === 0
+            ? Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="bg-white rounded-3xl p-5 border border-slate-200 h-[340px] animate-pulse flex flex-col justify-between"
+                >
+                  <div className="h-3 w-24 bg-slate-100 rounded" />
+                  <div className="h-32 w-20 mx-auto bg-slate-100 rounded-2xl" />
+                  <div className="space-y-2">
+                    <div className="h-4 w-3/4 mx-auto bg-slate-100 rounded" />
+                    <div className="h-3 w-1/2 mx-auto bg-slate-100 rounded" />
+                  </div>
+                  <div className="h-9 w-full bg-slate-100 rounded-full" />
+                </div>
+              ))
+            : products.map((item) => (
             <div
               key={item.name}
               className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-center group"

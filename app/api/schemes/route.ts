@@ -11,6 +11,29 @@ export const dynamic = "force-dynamic";
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
+    const alertsOnly = searchParams.get("alertsOnly") === "true";
+
+    if (alertsOnly) {
+      const alertSchemes = await db.scheme.findMany({
+        where: { isFeaturedAlert: true },
+        orderBy: { name: "asc" },
+      });
+      return NextResponse.json({
+        success: true,
+        alerts: alertSchemes.map((s) => ({
+          id: s.id,
+          titleEn: s.name,
+          titleHi: s.titleHi || s.name,
+          subtitleEn: s.subtitleEn || s.benefitText,
+          subtitleHi: s.subtitleHi || s.benefitText,
+          badgeEn: s.badgeEn || "UP Health Scheme",
+          badgeHi: s.badgeHi || "सरकारी स्वास्थ्य योजना",
+          badgeColor: s.badgeColor || "bg-emerald-100 text-emerald-800",
+          actionUrl: s.actionUrl || "/schemes",
+        })),
+      });
+    }
+
     const ageParam = searchParams.get("age");
     const incomeParam = searchParams.get("annualIncome");
     const district = searchParams.get("district") || "Lucknow";

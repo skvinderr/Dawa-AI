@@ -30,90 +30,65 @@ function LoginContent() {
       : currentRole || "citizen"
   );
 
-  // Demo Citizen Personas
-  const citizenPersonas = [
-    {
-      id: "user-ram",
-      name: "Ram Swaroop Shukla",
-      age: 72,
-      category: "Senior Citizen (70+)",
-      phone: "+91 98390 12001",
-      condition: "Type-2 Diabetes & Hypertension",
-      scheme: "Ayushman Bharat PM-JAY Vay Vandana",
-      savedTotal: 3450,
-    },
-    {
-      id: "user-sunita",
-      name: "Sunita Verma",
-      age: 26,
-      category: "OBC / Pregnant Mother",
-      phone: "+91 98390 12002",
-      condition: "2nd Trimester Antenatal Care",
-      scheme: "Pradhan Mantri Surakshit Matritva (PMSMA)",
-      savedTotal: 1280,
-    },
-    {
-      id: "user-aslam",
-      name: "Mohd. Aslam Ansari",
-      age: 44,
-      category: "BPL / Antyodaya",
-      phone: "+91 98390 12003",
-      condition: "Chronic Gastric & Asthma",
-      scheme: "Mukhyamantri Jan Arogya & Jan Aushadhi",
-      savedTotal: 4890,
-    },
-  ];
-
-  // Demo Pharmacy Stores
-  const shopPersonas = [
-    {
-      id: "store-1",
-      name: "PM Jan Aushadhi Kendra - Hazratganj",
-      type: "JAN_AUSHADHI",
-      license: "UP/LKO/JAK/2022/014",
-      area: "Hazratganj, Lucknow",
-      phone: "+91 98390 44001",
-    },
-    {
-      id: "store-2",
-      name: "Apollo Pharmacy - Hazratganj",
-      type: "PRIVATE",
-      license: "UP/LKO/RET/2019/882",
-      area: "Hazratganj, Lucknow",
-      phone: "+91 98390 44002",
-    },
-    {
-      id: "store-3",
-      name: "Sanjeevani Medicos - Alambagh",
-      type: "PRIVATE",
-      license: "UP/LKO/RET/2021/309",
-      area: "Alambagh, Lucknow",
-      phone: "+91 98390 44005",
-    },
-  ];
-
-  // Demo Health Officers
-  const adminPersonas = [
-    {
-      id: "officer-cmo",
-      name: "Dr. Manoj Kumar Srivastava",
-      designation: "Chief Medical Officer (CMO), Lucknow",
-      department: "Directorate of Medical & Health Services, Uttar Pradesh",
-      jurisdiction: "Lucknow District (All 8 Tehsils)",
-    },
-    {
-      id: "officer-epi",
-      name: "Dr. Ananya Tripathi",
-      designation: "State Surveillance Officer & Epidemiologist",
-      department: "UP Integrated Disease Surveillance Programme (IDSP)",
-      jurisdiction: "All 75 Districts of Uttar Pradesh",
-    },
-  ];
-
-  const [selectedCitizenId, setSelectedCitizenId] = useState(citizenPersonas[0].id);
-  const [selectedShopId, setSelectedShopId] = useState(shopPersonas[0].id);
-  const [selectedAdminId, setSelectedAdminId] = useState(adminPersonas[0].id);
+  const [citizenPersonas, setCitizenPersonas] = useState<
+    Array<{
+      id: string;
+      name: string;
+      age: number;
+      category: string;
+      phone: string;
+      condition: string;
+      scheme: string;
+      savedTotal: number;
+    }>
+  >([]);
+  const [shopPersonas, setShopPersonas] = useState<
+    Array<{
+      id: string;
+      name: string;
+      type: string;
+      license: string;
+      area: string;
+      phone: string;
+    }>
+  >([]);
+  const [adminPersonas, setAdminPersonas] = useState<
+    Array<{
+      id: string;
+      name: string;
+      designation: string;
+      department: string;
+      jurisdiction: string;
+    }>
+  >([]);
+  const [loadingProfiles, setLoadingProfiles] = useState(true);
+  const [selectedCitizenId, setSelectedCitizenId] = useState("");
+  const [selectedShopId, setSelectedShopId] = useState("");
+  const [selectedAdminId, setSelectedAdminId] = useState("");
   const [loginToast, setLoginToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    fetch("/api/auth/profiles")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success) {
+          if (Array.isArray(data.citizens)) {
+            setCitizenPersonas(data.citizens);
+            if (data.citizens[0]) setSelectedCitizenId(data.citizens[0].id);
+          }
+          if (Array.isArray(data.stores)) {
+            setShopPersonas(data.stores);
+            if (data.stores[0]) setSelectedShopId(data.stores[0].id);
+          }
+          if (Array.isArray(data.admins)) {
+            setAdminPersonas(data.admins);
+            if (data.admins[0]) setSelectedAdminId(data.admins[0].id);
+          }
+        }
+      })
+      .catch((err) => console.error("Failed to fetch profiles:", err))
+      .finally(() => setLoadingProfiles(false));
+  }, []);
 
   const handleLogin = () => {
     setRole(selectedRole);
@@ -279,6 +254,11 @@ function LoginContent() {
               </div>
 
               <div className="space-y-3">
+                {loadingProfiles && (
+                  <div className="p-6 rounded-2xl border border-slate-200 bg-slate-50 text-center text-xs font-bold text-slate-500 animate-pulse">
+                    Loading profiles from database...
+                  </div>
+                )}
                 {citizenPersonas.map((persona) => {
                   const isSelected = selectedCitizenId === persona.id;
                   return (

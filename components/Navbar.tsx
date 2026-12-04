@@ -46,44 +46,38 @@ export function Navbar() {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
-  const featuredOffers = [
-    {
-      name: "Telmisartan 40mg",
-      brand: "Telma 40 Generic",
-      mrp: 145,
-      price: 18,
-      bottleColor: "bg-amber-900/10 border-amber-900/20",
-      labelColor: "bg-amber-50 text-amber-900",
-      query: "Telmisartan",
-    },
-    {
-      name: "Pantoprazole 40mg",
-      brand: "Pan 40 Generic",
-      mrp: 120,
-      price: 22,
-      bottleColor: "bg-teal-900/10 border-teal-900/20",
-      labelColor: "bg-teal-50 text-teal-900",
-      query: "Pantoprazole",
-    },
-    {
-      name: "Metformin 500mg SR",
-      brand: "Glycomet Generic",
-      mrp: 65,
-      price: 14,
-      bottleColor: "bg-blue-900/10 border-blue-900/20",
-      labelColor: "bg-blue-50 text-blue-900",
-      query: "Metformin",
-    },
-    {
-      name: "Paracetamol 650mg",
-      brand: "Dolo 650 Generic",
-      mrp: 34,
-      price: 11,
-      bottleColor: "bg-emerald-900/10 border-emerald-900/20",
-      labelColor: "bg-emerald-50 text-emerald-900",
-      query: "Paracetamol",
-    },
-  ];
+  const [featuredOffers, setFeaturedOffers] = useState<
+    Array<{
+      name: string;
+      brand: string;
+      mrp: number;
+      price: number;
+      bottleColor: string;
+      labelColor: string;
+      query: string;
+    }>
+  >([]);
+
+  useEffect(() => {
+    fetch("/api/catalog/featured")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products)) {
+          setFeaturedOffers(
+            data.products.slice(0, 4).map((p: any) => ({
+              name: p.name,
+              brand: p.brandEquivalent || p.brandName,
+              mrp: p.mrp,
+              price: p.price,
+              bottleColor: p.bottleColor || "bg-emerald-900/10 border-emerald-900/20",
+              labelColor: p.labelColor || "bg-emerald-50 text-emerald-900",
+              query: p.query,
+            }))
+          );
+        }
+      })
+      .catch((err) => console.warn("Failed to load navbar offers:", err));
+  }, []);
 
   return (
     <>
