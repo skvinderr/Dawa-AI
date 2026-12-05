@@ -100,11 +100,11 @@ export function UserProfileMenu() {
             <button
               type="button"
               onClick={() => setOpen(!open)}
-              className="flex items-center gap-2 p-1.5 sm:px-3 sm:py-1.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs hover:border-health-400 transition-all text-left group"
+              className="flex items-center gap-1.5 sm:gap-2 p-1 sm:px-3 sm:py-1.5 rounded-2xl bg-white hover:bg-slate-50 border border-slate-200/90 shadow-2xs hover:border-health-400 transition-all text-left group"
               aria-label="User Profile and Menu"
             >
         <div
-          className={`w-8 h-8 rounded-xl ${badge.avatarBg} flex items-center justify-center font-black text-sm shrink-0 shadow-2xs`}
+          className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl ${badge.avatarBg} flex items-center justify-center font-black text-xs sm:text-sm shrink-0 shadow-2xs`}
         >
           {initial}
         </div>
@@ -117,14 +117,14 @@ export function UserProfileMenu() {
           </span>
         </div>
         <ChevronDown
-          className={`w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${open ? "rotate-180" : ""
+          className={`hidden sm:block w-3.5 h-3.5 text-slate-400 group-hover:text-slate-600 transition-transform ${open ? "rotate-180" : ""
             }`}
         />
       </button>
 
                 {/* Profile Dropdown Menu */}
                 {open && (
-                  <div className="absolute right-0 mt-2 w-72 sm:w-80 bg-white rounded-3xl shadow-xl border border-slate-200 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white rounded-3xl shadow-xl border border-slate-200 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
 
                     {/* 1. Header Identity Card */}
                     <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">

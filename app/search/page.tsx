@@ -288,7 +288,7 @@ function SearchContent() {
     <div className="min-h-screen bg-[#f8fafc] pb-20">
       {/* Toast Notification for 2h Hold */}
       {reservedToast && (
-        <div className="fixed bottom-6 right-6 z-50 bg-slate-950 text-white px-5 py-3.5 rounded-2xl shadow-2xl flex items-center gap-3 text-xs font-bold border border-slate-700 animate-in fade-in">
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-6 z-50 bg-slate-950 text-white px-4 sm:px-5 py-3.5 rounded-2xl shadow-2xl flex flex-wrap items-center justify-between gap-2 text-xs font-bold border border-slate-700 animate-in fade-in sm:max-w-md">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
           <span>{reservedToast}</span>
           <Link
@@ -323,17 +323,17 @@ function SearchContent() {
           {/* Search Input + Live GPS Button */}
           <div className="w-full xl:max-w-2xl space-y-2">
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
-              <Search className="absolute left-4 w-5 h-5 text-slate-400" />
+              <Search className="absolute left-3.5 sm:left-4 w-4 sm:w-5 h-4 sm:h-5 text-slate-400" />
               <input
                 type="text"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search brand, salt, or disease (e.g. Paracetamol, Dolo, Metformin)..."
-                className="w-full pl-12 pr-28 py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-sm text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-blue-200"
+                placeholder="Search brand, salt, or disease (e.g. Paracetamol, Dolo)..."
+                className="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-sm text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-blue-200"
               />
               <button
                 type="submit"
-                className="absolute right-2 px-6 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
+                className="absolute right-1.5 sm:right-2 px-4 sm:px-6 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
               >
                 Search
               </button>
@@ -385,13 +385,13 @@ function SearchContent() {
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-1 gap-1.5">
+              <div className="flex lg:grid lg:grid-cols-1 gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                 {areas.map((area) => (
                   <button
                     key={area}
                     type="button"
                     onClick={() => handleAreaChange(area)}
-                    className={`px-3.5 py-2.5 rounded-xl text-xs font-extrabold text-left transition-all flex items-center justify-between ${!gpsCoords && selectedArea === area
+                    className={`shrink-0 lg:shrink px-3.5 py-2 sm:py-2.5 rounded-full lg:rounded-xl text-xs font-extrabold text-left transition-all flex items-center justify-between gap-2 ${!gpsCoords && selectedArea === area
                         ? "bg-black text-white shadow-xs"
                         : "bg-slate-50 text-slate-700 hover:bg-slate-100"
                       }`}
@@ -406,13 +406,13 @@ function SearchContent() {
             </div>
 
             {/* Sort & Filter Controls */}
-            <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs space-y-4">
+            <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200 shadow-2xs space-y-3 sm:space-y-4">
               <div className="flex items-center gap-2 text-[11px] font-black text-slate-900 uppercase tracking-widest border-b border-slate-100 pb-3">
                 <ArrowUpDown className="w-4 h-4 text-slate-900" />
                 <span>SORT STORES BY</span>
               </div>
 
-              <div className="space-y-1.5">
+              <div className="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0">
                 {[
                   { id: "nearest" as const, label: "Nearest Distance First" },
                   { id: "lowest_price" as const, label: "Lowest Medicine Price" },
@@ -422,7 +422,7 @@ function SearchContent() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleSortChange(opt.id)}
-                    className={`w-full px-3.5 py-2 rounded-xl text-xs font-extrabold text-left transition-all ${sortBy === opt.id
+                    className={`shrink-0 lg:shrink lg:w-full px-3.5 py-2 rounded-full lg:rounded-xl text-xs font-extrabold text-left transition-all ${sortBy === opt.id
                         ? "bg-[#d2f4d6] text-slate-950 border border-emerald-300"
                         : "bg-slate-50 text-slate-600 hover:bg-slate-100"
                       }`}

@@ -247,31 +247,31 @@ export default function AdminHeatmapPage() {
         </div>
 
         {/* Global Stats Cards */}
-        <div className="flex flex-wrap items-center gap-3 shrink-0">
-          <div className="bg-red-50/70 border border-red-200 p-3 rounded-2xl text-center min-w-[100px]">
-            <div className="text-xl font-extrabold text-red-700">
+        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full xl:w-auto shrink-0">
+          <div className="bg-red-50/70 border border-red-200 p-2.5 sm:p-3 rounded-2xl text-center sm:min-w-[100px]">
+            <div className="text-lg sm:text-xl font-extrabold text-red-700">
               {data?.citywide.alertAreasCount ?? 2}
             </div>
-            <div className="text-[10px] font-bold text-red-800 uppercase tracking-wider">
+            <div className="text-[9px] sm:text-[10px] font-bold text-red-800 uppercase tracking-wider">
               Alerts (&gt;2.5x)
             </div>
           </div>
 
-          <div className="bg-amber-50/70 border border-amber-200 p-3 rounded-2xl text-center min-w-[100px]">
-            <div className="text-xl font-extrabold text-amber-700">
+          <div className="bg-amber-50/70 border border-amber-200 p-2.5 sm:p-3 rounded-2xl text-center sm:min-w-[100px]">
+            <div className="text-lg sm:text-xl font-extrabold text-amber-700">
               {data?.citywide.risingAreasCount ?? 1}
             </div>
-            <div className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">
+            <div className="text-[9px] sm:text-[10px] font-bold text-amber-800 uppercase tracking-wider">
               Rising (&gt;1.5x)
             </div>
           </div>
 
-          <div className="bg-teal-50/70 border border-teal-200 p-3 rounded-2xl text-center min-w-[100px]">
-            <div className="text-xl font-extrabold text-teal-800">
+          <div className="bg-teal-50/70 border border-teal-200 p-2.5 sm:p-3 rounded-2xl text-center sm:min-w-[100px]">
+            <div className="text-lg sm:text-xl font-extrabold text-teal-800">
               {data?.citywide.totalSignals ?? 400}
             </div>
-            <div className="text-[10px] font-bold text-teal-900 uppercase tracking-wider">
-              Signals Analyzed
+            <div className="text-[9px] sm:text-[10px] font-bold text-teal-900 uppercase tracking-wider">
+              Signals
             </div>
           </div>
         </div>

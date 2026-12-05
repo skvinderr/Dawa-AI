@@ -30,8 +30,18 @@ function MedicineBottle({
   size?: "small" | "normal" | "large";
   labelBg?: string;
 }) {
-  const scale = size === "small" ? "w-24 h-36" : size === "large" ? "w-44 h-64" : "w-32 sm:w-36 h-48 sm:h-52";
-  const capWidth = size === "small" ? "w-14 h-5" : size === "large" ? "w-24 h-8" : "w-18 sm:w-20 h-7";
+  const scale =
+    size === "small"
+      ? "w-20 sm:w-24 h-32 sm:h-36"
+      : size === "large"
+      ? "w-28 sm:w-44 h-44 sm:h-64"
+      : "w-22 sm:w-36 h-34 sm:h-52";
+  const capWidth =
+    size === "small"
+      ? "w-11 sm:w-14 h-4 sm:h-5"
+      : size === "large"
+      ? "w-16 sm:w-24 h-5 sm:h-8"
+      : "w-12 sm:w-20 h-4.5 sm:h-7";
 
   return (
     <div
@@ -52,7 +62,7 @@ function MedicineBottle({
       </div>
 
       {/* 2. Bottle neck */}
-      <div className="w-14 sm:w-16 h-3 bg-amber-900/90 border-x-2 border-amber-950 z-10" />
+      <div className="w-10 sm:w-16 h-2.5 sm:h-3 bg-amber-900/90 border-x-2 border-amber-950 z-10" />
 
       {/* 3. Cylindrical Amber Glass Body */}
       <div className="w-full flex-1 rounded-2xl bg-gradient-to-r from-amber-800 via-amber-900 to-amber-950 border-2 border-amber-950 shadow-[0_20px_35px_-8px_rgba(0,0,0,0.35)] relative overflow-hidden flex items-center justify-center p-2">
@@ -180,24 +190,24 @@ export default function LandingPage() {
         <div className="absolute inset-0 bg-gradient-to-b from-sky-200/25 via-sky-100/10 to-white/70 pointer-events-none" />
 
         {/* Top Floating Pill Tag */}
-        <div className="relative z-10 flex items-center justify-between">
-          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-white text-slate-900 text-xs font-black uppercase tracking-wider shadow-2xs">
-            <Sparkles className="w-3.5 h-3.5 text-health-700" />
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
+          <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-white text-slate-900 text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-2xs">
+            <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-health-700 shrink-0" />
             <span>Uttar Pradesh Jan Aushadhi &bull; 85% Lower Cost</span>
           </div>
 
           <button
             type="button"
             onClick={() => setEmergencyModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600 text-white text-xs font-black uppercase tracking-wider shadow-md hover:bg-red-700 transition-all"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-red-600 text-white text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-md hover:bg-red-700 transition-all shrink-0"
           >
-            <AlertTriangle className="w-3 h-3 text-white" />
+            <AlertTriangle className="w-3 h-3 text-white shrink-0" />
             <span>24x7 Emergency</span>
           </button>
         </div>
 
         {/* Center: Three Realistic 3D Floating Medicine Bottles */}
-        <div className="relative z-10 flex items-center justify-center gap-4 sm:gap-12 lg:gap-20 py-6 sm:py-10">
+        <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-12 lg:gap-20 py-4 sm:py-10 overflow-hidden">
           <MedicineBottle
             name="Telmisartan"
             tagline="Jan Aushadhi"
@@ -236,16 +246,16 @@ export default function LandingPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
             <Link
               href="/search"
-              className="px-8 py-4 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs sm:text-sm tracking-widest uppercase shadow-lg transition-all active:scale-95"
+              className="flex-1 sm:flex-initial text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs sm:text-sm tracking-widest uppercase shadow-lg transition-all active:scale-95"
             >
               EXPLORE
             </Link>
             <Link
               href="/prescription"
-              className="px-6 py-4 rounded-full bg-white hover:bg-slate-50 text-slate-950 font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-slate-300 shadow-sm transition-all"
+              className="flex-1 sm:flex-initial text-center px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-white hover:bg-slate-50 text-slate-950 font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-slate-300 shadow-sm transition-all"
             >
               SCAN RX
             </Link>
@@ -380,9 +390,9 @@ export default function LandingPage() {
           4. PRODUCT SHOWCASE GRID (The E-Commerce Medicine Catalog from Image 2)
          ========================================================================= */}
       <section className="space-y-4">
-        <div className="flex items-center justify-between px-2">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-1 sm:px-2">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-slate-950 font-mono">
+            <h2 className="text-lg sm:text-2xl font-black uppercase tracking-tight text-slate-950 font-mono">
               VERIFIED MEDICINES &bull; REAL LUCKNOW PRICE INDEX
             </h2>
             <p className="text-xs text-slate-500 font-medium">
@@ -392,21 +402,21 @@ export default function LandingPage() {
 
           <Link
             href="/search"
-            className="text-xs font-black uppercase tracking-widest text-slate-900 hover:underline"
+            className="text-xs font-black uppercase tracking-widest text-slate-900 hover:underline shrink-0"
           >
             VIEW ALL (77+) &rarr;
           </Link>
         </div>
 
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4">
           {productsLoading && products.length === 0
             ? Array.from({ length: 8 }).map((_, idx) => (
                 <div
                   key={idx}
-                  className="bg-white rounded-3xl p-5 border border-slate-200 h-[340px] animate-pulse flex flex-col justify-between"
+                  className="bg-white rounded-3xl p-3.5 sm:p-5 border border-slate-200 h-[280px] sm:h-[340px] animate-pulse flex flex-col justify-between"
                 >
-                  <div className="h-3 w-24 bg-slate-100 rounded" />
-                  <div className="h-32 w-20 mx-auto bg-slate-100 rounded-2xl" />
+                  <div className="h-3 w-20 bg-slate-100 rounded" />
+                  <div className="h-24 sm:h-32 w-16 sm:w-20 mx-auto bg-slate-100 rounded-2xl" />
                   <div className="space-y-2">
                     <div className="h-4 w-3/4 mx-auto bg-slate-100 rounded" />
                     <div className="h-3 w-1/2 mx-auto bg-slate-100 rounded" />
@@ -417,7 +427,7 @@ export default function LandingPage() {
             : products.map((item) => (
             <div
               key={item.name}
-              className="bg-white rounded-3xl p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 text-center group"
+              className="bg-white rounded-2xl sm:rounded-3xl p-3 sm:p-5 border border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between space-y-3 sm:space-y-4 text-center group"
             >
               <div className="space-y-3">
                 <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 text-left">
@@ -474,9 +484,9 @@ export default function LandingPage() {
       <section className="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-6">
         
         {/* Sage Green Banner */}
-        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#dff5e3] border border-emerald-200 flex flex-col justify-between h-[300px] sm:h-[340px] relative overflow-hidden">
-          <div className="space-y-2 max-w-xs z-10">
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#dff5e3] border border-emerald-200 flex flex-col justify-between min-h-[260px] sm:h-[340px] relative overflow-hidden gap-6">
+          <div className="space-y-2 max-w-[230px] sm:max-w-xs z-10">
+            <h3 className="text-xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
               Deterministic generic substitution
             </h3>
             <p className="text-xs text-slate-600 font-medium leading-relaxed">
@@ -494,21 +504,21 @@ export default function LandingPage() {
           </div>
 
           {/* Floating bottle decoration */}
-          <div className="absolute right-4 bottom-4 pointer-events-none">
+          <div className="absolute right-2 sm:right-4 bottom-2 sm:bottom-4 pointer-events-none opacity-45 sm:opacity-100">
             <MedicineBottle
               name="Jan Aushadhi"
               tagline="Pure Salt"
               salt="Safe & Verified"
               rotation={10}
-              size="normal"
+              size="small"
             />
           </div>
         </div>
 
         {/* Powder Blue Banner */}
-        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#daf0ff] border border-sky-200 flex flex-col justify-between h-[300px] sm:h-[340px] relative overflow-hidden">
-          <div className="space-y-2 max-w-xs z-10">
-            <h3 className="text-2xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
+        <div className="md:col-span-6 rounded-3xl p-6 sm:p-8 bg-[#daf0ff] border border-sky-200 flex flex-col justify-between min-h-[260px] sm:h-[340px] relative overflow-hidden gap-6">
+          <div className="space-y-2 max-w-[230px] sm:max-w-xs z-10">
+            <h3 className="text-xl sm:text-3xl font-black text-slate-950 tracking-tight leading-tight">
               Zero-prepayment 2-hour hold
             </h3>
             <p className="text-xs text-slate-600 font-medium leading-relaxed">
@@ -526,7 +536,7 @@ export default function LandingPage() {
           </div>
 
           {/* Hands Photo Element */}
-          <div className="absolute right-0 bottom-0 w-48 sm:w-56 h-48 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm">
+          <div className="absolute right-0 bottom-0 w-32 h-32 sm:w-56 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm opacity-45 sm:opacity-100">
             <img
               src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80"
               alt="Hands care"

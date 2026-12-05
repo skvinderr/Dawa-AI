@@ -181,21 +181,21 @@ useEffect(() => {
     const dirUrl = getGoogleMapsDirectionsUrl(s.lat, s.lng, userLat, userLng);
     const priceHtml =
       typeof s.sellingPrice === "number"
-          ? `< div style = "margin:5px 0;font-weight:800;color:#047857;font-size:13px;" >
-               ₹${ s.sellingPrice.toFixed(2) } ${
+          ? `<div style="margin:5px 0;font-weight:800;color:#047857;font-size:13px;">
+               ₹${s.sellingPrice.toFixed(2)} ${
       s.discountPercent && s.discountPercent > 0
         ? `<span style="background:#dcfce7;color:#166534;padding:1px 6px;border-radius:999px;font-size:10px;margin-left:4px;">${s.discountPercent}% OFF</span>`
         : ""
     }
-             </div > `
+             </div>`
           : "";
 
       const tagsHtml = [
         s.isNearest
-          ? `< span style = "background:#0f172a;color:#fff;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;margin-right:4px;" > NEAREST</span > `
+          ? `<span style="background:#0f172a;color:#fff;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;margin-right:4px;">NEAREST</span>`
           : "",
         s.isLowestPrice
-          ? `< span style = "background:#059669;color:#fff;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;" > LOWEST PRICE</span > `
+          ? `<span style="background:#059669;color:#fff;padding:1px 6px;border-radius:999px;font-size:9px;font-weight:800;">LOWEST PRICE</span>`
           : "",
       ].join("");
 
@@ -243,9 +243,9 @@ useEffect(() => {
   }, [mapReady, stores, userLat, userLng, userLabel, medicineName]);
 
   return (
-    <div className="w-full h-[380px] sm:h-[440px] rounded-3xl overflow-hidden border border-slate-200 shadow-2xs relative bg-slate-100">
+    <div className="w-full h-[300px] sm:h-[420px] rounded-3xl overflow-hidden border border-slate-200 shadow-2xs relative bg-slate-100">
       <div ref={mapContainerRef} className="w-full h-full z-0" />
-      <div className="absolute top-3 right-3 z-[400] bg-white/95 backdrop-blur-sm px-3 py-1.5 rounded-full border border-slate-200 shadow-sm flex flex-wrap items-center gap-3 text-[10px] font-black uppercase tracking-wider text-slate-800">
+      <div className="absolute bottom-2.5 left-2.5 right-2.5 sm:top-3 sm:right-3 sm:bottom-auto sm:left-auto z-[400] bg-white/95 backdrop-blur-sm px-2.5 sm:px-3 py-1.5 rounded-2xl sm:rounded-full border border-slate-200 shadow-sm flex flex-wrap items-center justify-center sm:justify-start gap-2 sm:gap-3 text-[9px] sm:text-[10px] font-black uppercase tracking-wider text-slate-800">
         <span className="inline-flex items-center gap-1">
           <span className="w-2.5 h-2.5 rounded-full bg-[#0f172a]" /> You
         </span>

@@ -160,17 +160,17 @@ export default function CitizenDashboardPage() {
         {/* Integrated Search Bar & Quick Savings Chips */}
         <div className="pt-4 border-t border-blue-300/60 space-y-3">
           <form onSubmit={handleSearch} className="relative flex items-center">
-            <Search className="w-5 h-5 absolute left-4 text-slate-400" />
+            <Search className="w-4 sm:w-5 h-4 sm:h-5 absolute left-3.5 sm:left-4 text-slate-400" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search prescribed medicine (e.g. Augmentin, Dolo, Telma, Metformin)..."
-              className="w-full pl-12 pr-32 py-3.5 rounded-full bg-white border border-blue-200 text-slate-900 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black shadow-2xs"
+              placeholder="Search prescribed medicine (e.g. Augmentin, Dolo)..."
+              className="w-full pl-10 sm:pl-12 pr-24 sm:pr-32 py-3 sm:py-3.5 rounded-full bg-white border border-blue-200 text-slate-900 text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black shadow-2xs"
             />
             <button
               type="submit"
-              className="absolute right-2 px-6 py-2 bg-black hover:bg-slate-800 text-white font-black uppercase tracking-wider rounded-full text-xs transition-all"
+              className="absolute right-1.5 sm:right-2 px-4 sm:px-6 py-2 bg-black hover:bg-slate-800 text-white font-black uppercase tracking-wider rounded-full text-[11px] sm:text-xs transition-all"
             >
               Find Stock
             </button>

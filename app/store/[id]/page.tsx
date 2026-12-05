@@ -453,8 +453,8 @@ export default function StoreDetailPage() {
           </div>
 
           {/* Search Bar & Stock Filter */}
-          <div className="flex flex-wrap items-center gap-3">
-            <div className="relative min-w-[240px]">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto">
+            <div className="relative w-full sm:w-60">
               <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
               <input
                 type="text"

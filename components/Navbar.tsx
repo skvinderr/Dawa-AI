@@ -82,16 +82,16 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all">
-        <div className="w-full px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-4">
+        <div className="w-full px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
 
             {/* 1. LEFT: BRAND LOGO + SINGLE-LINE NAVIGATION */}
-            <div className="flex items-center gap-6 xl:gap-8 min-w-0">
-              <Link href="/" className="flex items-center gap-2 group shrink-0">
-                <span className="font-black text-xl sm:text-2xl tracking-wider uppercase text-slate-950 group-hover:text-health-700 transition-colors font-mono whitespace-nowrap">
+            <div className="flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0 lg:min-w-0">
+              <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group shrink-0">
+                <span className="font-black text-lg sm:text-2xl tracking-wider uppercase text-slate-950 group-hover:text-health-700 transition-colors font-mono whitespace-nowrap">
                   DAWA-AI
                 </span>
-                <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-slate-950 text-white shrink-0">
+                <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-slate-950 text-white shrink-0">
                   UP
                 </span>
               </Link>
@@ -284,11 +284,11 @@ export function Navbar() {
             </div>
 
             {/* 3. MOBILE / TABLET CONTROLS */}
-            <div className="flex lg:hidden items-center gap-2 shrink-0">
+            <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setEmergencyModalOpen(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-red-100 border border-red-300 text-red-800 text-[10px] font-black uppercase"
+                className="inline-flex items-center gap-1 px-2 sm:px-2.5 py-1.5 rounded-full bg-red-100 border border-red-300 text-red-800 text-[10px] font-black uppercase"
                 aria-label="Emergency Medicines"
               >
                 <AlertTriangle className="w-3 h-3 text-red-600" />
@@ -302,7 +302,7 @@ export function Navbar() {
               ) : (
                 <Link
                   href="/login"
-                  className="px-3 py-1.5 rounded-full bg-black text-white text-[11px] font-black uppercase tracking-wider"
+                  className="px-2.5 sm:px-3 py-1.5 rounded-full bg-black text-white text-[10px] sm:text-[11px] font-black uppercase tracking-wider whitespace-nowrap"
                 >
                   ACCOUNT
                 </Link>
@@ -311,10 +311,10 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-xl text-slate-900 hover:bg-slate-100 transition-colors"
+                className="p-1.5 sm:p-2 rounded-xl text-slate-900 hover:bg-slate-100 transition-colors"
                 aria-label="Toggle Navigation Menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
               </button>
             </div>
 
@@ -359,6 +359,13 @@ export function Navbar() {
                 className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
               >
                 COMMUNITY IMPACT
+              </Link>
+              <Link
+                href="/orders"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+              >
+                MY 2-HOUR HOLDS &amp; CART
               </Link>
             </div>
 

@@ -336,11 +336,11 @@ useEffect(() => {
   }, [mapReady, areas, stores, heatmapPoints, selectedArea, filterMode]);
 
 return (
-  <div className="relative w-full h-[520px] lg:h-[600px] rounded-3xl overflow-hidden border border-health-200 shadow-soft bg-slate-50">
+  <div className="relative w-full h-[340px] sm:h-[520px] lg:h-[600px] rounded-3xl overflow-hidden border border-health-200 shadow-soft bg-slate-50">
     <div ref={mapContainerRef} className="w-full h-full z-0" />
 
     {/* Floating Map Legend */}
-    <div className="absolute bottom-4 left-4 z-[1000] bg-white/95 backdrop-blur-md p-3.5 rounded-2xl border border-slate-200 shadow-lg text-xs space-y-1.5 max-w-[260px]">
+    <div className="absolute bottom-2.5 left-2.5 sm:bottom-4 sm:left-4 z-[1000] bg-white/95 backdrop-blur-md p-2.5 sm:p-3.5 rounded-2xl border border-slate-200 shadow-lg text-[10px] sm:text-xs space-y-1 sm:space-y-1.5 max-w-[190px] sm:max-w-[260px]">
       <div className="font-bold text-slate-800 text-[11px] uppercase tracking-wider mb-1 flex items-center justify-between">
         <span>Surveillance Legend</span>
         <span className="text-[10px] text-slate-400 font-mono">14d Base</span>

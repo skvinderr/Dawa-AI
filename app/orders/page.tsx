@@ -314,8 +314,8 @@ export default function OrdersPage() {
           {/* Left Column: Active Cart & Orders */}
           <div className="lg:col-span-7 space-y-6">
             {/* Active Cart Box */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-soft space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="bg-white rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-soft space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2.5">
                   <div className="w-9 h-9 rounded-xl bg-health-100 text-health-700 flex items-center justify-center">
                     <ShoppingBag className="w-5 h-5" />
@@ -349,7 +349,7 @@ export default function OrdersPage() {
                   {cartItems.map((item) => (
                     <div
                       key={item.medicineId}
-                      className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex items-center justify-between gap-3 text-xs sm:text-sm hover:border-health-300 transition-colors"
+                      className="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200/80 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 text-xs sm:text-sm hover:border-health-300 transition-colors"
                     >
                       <div className="space-y-1">
                         <p className="font-bold text-slate-900">{item.medicineName}</p>
@@ -488,8 +488,8 @@ export default function OrdersPage() {
             </div>
 
             {/* Active & Recent Orders Section */}
-            <div className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200 shadow-soft space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100">
+            <div className="bg-white rounded-3xl p-4 sm:p-7 border border-slate-200 shadow-soft space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
                 <div className="flex items-center gap-2">
                   <Clock className="w-5 h-5 text-slate-500" />
                   <h3 className="text-lg font-bold text-slate-900">Your Active &amp; Recent Orders</h3>

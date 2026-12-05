@@ -197,43 +197,43 @@ function LoginContent() {
           </div>
 
           {/* 3 Role Selection Tabs */}
-          <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-3 gap-1.5">
+          <div className="bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs grid grid-cols-3 gap-1 sm:gap-1.5">
             <button
               type="button"
               onClick={() => setSelectedRole("citizen")}
-              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+              className={`py-2.5 px-1.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center transition-all ${
                 selectedRole === "citizen"
                   ? "bg-black text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <User className="w-4 h-4" />
-              <span>1. Citizen (नागरिक)</span>
+              <User className="w-4 h-4 shrink-0" />
+              <span>1. Citizen</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSelectedRole("shopkeeper")}
-              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+              className={`py-2.5 px-1.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center transition-all ${
                 selectedRole === "shopkeeper"
                   ? "bg-black text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <Store className="w-4 h-4" />
-              <span>2. Chemist (दुकानदार)</span>
+              <Store className="w-4 h-4 shrink-0" />
+              <span>2. Chemist</span>
             </button>
 
             <button
               type="button"
               onClick={() => setSelectedRole("admin")}
-              className={`py-3 px-3 rounded-xl font-bold text-xs sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-2 transition-all ${
+              className={`py-2.5 px-1.5 sm:px-3 rounded-xl font-bold text-[11px] sm:text-sm flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 text-center transition-all ${
                 selectedRole === "admin"
                   ? "bg-black text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
               }`}
             >
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck className="w-4 h-4 shrink-0" />
               <span>3. Health Dept</span>
             </button>
           </div>

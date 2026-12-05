@@ -982,28 +982,28 @@ export default function ShopDashboardPage() {
       {/* Row 5: Detailed Tabs: Live Inventory & Orders Stepper */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {/* Navigation Tabs */}
-        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-6 pt-4 gap-6">
+        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-4 gap-4 sm:gap-6 overflow-x-auto">
           <button
             onClick={() => setActiveTab("INVENTORY")}
-            className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+            className={`whitespace-nowrap pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
               activeTab === "INVENTORY"
                 ? "border-health-600 text-health-800"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
-            <Package className="w-4 h-4" />
+            <Package className="w-4 h-4 shrink-0" />
             Live Inventory &amp; Stock Editor ({inventory.length})
           </button>
 
           <button
             onClick={() => setActiveTab("ORDERS")}
-            className={`pb-3 text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
+            className={`whitespace-nowrap pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${
               activeTab === "ORDERS"
                 ? "border-health-600 text-health-800"
                 : "border-transparent text-slate-500 hover:text-slate-800"
             }`}
           >
-            <Clock className="w-4 h-4" />
+            <Clock className="w-4 h-4 shrink-0" />
             Citizen Holds &amp; Reservations ({orders.length})
             {pendingHolds > 0 && (
               <span className="bg-red-500 text-white text-[10px] px-1.5 py-0.2 rounded-full font-bold">
@@ -1015,11 +1015,11 @@ export default function ShopDashboardPage() {
 
         {/* Tab 1: Live Stock Editor */}
         {activeTab === "INVENTORY" && (
-          <div className="p-6 space-y-5">
+          <div className="p-4 sm:p-6 space-y-5">
             {/* Filter and Search Bar */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div className="relative min-w-[260px]">
-                <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
+              <div className="relative w-full sm:w-64">
+                <Search className="w-4 h-4 absolute left-3 top-2.5 text-slate-400" />
                 <input
                   type="text"
                   placeholder="Search brand, manufacturer or salt..."
@@ -1029,7 +1029,7 @@ export default function ShopDashboardPage() {
                 />
               </div>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <span className="text-xs font-bold text-slate-400 uppercase flex items-center gap-1">
                   <Filter className="w-3.5 h-3.5" /> Filter:
                 </span>

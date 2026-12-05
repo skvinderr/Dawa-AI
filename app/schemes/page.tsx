@@ -546,7 +546,7 @@ export default function SchemesPage() {
           </div>
 
           {/* Search Bar */}
-          <div className="relative min-w-[240px]">
+          <div className="relative w-full md:w-64 shrink-0">
             <Search className="w-4 h-4 absolute left-3 top-3 text-slate-400" />
             <input
               type="text"

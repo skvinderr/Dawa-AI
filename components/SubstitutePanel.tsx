@@ -185,18 +185,18 @@ export function SubstitutePanel({
 
           {/* VISUAL PRICE PER UNIT COMPARISON BAR */}
           <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/80 space-y-3">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-700">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 text-xs font-bold text-slate-700">
               <span>Fair Unit-Price Comparison (Price per {originalMedicine.dosageForm})</span>
               <span className="text-[11px] text-slate-500 font-normal">Accounts for different pack sizes</span>
             </div>
 
             {/* Original Medicine Bar */}
             <div className="space-y-1">
-              <div className="flex items-center justify-between text-[11px] font-semibold text-slate-700">
-                <span className="truncate max-w-[200px]">
+              <div className="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-700">
+                <span className="truncate min-w-0">
                   {originalMedicine.brandName} (Prescribed)
                 </span>
-                <span className="font-bold text-slate-900">₹{originalMedicine.unitPrice.toFixed(2)}/unit</span>
+                <span className="font-bold text-slate-900 shrink-0">₹{originalMedicine.unitPrice.toFixed(2)}/unit</span>
               </div>
               <div className="w-full bg-slate-200 h-3 rounded-full overflow-hidden">
                 <div
@@ -217,12 +217,12 @@ export function SubstitutePanel({
 
               return (
                 <div key={sub.id} className="space-y-1">
-                  <div className="flex items-center justify-between text-[11px] font-semibold">
-                    <span className="text-slate-800 truncate max-w-[200px] flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block"></span>
-                      {sub.brandName} ({sub.tier})
+                  <div className="flex items-center justify-between gap-2 text-[11px] font-semibold">
+                    <span className="text-slate-800 truncate min-w-0 flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 inline-block shrink-0"></span>
+                      <span className="truncate">{sub.brandName} ({sub.tier})</span>
                     </span>
-                    <span className="font-bold text-emerald-800">
+                    <span className="font-bold text-emerald-800 shrink-0">
                       ₹{sub.effectiveUnitPrice.toFixed(2)}/unit
                       {sub.savingsPercent > 0 && (
                         <span className="text-[10px] text-emerald-600 ml-1">
