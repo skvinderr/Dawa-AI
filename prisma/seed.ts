@@ -1,5 +1,6 @@
 import { PrismaClient } from "@prisma/client";
 import { StoreType, OrderStatus, OrderMode } from "../lib/db";
+import { hashPassword } from "../lib/password";
 
 const prisma = new PrismaClient();
 
@@ -27,10 +28,15 @@ async function main() {
   // 1. SEED USERS (3 Citizens + 3 Shopkeepers + 2 Health Officers)
   // ----------------------------------------------------------------
   console.log("Seeding Users...");
+  const demoPasswordHash = hashPassword("Demo@123");
+
   const user1Senior = await prisma.user.create({
     data: {
       name: "Ram Swaroop Shukla",
       phone: "+91 98390 12001",
+      email: "ram.shukla@dawa-ai.in",
+      passwordHash: demoPasswordHash,
+      isDemoAccount: true,
       language: "hi",
       age: 72,
       annualIncome: 180000,
@@ -49,6 +55,7 @@ async function main() {
     data: {
       name: "Sunita Verma",
       phone: "+91 98390 12002",
+      passwordHash: demoPasswordHash,
       language: "hi",
       age: 26,
       annualIncome: 240000,
@@ -67,6 +74,7 @@ async function main() {
     data: {
       name: "Mohd. Aslam Ansari",
       phone: "+91 98390 12003",
+      passwordHash: demoPasswordHash,
       language: "hi",
       age: 44,
       annualIncome: 95000,
@@ -85,6 +93,9 @@ async function main() {
     data: {
       name: "Dr. Manoj Kumar Srivastava",
       phone: "+91 522 2230101",
+      email: "cmo.lucknow@dawa-ai.in",
+      passwordHash: demoPasswordHash,
+      isDemoAccount: true,
       language: "en",
       age: 54,
       district: "Lucknow",
@@ -99,6 +110,7 @@ async function main() {
     data: {
       name: "Dr. Ananya Tripathi",
       phone: "+91 522 2230102",
+      passwordHash: demoPasswordHash,
       language: "en",
       age: 41,
       district: "Lucknow",
@@ -113,6 +125,9 @@ async function main() {
     data: {
       name: "Rajesh Kumar Gupta",
       phone: "+91 94150 11001",
+      email: "chemist@dawa-ai.in",
+      passwordHash: demoPasswordHash,
+      isDemoAccount: true,
       language: "en",
       age: 48,
       annualIncome: 650000,
@@ -128,6 +143,7 @@ async function main() {
     data: {
       name: "Dr. Anil Srivastava",
       phone: "+91 94150 22002",
+      passwordHash: demoPasswordHash,
       language: "en",
       age: 52,
       annualIncome: 500000,
@@ -143,6 +159,7 @@ async function main() {
     data: {
       name: "Vikram Singh Chauhan",
       phone: "+91 94150 33003",
+      passwordHash: demoPasswordHash,
       language: "hi",
       age: 39,
       annualIncome: 480000,
@@ -576,6 +593,17 @@ async function main() {
       },
     });
     createdStores.push(store);
+  }
+
+  // Link seeded chemist users to their stores
+  if (createdStores[0]) {
+    await prisma.user.update({ where: { id: shopkeeper1.id }, data: { storeId: createdStores[0].id } });
+  }
+  if (createdStores[1]) {
+    await prisma.user.update({ where: { id: shopkeeper2.id }, data: { storeId: createdStores[1].id } });
+  }
+  if (createdStores[3]) {
+    await prisma.user.update({ where: { id: shopkeeper3.id }, data: { storeId: createdStores[3].id } });
   }
 
   // ----------------------------------------------------------------

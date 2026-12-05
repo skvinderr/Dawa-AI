@@ -22,6 +22,7 @@ import {
   Check,
 } from "lucide-react";
 import { ShopShell } from "@/components/ShopShell";
+import { useTranslation } from "@/lib/i18n";
 
 interface StoreOption {
   id: string;
@@ -58,6 +59,7 @@ interface EditableBillItem {
 }
 
 export default function ShopUploadBillPage() {
+  const { currentUser } = useTranslation();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const csvInputRef = useRef<HTMLInputElement>(null);
 
@@ -97,7 +99,7 @@ export default function ShopUploadBillPage() {
   // CSV text
   const [csvText, setCsvText] = useState("");
 
-  // Load stores on mount
+  // Load stores on mount (prioritize logged-in chemist's registered store)
   useEffect(() => {
     async function loadStores() {
       try {
@@ -105,14 +107,18 @@ export default function ShopUploadBillPage() {
         const data = await res.json();
         if (data.success && Array.isArray(data.stores) && data.stores.length > 0) {
           setStores(data.stores);
-          setSelectedStoreId(data.stores[0].id);
+          const preferredId = currentUser?.storeId || data.myStoreId;
+          const owned = preferredId
+            ? data.stores.find((s: StoreOption) => s.id === preferredId)
+            : null;
+          setSelectedStoreId(owned ? owned.id : data.stores[0].id);
         }
       } catch (err) {
         console.error("Failed to load stores", err);
       }
     }
     loadStores();
-  }, []);
+  }, [currentUser?.storeId]);
 
   const handleFileSelect = (file: File) => {
     setSelectedFile(file);

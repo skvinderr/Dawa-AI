@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getSessionFromCookies } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
@@ -105,12 +106,10 @@ export async function POST(request: Request) {
       }
     }
 
-    // Default to first citizen user in database if none provided
+    // Use authenticated session user if present
+    const session = getSessionFromCookies();
     if (!userId) {
-      const defaultUser = await db.user.findFirst({
-        where: { role: "CITIZEN" },
-      });
-      userId = defaultUser?.id || null;
+      userId = session?.userId || null;
     }
 
     const newMessage = await db.message.create({

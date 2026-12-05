@@ -10,14 +10,23 @@ export type UserRole = "citizen" | "shopkeeper" | "admin";
 export interface AuthUser {
   id: string;
   name: string;
+  ownerName?: string;
   role: UserRole;
   phone?: string;
+  email?: string;
   category?: string;
+  rawCategory?: string;
   age?: number;
+  annualIncome?: number;
+  district?: string;
   condition?: string;
   scheme?: string;
+  hasChronicCondition?: boolean;
   savedTotal?: number;
+  isDemoAccount?: boolean;
+  storeId?: string;
   storeName?: string;
+  storeType?: string;
   license?: string;
   area?: string;
   designation?: string;
@@ -36,6 +45,7 @@ interface LanguageContextType {
   isLoggedIn: boolean;
   login: (user: AuthUser) => void;
   logout: () => void;
+  refreshAuth: () => Promise<void>;
   t: (keyPath: string) => string;
   dict: typeof en;
 }
@@ -48,6 +58,34 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUserState] = useState<AuthUser | null>(null);
   const [isLoggedIn, setIsLoggedInState] = useState<boolean>(false);
 
+  const syncLocalAuth = (user: AuthUser) => {
+    localStorage.setItem("dawaasetu_auth_user", JSON.stringify(user));
+    localStorage.setItem("dawaasetu_role", user.role);
+    if (user.role === "citizen") {
+      localStorage.setItem("dawaasetu_user", JSON.stringify(user));
+    } else if (user.role === "shopkeeper") {
+      localStorage.setItem("dawaasetu_store", JSON.stringify(user));
+    } else if (user.role === "admin") {
+      localStorage.setItem("dawaasetu_admin", JSON.stringify(user));
+    }
+  };
+
+  const refreshAuth = async () => {
+    try {
+      const res = await fetch("/api/auth/me", { cache: "no-store" });
+      const data = await res.json();
+      if (data.authenticated && data.user) {
+        setCurrentUserState(data.user);
+        setIsLoggedInState(true);
+        setRoleState(data.user.role);
+        syncLocalAuth(data.user);
+        return;
+      }
+    } catch {
+      // Fallback to localStorage only if API temporarily unreachable
+    }
+  };
+
   useEffect(() => {
     // 1. Language persistence
     const savedLang = localStorage.getItem("dawaasetu_lang") as Language;
@@ -55,7 +93,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLanguageState(savedLang);
     }
 
-    // 2. Auth user persistence
+    // 2. Hydrate cached UI quickly, then sync authoritative session from PostgreSQL cookie
     const savedAuth = localStorage.getItem("dawaasetu_auth_user");
     if (savedAuth) {
       try {
@@ -68,39 +106,10 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       } catch (e) {
         console.warn("Failed to parse saved auth user:", e);
       }
-    } else {
-      // Check legacy persona saves if present
-      const citizenUser = localStorage.getItem("dawaasetu_user");
-      const storeUser = localStorage.getItem("dawaasetu_store");
-      const adminUser = localStorage.getItem("dawaasetu_admin");
-      const savedRole = localStorage.getItem("dawaasetu_role") as UserRole;
-
-      if (savedRole === "citizen" && citizenUser) {
-        try {
-          const u = JSON.parse(citizenUser);
-          const authObj: AuthUser = { ...u, role: "citizen" };
-          setCurrentUserState(authObj);
-          setIsLoggedInState(true);
-          setRoleState("citizen");
-        } catch (e) { }
-      } else if (savedRole === "shopkeeper" && storeUser) {
-        try {
-          const s = JSON.parse(storeUser);
-          const authObj: AuthUser = { ...s, role: "shopkeeper" };
-          setCurrentUserState(authObj);
-          setIsLoggedInState(true);
-          setRoleState("shopkeeper");
-        } catch (e) { }
-      } else if (savedRole === "admin" && adminUser) {
-        try {
-          const a = JSON.parse(adminUser);
-          const authObj: AuthUser = { ...a, role: "admin" };
-          setCurrentUserState(authObj);
-          setIsLoggedInState(true);
-          setRoleState("admin");
-        } catch (e) { }
-      }
     }
+
+    refreshAuth();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const setLanguage = (lang: Language) => {
@@ -117,14 +126,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setCurrentUserState(user);
     setIsLoggedInState(true);
     setRoleState(user.role);
-    localStorage.setItem("dawaasetu_auth_user", JSON.stringify(user));
-    localStorage.setItem("dawaasetu_role", user.role);
+    syncLocalAuth(user);
   };
 
   const logout = () => {
     setCurrentUserState(null);
     setIsLoggedInState(false);
     setRoleState("citizen");
+    fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
     localStorage.removeItem("dawaasetu_auth_user");
     localStorage.removeItem("dawaasetu_user");
     localStorage.removeItem("dawaasetu_store");
@@ -167,6 +176,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         isLoggedIn,
         login,
         logout,
+        refreshAuth,
         t,
         dict,
       }}

@@ -1,19 +1,26 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getSessionFromCookies } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
-// GET citizen orders
+// GET citizen orders scoped strictly to authenticated session user (or explicit userId)
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const userId = searchParams.get("userId");
+    const session = getSessionFromCookies();
+    const userId = session?.userId || searchParams.get("userId");
     const status = searchParams.get("status");
 
-    const whereClause: any = {};
-    if (userId) {
-      whereClause.userId = userId;
+    if (!userId) {
+      return NextResponse.json({
+        success: true,
+        requiresAuth: true,
+        orders: [],
+      });
     }
+
+    const whereClause: any = { userId };
     if (status) {
       whereClause.status = status;
     }
@@ -136,18 +143,16 @@ export async function POST(request: Request) {
       );
     }
 
-    // Default to first citizen in database if not provided
+    const session = getSessionFromCookies();
+    // Prefer authenticated session userId
+    if (session?.userId) {
+      userId = session.userId;
+    }
     if (!userId) {
-      const defaultCitizen = await db.user.findFirst({
-        where: { role: "CITIZEN" },
-      });
-      if (!defaultCitizen) {
-        return NextResponse.json(
-          { success: false, error: "Citizen account not found in database" },
-          { status: 404 }
-        );
-      }
-      userId = defaultCitizen.id;
+      return NextResponse.json(
+        { success: false, error: "Please sign in to reserve medicines." },
+        { status: 401 }
+      );
     }
 
     const store = await db.store.findUnique({

@@ -1,26 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getSessionFromCookies } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
     const { searchParams } = new URL(req.url);
-    const userId = searchParams.get("userId");
+    const session = getSessionFromCookies();
+    const userId = session?.userId || searchParams.get("userId");
 
-    // Fetch user or default to senior citizen Ram Swaroop Shukla
-    let user;
-    if (userId) {
-      user = await db.user.findUnique({ where: { id: userId } });
-    }
+    const user = userId ? await db.user.findUnique({ where: { id: userId } }) : null;
+
     if (!user) {
-      user = await db.user.findFirst({
-        where: { role: "CITIZEN", hasChronicCondition: true },
+      return NextResponse.json({
+        success: true,
+        authenticated: false,
+        user: null,
+        lifetimeSavings: 0,
+        ordersCount: 0,
+        completedOrdersCount: 0,
+        monthlyHistory: [],
+        orders: [],
       });
-    }
-
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
     // Fetch user's orders

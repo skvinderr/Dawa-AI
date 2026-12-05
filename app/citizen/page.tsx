@@ -37,7 +37,7 @@ interface CitizenUser {
 
 export default function CitizenDashboardPage() {
   const router = useRouter();
-  const { language } = useTranslation();
+  const { currentUser, isLoggedIn } = useTranslation();
 
   const [user, setUser] = useState<CitizenUser>({
     id: "",
@@ -45,8 +45,8 @@ export default function CitizenDashboardPage() {
     age: 0,
     category: "UP Resident",
     phone: "",
-    condition: "Loading health profile...",
-    scheme: "Checking schemes...",
+    condition: "General Care",
+    scheme: "PMBJP Jan Aushadhi & UP Health Schemes",
     savedTotal: 0,
   });
 
@@ -57,59 +57,61 @@ export default function CitizenDashboardPage() {
   >([]);
 
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem("dawaasetu_user");
-      let activeUserId = "";
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setUser(parsed);
-        activeUserId = parsed.id || "";
-      }
+    if (currentUser) {
+      setUser({
+        id: currentUser.id,
+        name: currentUser.name,
+        age: currentUser.age || 30,
+        category: currentUser.category || "Citizen",
+        phone: currentUser.phone || "",
+        condition: currentUser.condition || "General Care",
+        scheme: currentUser.scheme || "Jan Aushadhi & UP Health Schemes",
+        savedTotal: currentUser.savedTotal ?? 0,
+      });
 
-      fetch("/api/auth/profiles")
+      fetch(`/api/user/savings?userId=${encodeURIComponent(currentUser.id)}`)
         .then((res) => res.json())
         .then((data) => {
-          if (data.success && Array.isArray(data.citizens) && data.citizens.length > 0) {
-            const matched =
-              data.citizens.find((c: any) => c.id === activeUserId) || data.citizens[0];
-            if (!stored || activeUserId === matched.id) {
-              setUser(matched);
-            }
+          if (data.success && data.user) {
+            setUser((prev) => ({
+              ...prev,
+              savedTotal: data.lifetimeSavings ?? data.user.savedTotal ?? prev.savedTotal,
+            }));
           }
         })
-        .catch((e) => console.warn("Profile fetch error:", e));
+        .catch(() => {});
 
-      fetch("/api/catalog/featured")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success && Array.isArray(data.products)) {
-            setQuickPopularMedicines(
-              data.products.slice(0, 5).map((p: any) => ({
-                name: p.brandedName || p.name,
-                generic: p.brandName,
-                save: p.savings,
-              }))
-            );
-          }
-        })
-        .catch((e) => console.warn("Popular medicines fetch error:", e));
-
-      // Check active orders
-      fetch("/api/orders")
+      fetch(`/api/orders?userId=${encodeURIComponent(currentUser.id)}`)
         .then((res) => res.json())
         .then((data) => {
           if (data.success && Array.isArray(data.orders)) {
             const pending = data.orders.filter(
-              (o: any) => o.status === "HOLD_REQUESTED" || o.status === "CONFIRMED" || o.status === "READY"
+              (o: any) =>
+                o.status === "HOLD_REQUESTED" ||
+                o.status === "CONFIRMED" ||
+                o.status === "READY"
             );
             setActiveHoldCount(pending.length);
           }
         })
-        .catch((e) => console.warn(e));
-    } catch (e) {
-      console.warn("User load error:", e);
+        .catch(() => {});
     }
-  }, []);
+
+    fetch("/api/catalog/featured")
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.success && Array.isArray(data.products)) {
+          setQuickPopularMedicines(
+            data.products.slice(0, 5).map((p: any) => ({
+              name: p.brandedName || p.name,
+              generic: p.brandName,
+              save: p.savings,
+            }))
+          );
+        }
+      })
+      .catch((e) => console.warn("Popular medicines fetch error:", e));
+  }, [currentUser]);
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -122,6 +124,25 @@ export default function CitizenDashboardPage() {
 
   return (
     <div className="w-full px-4 sm:px-6 lg:px-8 py-6 space-y-6 pb-16">
+      {!isLoggedIn && (
+        <div className="bg-white border border-slate-200 rounded-3xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-2xs">
+          <div className="space-y-0.5">
+            <h2 className="text-sm font-black uppercase tracking-wider text-slate-950">
+              Sign In to Track Your Personal Holds &amp; Savings
+            </h2>
+            <p className="text-xs text-slate-600">
+              Create your Dawa-AI Citizen account or sign in to save schemes, active holds, and lifetime savings in your profile.
+            </p>
+          </div>
+          <Link
+            href="/login?role=citizen"
+            className="shrink-0 px-5 py-2.5 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider text-center"
+          >
+            Sign In / Create Account &rarr;
+          </Link>
+        </div>
+      )}
+
       {/* Unified Welcome + Quick Search Hero Band (Full-Width Clean Editorial Aesthetic) */}
       <div className="bg-[#c5ddf5] rounded-3xl p-6 sm:p-8 text-slate-950 border border-blue-200/90 shadow-2xs space-y-6">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">

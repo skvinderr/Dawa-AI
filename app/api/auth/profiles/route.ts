@@ -3,89 +3,108 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+/**
+ * Returns strictly ONE demo test account per role (Citizen, Chemist, Health Officer)
+ * using the existing seeded accounts from PostgreSQL.
+ */
 export async function GET() {
   try {
-    const [citizens, stores, admins] = await Promise.all([
-      db.user.findMany({
-        where: { role: "CITIZEN" },
+    let [demoCitizen, demoShopkeeper, demoAdmin, fallbackStore] = await Promise.all([
+      db.user.findFirst({
+        where: { role: "CITIZEN", isDemoAccount: true },
         orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          name: true,
-          age: true,
-          phone: true,
-          category: true,
-          displayCategory: true,
-          condition: true,
-          schemeSummary: true,
-          district: true,
-          savedTotal: true,
-          hasChronicCondition: true,
-        },
       }),
-      db.store.findMany({
-        take: 10,
-        orderBy: [{ type: "asc" }, { createdAt: "asc" }],
-        select: {
-          id: true,
-          name: true,
-          type: true,
-          area: true,
-          phone: true,
-          licenseNo: true,
-          address: true,
-          openHours: true,
-        },
-      }),
-      db.user.findMany({
-        where: { role: "ADMIN" },
+      db.user.findFirst({
+        where: { role: "SHOPKEEPER", isDemoAccount: true },
+        include: { store: true },
         orderBy: { createdAt: "asc" },
-        select: {
-          id: true,
-          name: true,
-          phone: true,
-          designation: true,
-          department: true,
-          jurisdiction: true,
-        },
+      }),
+      db.user.findFirst({
+        where: { role: "ADMIN", isDemoAccount: true },
+        orderBy: { createdAt: "asc" },
+      }),
+      db.store.findFirst({
+        where: { type: "JAN_AUSHADHI" },
+        orderBy: { createdAt: "asc" },
       }),
     ]);
 
+    if (!demoCitizen) {
+      demoCitizen = await db.user.findFirst({
+        where: { role: "CITIZEN" },
+        orderBy: { createdAt: "asc" },
+      });
+    }
+    if (!demoShopkeeper) {
+      demoShopkeeper = await db.user.findFirst({
+        where: { role: "SHOPKEEPER" },
+        include: { store: true },
+        orderBy: { createdAt: "asc" },
+      });
+    }
+    if (!demoAdmin) {
+      demoAdmin = await db.user.findFirst({
+        where: { role: "ADMIN" },
+        orderBy: { createdAt: "asc" },
+      });
+    }
+
+    const demoStore = demoShopkeeper?.store || fallbackStore;
+
     return NextResponse.json({
       success: true,
-      citizens: citizens.map((c) => ({
-        id: c.id,
-        name: c.name,
-        age: c.age,
-        category: c.displayCategory || c.category || "Citizen",
-        phone: c.phone,
-        condition: c.condition || (c.hasChronicCondition ? "Chronic Care" : "General Care"),
-        scheme: c.schemeSummary || "Jan Aushadhi & UP Health Schemes",
-        district: c.district,
-        savedTotal: c.savedTotal,
-      })),
-      stores: stores.map((s) => ({
-        id: s.id,
-        name: s.name,
-        type: s.type,
-        license: s.licenseNo || "UP/LKO/PHARM/VERIFIED",
-        area: `${s.area}, Lucknow`,
-        phone: s.phone,
-        address: s.address,
-      })),
-      admins: admins.map((a) => ({
-        id: a.id,
-        name: a.name,
-        phone: a.phone,
-        designation: a.designation || "Public Health Officer",
-        department: a.department || "Directorate of Medical & Health Services, UP",
-        jurisdiction: a.jurisdiction || "Lucknow District",
-      })),
+      citizens: demoCitizen
+        ? [
+            {
+              id: demoCitizen.id,
+              name: demoCitizen.name,
+              age: demoCitizen.age,
+              category: demoCitizen.displayCategory || demoCitizen.category || "Citizen",
+              phone: demoCitizen.phone,
+              email: demoCitizen.email,
+              condition: demoCitizen.condition || "Type-2 Diabetes & Hypertension",
+              scheme: demoCitizen.schemeSummary || "Ayushman Bharat PM-JAY Vay Vandana",
+              district: demoCitizen.district,
+              savedTotal: demoCitizen.savedTotal,
+            },
+          ]
+        : [],
+      stores: demoStore
+        ? [
+            {
+              id: demoStore.id,
+              userId: demoShopkeeper?.id,
+              name: demoStore.name,
+              ownerName: demoShopkeeper?.name || demoStore.ownerName,
+              type: demoStore.type,
+              license: demoStore.licenseNo || "UP/LKO/JAK/VERIFIED",
+              area: `${demoStore.area}, Lucknow`,
+              phone: demoShopkeeper?.phone || demoStore.phone,
+              email: demoShopkeeper?.email,
+              address: demoStore.address,
+            },
+          ]
+        : [],
+      admins: demoAdmin
+        ? [
+            {
+              id: demoAdmin.id,
+              name: demoAdmin.name,
+              phone: demoAdmin.phone,
+              email: demoAdmin.email,
+              designation: demoAdmin.designation || "Chief Medical Officer (CMO), Lucknow",
+              department:
+                demoAdmin.department ||
+                "Directorate of Medical & Health Services, Uttar Pradesh",
+              jurisdiction: demoAdmin.jurisdiction || "Lucknow District (All 8 Tehsils)",
+            },
+          ]
+        : [],
     });
   } catch (error) {
     console.error("Auth profiles API error:", error);
     return NextResponse.json(
-      { success: false, error: "Failed to load database user and pharmacy profiles" },
+      { success: false, error: "Failed to load database profiles" },
       { status: 500 }
     );
   }

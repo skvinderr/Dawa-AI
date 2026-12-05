@@ -44,6 +44,7 @@ import {
   CartesianGrid,
 } from "recharts";
 import { ShopShell } from "@/components/ShopShell";
+import { useTranslation } from "@/lib/i18n";
 
 interface StoreOption {
   id: string;
@@ -160,6 +161,7 @@ interface RestockItem {
 }
 
 export default function ShopDashboardPage() {
+  const { currentUser } = useTranslation();
   const [hasMounted, setHasMounted] = useState(false);
   const [stores, setStores] = useState<StoreOption[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<string>("");
@@ -182,6 +184,18 @@ export default function ShopDashboardPage() {
   const [restockList, setRestockList] = useState<RestockItem[]>([]);
   const [isRestockModalOpen, setIsRestockModalOpen] = useState(false);
 
+  // Add Medicine Modal State
+  const [isAddMedOpen, setIsAddMedOpen] = useState(false);
+  const [newMedName, setNewMedName] = useState("");
+  const [newMedManufacturer, setNewMedManufacturer] = useState("Cipla / BPPI");
+  const [newMedForm, setNewMedForm] = useState("tablet");
+  const [newMedPack, setNewMedPack] = useState("10");
+  const [newMedMrp, setNewMedMrp] = useState("45");
+  const [newMedPrice, setNewMedPrice] = useState("38");
+  const [newMedQty, setNewMedQty] = useState("30");
+  const [newMedBatch, setNewMedBatch] = useState("");
+  const [addingMed, setAddingMed] = useState(false);
+
   useEffect(() => {
     setHasMounted(true);
     // Load restock list from localStorage
@@ -195,7 +209,7 @@ export default function ShopDashboardPage() {
     }
   }, []);
 
-  // Fetch available stores on mount
+  // Fetch available stores on mount (prioritize logged-in chemist's registered store)
   useEffect(() => {
     async function loadStores() {
       try {
@@ -203,14 +217,18 @@ export default function ShopDashboardPage() {
         const data = await res.json();
         if (data.success && data.stores.length > 0) {
           setStores(data.stores);
-          setSelectedStoreId(data.stores[0].id);
+          const preferredId = currentUser?.storeId || data.myStoreId;
+          const owned = preferredId
+            ? data.stores.find((s: StoreOption) => s.id === preferredId)
+            : null;
+          setSelectedStoreId(owned ? owned.id : data.stores[0].id);
         }
       } catch (err) {
         console.error("Failed to load stores", err);
       }
     }
     loadStores();
-  }, []);
+  }, [currentUser?.storeId]);
 
   // Fetch store inventory, orders, and dashboard analytics when selectedStoreId changes
   const fetchStoreData = async (storeId: string) => {
@@ -1058,6 +1076,15 @@ export default function ShopDashboardPage() {
                 >
                   <RefreshCw className={`w-4 h-4 ${loading ? "animate-spin text-health-600" : ""}`} />
                 </button>
+
+                <button
+                  type="button"
+                  onClick={() => setIsAddMedOpen(true)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-black hover:bg-slate-800 text-white text-xs font-extrabold transition-colors"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>Add Medicine</span>
+                </button>
               </div>
             </div>
 
@@ -1374,6 +1401,169 @@ export default function ShopDashboardPage() {
                 </div>
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Add Medicine Stock Modal */}
+      {isAddMedOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
+          <div className="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 space-y-5">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-slate-900 text-lg">Add Medicine to Store Inventory</h3>
+                <p className="text-xs text-slate-500">Immediately listed on Dawa-AI Search &amp; Storefront</p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsAddMedOpen(false)}
+                className="p-2 text-slate-400 hover:text-slate-700 rounded-full hover:bg-slate-100"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                if (!selectedStoreId || !newMedName.trim()) return;
+                setAddingMed(true);
+                try {
+                  const res = await fetch("/api/shop/inventory", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                      storeId: selectedStoreId,
+                      brandName: newMedName,
+                      manufacturer: newMedManufacturer,
+                      dosageForm: newMedForm,
+                      packSize: Number(newMedPack) || 10,
+                      mrp: Number(newMedMrp) || 50,
+                      sellingPrice: Number(newMedPrice) || Number(newMedMrp) || 45,
+                      quantity: Number(newMedQty) || 20,
+                      batchNo: newMedBatch || undefined,
+                    }),
+                  });
+                  const data = await res.json();
+                  if (data.success) {
+                    showToast(`Added ${newMedName} (${newMedQty} packs) to live store stock!`);
+                    setIsAddMedOpen(false);
+                    setNewMedName("");
+                    setNewMedBatch("");
+                    await fetchStoreData(selectedStoreId);
+                  } else {
+                    showToast(data.error || "Failed to add medicine");
+                  }
+                } finally {
+                  setAddingMed(false);
+                }
+              }}
+              className="space-y-3.5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Medicine Brand Name *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newMedName}
+                    onChange={(e) => setNewMedName(e.target.value)}
+                    placeholder="e.g. Dolo 650 or Jan Aushadhi Paracetamol"
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Manufacturer
+                  </label>
+                  <input
+                    type="text"
+                    value={newMedManufacturer}
+                    onChange={(e) => setNewMedManufacturer(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-black"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Dosage Form
+                  </label>
+                  <select
+                    value={newMedForm}
+                    onChange={(e) => setNewMedForm(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold bg-white"
+                  >
+                    <option value="tablet">Tablet</option>
+                    <option value="capsule">Capsule</option>
+                    <option value="syrup">Syrup</option>
+                    <option value="injection">Injection</option>
+                    <option value="sachet">Sachet</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    MRP (₹)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={1}
+                    required
+                    value={newMedMrp}
+                    onChange={(e) => setNewMedMrp(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Your Selling Price (₹)
+                  </label>
+                  <input
+                    type="number"
+                    step="0.1"
+                    min={1}
+                    required
+                    value={newMedPrice}
+                    onChange={(e) => setNewMedPrice(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Opening Quantity (Packs)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    required
+                    value={newMedQty}
+                    onChange={(e) => setNewMedQty(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                </div>
+                <div>
+                  <label className="block text-[11px] font-bold uppercase text-slate-600 mb-1">
+                    Pack Size (Tabs/Unit)
+                  </label>
+                  <input
+                    type="number"
+                    min={1}
+                    value={newMedPack}
+                    onChange={(e) => setNewMedPack(e.target.value)}
+                    className="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-semibold"
+                  />
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={addingMed}
+                className="w-full py-3 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-wider transition-all disabled:opacity-60"
+              >
+                {addingMed ? "Saving to Database..." : "Add to Live Store Stock"}
+              </button>
+            </form>
           </div>
         </div>
       )}

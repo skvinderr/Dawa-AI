@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db, isStoreOpenNow } from "@/lib/db";
+import { getSessionFromCookies } from "@/lib/auth";
 import {
   getAreaCoordinates,
   getDistanceKm,
@@ -94,14 +95,16 @@ export async function GET(req: NextRequest) {
         take: 20,
       });
 
-      // Log SearchEvent telemetry with resolved coordinates
+      // Log SearchEvent telemetry with resolved coordinates and authenticated user
       try {
+        const session = getSessionFromCookies();
         await db.searchEvent.create({
           data: {
             query,
             area: resolvedArea,
             lat: refCoords.lat,
             lng: refCoords.lng,
+            userId: session?.userId || null,
             medicineId: medicines.length > 0 ? medicines[0].id : null,
             saltId:
               medicines.length > 0 && medicines[0].salts.length > 0

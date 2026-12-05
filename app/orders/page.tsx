@@ -62,7 +62,7 @@ interface OrderRecord {
 }
 
 export default function OrdersPage() {
-  const { t, language } = useTranslation();
+  const { language, currentUser, isLoggedIn } = useTranslation();
 
   // Active Cart State (synced from localStorage or fetched from database)
   const [cartItems, setCartItems] = useState<CartItemSavingsInput[]>([]);
@@ -132,11 +132,12 @@ export default function OrdersPage() {
     }
   }, []);
 
-  // Fetch orders from /api/orders
+  // Fetch orders scoped to the authenticated user
   const loadOrders = async () => {
     setLoadingOrders(true);
     try {
-      const res = await fetch("/api/orders");
+      const qs = currentUser?.id ? `?userId=${encodeURIComponent(currentUser.id)}` : "";
+      const res = await fetch(`/api/orders${qs}`);
       const data = await res.json();
       if (data.success && Array.isArray(data.orders)) {
         setOrders(data.orders);
@@ -153,7 +154,8 @@ export default function OrdersPage() {
     // Poll orders every 10 seconds to detect status updates
     const interval = setInterval(loadOrders, 10000);
     return () => clearInterval(interval);
-  }, []);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [currentUser?.id]);
 
   const handleApplyNudge = (appliedNudge: CheaperNudge) => {
     setCartItems((prev) =>
@@ -195,6 +197,7 @@ export default function OrdersPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userId: currentUser?.id,
           storeId: storeInfo.id,
           mode: fulfillmentMode,
           paymentMethod,
@@ -271,6 +274,20 @@ export default function OrdersPage() {
       </div>
 
       <div className="w-full px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        {!isLoggedIn && (
+          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-amber-950">
+            <p className="text-xs font-bold">
+              Sign in or create a Citizen account to reserve medicines for 2 hours and track your personal orders.
+            </p>
+            <Link
+              href="/login?role=citizen"
+              className="shrink-0 px-4 py-2 rounded-full bg-black text-white text-xs font-black uppercase tracking-wider text-center"
+            >
+              Sign In / Register &rarr;
+            </Link>
+          </div>
+        )}
+
         {/* Checkout Confirmation Notification */}
         {checkoutSuccess && (
           <div className="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-5 flex items-center justify-between gap-4 text-emerald-950 animate-in fade-in duration-200 shadow-sm">

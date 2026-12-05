@@ -22,6 +22,7 @@ model Store {
   open24x7          Boolean     @default(false)
   coldChainVerified Boolean     @default(false)
   isVerified        Boolean     @default(true)
+  owners            User[]
   inventory   Inventory[]
   orders      Order[]
   messages    Message[]
@@ -201,8 +202,13 @@ model User {
   id                  String        @id @default(cuid())
   name                String
   phone               String        @unique
+  email               String?       @unique
+  passwordHash        String?
+  isDemoAccount       Boolean       @default(false)
+  storeId             String?
+  store               Store?        @relation(fields: [storeId], references: [id], onDelete: SetNull)
   language            String        @default("en") // "en" or "hi"
-  age                 Int
+  age                 Int           @default(30)
   annualIncome        Float?
   category            String?       // BPL, GENERAL, EWS, SC, ST, OBC
   displayCategory     String?
@@ -223,4 +229,6 @@ model User {
 
   @@index([phone])
   @@index([role])
+  @@index([storeId])
+  @@index([isDemoAccount])
 }

@@ -25,6 +25,7 @@ import { HoldCountdownTimer } from "@/components/HoldCountdownTimer";
 import { OrderStatusStepper } from "@/components/OrderStatusStepper";
 import { ChatDrawer } from "@/components/ChatDrawer";
 import { ShopShell } from "@/components/ShopShell";
+import { useTranslation } from "@/lib/i18n";
 
 interface StoreOption {
   id: string;
@@ -73,6 +74,7 @@ interface ShopOrder {
 }
 
 export default function ShopOrdersPage() {
+  const { currentUser } = useTranslation();
   const [stores, setStores] = useState<StoreOption[]>([]);
   const [selectedStoreId, setSelectedStoreId] = useState<string>("");
   const [orders, setOrders] = useState<ShopOrder[]>([]);
@@ -98,7 +100,7 @@ export default function ShopOrdersPage() {
     setTimeout(() => setToastMessage(null), 4000);
   };
 
-  // 1. Fetch available stores on mount
+  // 1. Fetch available stores on mount (prioritize logged-in chemist's registered store)
   useEffect(() => {
     async function loadStores() {
       try {
@@ -106,14 +108,18 @@ export default function ShopOrdersPage() {
         const data = await res.json();
         if (data.success && Array.isArray(data.stores) && data.stores.length > 0) {
           setStores(data.stores);
-          setSelectedStoreId(data.stores[0].id);
+          const preferredId = currentUser?.storeId || data.myStoreId;
+          const owned = preferredId
+            ? data.stores.find((s: StoreOption) => s.id === preferredId)
+            : null;
+          setSelectedStoreId(owned ? owned.id : data.stores[0].id);
         }
       } catch (err) {
         console.error("Failed to load stores", err);
       }
     }
     loadStores();
-  }, []);
+  }, [currentUser?.storeId]);
 
   // 2. Fetch orders when selectedStoreId changes
   const fetchOrders = async () => {

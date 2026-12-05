@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
+import { getSessionFromCookies } from "@/lib/auth";
 import {
   evaluateAllSchemes,
   UserProfile,
@@ -111,19 +112,16 @@ export async function POST(request: Request) {
       hasChronicCondition: Boolean(hasChronicCondition),
     };
 
-    // If citizen gave explicit consent, persist to User record
+    // If citizen gave explicit consent, persist to authenticated User record
     if (saveProfile) {
       try {
+        const session = getSessionFromCookies();
+        const effectiveUserId = session?.userId || userId;
         let userToUpdate = null;
-        if (userId) {
-          userToUpdate = await db.user.findUnique({ where: { id: userId } });
+        if (effectiveUserId) {
+          userToUpdate = await db.user.findUnique({ where: { id: effectiveUserId } });
         } else if (phone) {
           userToUpdate = await db.user.findUnique({ where: { phone } });
-        } else {
-          // Default demo citizen: Ram Swaroop Shukla or first citizen
-          userToUpdate = await db.user.findFirst({
-            where: { role: "CITIZEN" },
-          });
         }
 
         if (userToUpdate) {
