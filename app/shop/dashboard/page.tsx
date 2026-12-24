@@ -424,19 +424,18 @@ export default function ShopDashboardPage() {
 
   // Update order status
   const handleOrderStatusUpdate = async (orderId: string, newStatus: string) => {
-    setOrders((prev) =>
-      prev.map((o) => (o.id === orderId ? { ...o, status: newStatus } : o))
-    );
-
     try {
-      await fetch("/api/shop/orders", {
+      const response = await fetch("/api/shop/orders", {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderId, status: newStatus }),
       });
+      if (!response.ok) throw new Error("Order changed");
       showToast(`Order #${orderId.slice(-6)} status updated to ${newStatus}.`);
     } catch (err) {
-      console.error("Failed to update order", err);
+      showToast("Could not change this reservation. Check its current status.");
+    } finally {
+      await fetchStoreData(selectedStoreId);
     }
   };
 
@@ -1208,7 +1207,7 @@ export default function ShopDashboardPage() {
             ) : (
               <div className="space-y-3">
                 {orders.map((order) => {
-                  const isHold = order.status === "HOLD_REQUESTED";
+                  const isHold = order.status === "HOLD_REQUESTED" || order.status === "CONFIRMED";
                   const isReady = order.status === "READY";
                   const isCompleted = order.status === "COMPLETED";
 
@@ -1279,10 +1278,10 @@ export default function ShopDashboardPage() {
                         <div className="flex items-center gap-2">
                           {isHold && (
                             <button
-                              onClick={() => handleOrderStatusUpdate(order.id, "READY")}
+                              onClick={() => handleOrderStatusUpdate(order.id, order.status === "CONFIRMED" ? "READY" : "CONFIRMED")}
                               className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-xs font-bold transition-colors"
                             >
-                              Mark Ready
+                              {order.status === "CONFIRMED" ? "Mark Ready" : "Confirm"}
                             </button>
                           )}
 
@@ -1295,7 +1294,7 @@ export default function ShopDashboardPage() {
                             </button>
                           )}
 
-                          {!isCompleted && (
+                          {(isHold || isReady) && (
                             <button
                               onClick={() => handleOrderStatusUpdate(order.id, "CANCELLED")}
                               className="px-2.5 py-1.5 bg-slate-100 hover:bg-red-50 hover:text-red-700 text-slate-500 rounded-xl text-xs font-semibold transition-colors"
