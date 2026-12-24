@@ -42,7 +42,7 @@ interface ExtractedMedicineItem {
   strength: string;
   dosageForm: string;
   frequency: string;
-  durationDays: number;
+  durationDays: number | null;
   instructions: string;
   confidence: "high" | "medium" | "low";
   explanationEn: string;
@@ -98,7 +98,7 @@ export default function PrescriptionUploadPage() {
   const [extractedMedicines, setExtractedMedicines] = useState<ExtractedMedicineItem[]>([]);
   const [doctorNotes, setDoctorNotes] = useState<string>("");
   const [patientInfo, setPatientInfo] = useState<string>("");
-  const [isDemoMock, setIsDemoMock] = useState(false);
+  const [scanError, setScanError] = useState("");
   const [hasScanned, setHasScanned] = useState(false);
 
   // Matching & Store Basket State
@@ -132,51 +132,31 @@ export default function PrescriptionUploadPage() {
     }
   };
 
-  // Load sample demo prescription
-  const handleLoadSample = async () => {
-    setRotation(0);
-    setIsPdf(false);
-    setPreviewUrl("/samples/sample-prescription.svg");
-    setSelectedFile(null);
-    await triggerExtraction(true);
-  };
-
-  // Trigger OCR extraction
-  const triggerExtraction = async (useSample: boolean = false) => {
+  const triggerExtraction = async () => {
+    if (!selectedFile) return;
+    setScanError("");
     setIsExtracting(true);
     setHasScanned(false);
-
+    setMatchedResults([]);
+    setBasketResult(null);
+    setExtractedMedicines([]);
     try {
-      let res: Response;
-      if (useSample || !selectedFile) {
-        res = await fetch("/api/prescription/extract", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ isSample: true }),
-        });
-      } else {
-        const formData = new FormData();
-        formData.append("file", selectedFile);
-        formData.append("isSample", "false");
-        res = await fetch("/api/prescription/extract", {
-          method: "POST",
-          body: formData,
-        });
-      }
-
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+      const res = await fetch("/api/prescription/extract", { method: "POST", body: formData });
       const data = await res.json();
+      if (!res.ok || !data.success || data.isMocked || !data.medicines?.length) throw new Error();
       if (data.medicines && Array.isArray(data.medicines)) {
         setExtractedMedicines(data.medicines);
         setDoctorNotes(data.doctorNotes || "");
         setPatientInfo(data.patientInfo || "");
-        setIsDemoMock(Boolean(data.isMocked));
         setHasScanned(true);
 
         // Automatically match with DB
         await matchWithDatabase(data.medicines);
       }
     } catch (err) {
-      console.error("Extraction error:", err);
+      setScanError("Scan failed. Try a clearer image or ask a pharmacist for help.");
     } finally {
       setIsExtracting(false);
     }
@@ -223,17 +203,9 @@ export default function PrescriptionUploadPage() {
   const addMedicineRow = () => {
     const newMed: ExtractedMedicineItem = {
       id: `rx-manual-${Date.now()}`,
-      name: "New Medicine",
-      probable_brand: "New Medicine",
-      salt: "",
-      strength: "500mg",
-      dosageForm: "tablet",
-      frequency: "1-0-1",
-      durationDays: 5,
-      instructions: "Take after meals",
-      confidence: "high",
-      explanationEn: "Take as advised by your doctor or pharmacist.",
-      explanationHi: "डॉक्टर अथवा फार्मासिस्ट के निर्देशानुसार लें।",
+      name: "", probable_brand: "", salt: "", strength: "", dosageForm: "",
+      frequency: "", durationDays: null, instructions: "", confidence: "low",
+      explanationEn: "", explanationHi: "",
     };
     const updated = [...extractedMedicines, newMed];
     setExtractedMedicines(updated);
@@ -256,12 +228,9 @@ export default function PrescriptionUploadPage() {
     window.speechSynthesis.cancel();
 
     // Plain language speech script
-    const textToSpeak =
-      language === "hi"
-        ? med.explanationHi ||
-        `दवा का नाम: ${med.name}। खुराक: ${med.frequency}। निर्देश: ${med.instructions}।`
-        : med.explanationEn ||
-        `Medicine: ${med.name}. Dosage frequency: ${med.frequency}. Instructions: ${med.instructions}.`;
+    const textToSpeak = language === "hi"
+      ? `संभावित नाम ${med.name}। कृपया फार्मासिस्ट से जाँच करवाएँ।`
+      : `Possible name: ${med.name}. Please verify with a pharmacist.`;
 
     const utterance = new SpeechSynthesisUtterance(textToSpeak);
     utterance.lang = language === "hi" ? "hi-IN" : "en-IN";
@@ -305,17 +274,7 @@ export default function PrescriptionUploadPage() {
               </p>
             </div>
 
-            {/* Quick Demo Button */}
-            <div className="flex items-center gap-2 shrink-0">
-              <button
-                type="button"
-                onClick={handleLoadSample}
-                className="px-6 py-3 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest shadow-md transition-all active:scale-95 flex items-center gap-2 group"
-              >
-                <Sparkles className="w-4 h-4 text-white group-hover:rotate-12 transition-transform" />
-                <span>{language === "hi" ? "डेमो पर्चा लोड करें" : "TRY SAMPLE RX"}</span>
-              </button>
-            </div>
+
           </div>
         </div>
       </div>
@@ -362,7 +321,7 @@ export default function PrescriptionUploadPage() {
                 <button
                   type="button"
                   disabled={isExtracting || (!selectedFile && !previewUrl)}
-                  onClick={() => triggerExtraction(false)}
+                  onClick={() => triggerExtraction()}
                   className="flex-1 py-3 px-6 rounded-2xl bg-health-600 hover:bg-health-700 disabled:opacity-50 text-white font-bold text-sm shadow-md transition-all flex items-center justify-center gap-2"
                 >
                   {isExtracting ? (
@@ -444,6 +403,7 @@ export default function PrescriptionUploadPage() {
         </div>
 
         {/* Step 2: Extraction & Editable Review Table */}
+        {scanError && <p role="alert">{scanError}</p>}
         {isExtracting && (
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-2 text-sm font-semibold text-health-800">
@@ -474,11 +434,7 @@ export default function PrescriptionUploadPage() {
                   <h2 className="text-xl font-bold text-slate-900">
                     {language === "hi" ? "पर्चे से पहचानी गई दवाएं" : "Extracted Prescription Items"}
                   </h2>
-                  {isDemoMock && (
-                    <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-health-100 text-health-800 border border-health-200">
-                      Verified Demo Rx
-                    </span>
-                  )}
+
                 </div>
                 {patientInfo && (
                   <p className="text-xs text-slate-500">
@@ -602,9 +558,9 @@ export default function PrescriptionUploadPage() {
                           <td className="py-3 px-3 w-[80px]">
                             <input
                               type="number"
-                              value={med.durationDays}
+                              value={med.durationDays ?? ""}
                               onChange={(e) =>
-                                updateMedicineRow(med.id, "durationDays", Number(e.target.value))
+                                updateMedicineRow(med.id, "durationDays", e.target.value ? Number(e.target.value) : null)
                               }
                               className="w-full px-2 py-1 rounded-lg bg-white border border-slate-200 text-xs text-slate-800 text-center"
                             />
