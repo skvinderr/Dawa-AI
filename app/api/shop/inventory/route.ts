@@ -164,6 +164,12 @@ export async function POST(request: Request) {
       );
     }
 
+    const cleanBatch = String(batchNo ?? "").trim();
+    const cleanExpiry = new Date(expiryDate);
+    if (!cleanBatch || !(cleanExpiry.getTime() > Date.now()) || !Number.isSafeInteger(Number(quantity)) ||
+        Number(quantity) <= 0 || !Number.isFinite(Number(sellingPrice)) || Number(sellingPrice) <= 0) {
+      return NextResponse.json({ success: false, error: "Check batch, expiry, quantity and price" }, { status: 400 });
+    }
     let resolvedMedicineId = medicineId as string | undefined;
     if (!resolvedMedicineId && brandName) {
       const newMed = await db.medicine.create({
@@ -186,11 +192,6 @@ export async function POST(request: Request) {
         { status: 400 }
       );
     }
-
-    const cleanBatch = (batchNo || `BT-${Date.now().toString().slice(-5)}`).trim();
-    const cleanExpiry = expiryDate
-      ? new Date(expiryDate)
-      : new Date(Date.now() + 365 * 24 * 60 * 60 * 1000);
 
     const created = await db.inventory.upsert({
       where: {

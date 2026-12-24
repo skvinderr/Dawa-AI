@@ -19,6 +19,11 @@ export async function POST(request: Request) {
       );
     }
 
+    if (items.some(item => !item?.batchNo?.trim() || !item.expiryDate ||
+      !(Date.parse(item.expiryDate) > Date.now()) || !Number.isSafeInteger(Number(item.quantity)) ||
+      Number(item.quantity) < 1 || !Number.isFinite(Number(item.sellingPrice)) || Number(item.sellingPrice) <= 0)) {
+      return NextResponse.json({ success: false, error: "Check batch, future expiry, quantity and price." }, { status: 400 });
+    }
     const store = await db.store.findUnique({
       where: { id: storeId },
     });
@@ -48,7 +53,7 @@ export async function POST(request: Request) {
               mrp: Number(item.mrp) || 100,
               ceilingPrice: item.ceilingPrice ? Number(item.ceilingPrice) : null,
               isScheduledPriceControlled: item.isScheduledPriceControlled || false,
-              isGeneric: true,
+              isGeneric: false,
               isJanAushadhi: false,
             },
           });
@@ -56,60 +61,19 @@ export async function POST(request: Request) {
           newMedicinesCreated += 1;
         }
 
-        const qtyToAdd = Math.max(1, parseInt(item.quantity, 10) || 10);
-        const sellingPrice = Number(item.sellingPrice) || Number(item.mrp) || 50;
-        const batchNo = (item.batchNo || "BATCH-GEN").trim();
-        const expiryDate = item.expiryDate
-          ? new Date(item.expiryDate)
-          : new Date(Date.now() + 365 * 24 * 3600 * 1000);
-
-        // Check if an inventory row exists for this store + medicine
-        const existingInv = await tx.inventory.findFirst({
-          where: {
-            storeId,
-            medicineId: targetMedicineId,
-          },
+        const quantity = Number(item.quantity);
+        const sellingPrice = Number(item.sellingPrice);
+        const batchNo = item.batchNo.trim();
+        const expiryDate = new Date(item.expiryDate);
+        const key = { storeId, medicineId: targetMedicineId, batchNo };
+        const row = await tx.inventory.upsert({
+          where: { storeId_medicineId_batchNo: key },
+          create: { ...key, quantity, sellingPrice, expiryDate },
+          update: { quantity: { increment: quantity }, sellingPrice },
         });
-
-        if (existingInv) {
-          // Increment quantity and update batch/expiry/price
-          const updated = await tx.inventory.update({
-            where: { id: existingInv.id },
-            data: {
-              quantity: existingInv.quantity + qtyToAdd,
-              sellingPrice,
-              batchNo,
-              expiryDate,
-              lastUpdated: new Date(),
-            },
-          });
-          updatedCount += 1;
-          processedItems.push({
-            name: item.productName,
-            action: "INCREMENTED",
-            quantityAdded: qtyToAdd,
-            totalStock: updated.quantity,
-          });
-        } else {
-          // Create new inventory record
-          const created = await tx.inventory.create({
-            data: {
-              storeId,
-              medicineId: targetMedicineId,
-              quantity: qtyToAdd,
-              sellingPrice,
-              batchNo,
-              expiryDate,
-            },
-          });
-          updatedCount += 1;
-          processedItems.push({
-            name: item.productName,
-            action: "CREATED",
-            quantityAdded: qtyToAdd,
-            totalStock: created.quantity,
-          });
-        }
+        if (row.expiryDate.getTime() !== expiryDate.getTime()) throw new Error("Batch expiry mismatch");
+        updatedCount++;
+        processedItems.push({ name: item.productName, action: "RECEIVED", quantityAdded: quantity, totalStock: row.quantity });
       }
     });
 
