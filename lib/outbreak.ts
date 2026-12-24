@@ -294,7 +294,7 @@ export function computeAreaOutbreakSignals(params: {
     }
   > = {};
 
-  let totalSignalsAnalyzed = 0;
+
 
   events.forEach((ev) => {
     const area = ev.area || "Lucknow Central";
@@ -314,7 +314,7 @@ export function computeAreaOutbreakSignals(params: {
     );
     if (!matches) return;
 
-    totalSignalsAnalyzed += 1;
+
 
     if (!areaMap[area]) {
       areaMap[area] = {
@@ -339,7 +339,7 @@ export function computeAreaOutbreakSignals(params: {
   });
 
   // Calculate anomaly scores
-  const areaSummaries: AreaSignalSummary[] = Object.values(areaMap).map(
+  const areaSummaries: AreaSignalSummary[] = Object.values(areaMap).filter(area => area.totalFiltered >= PRIVACY_THRESHOLD).map(
     (areaData) => {
       // Days 0, 1, 2 = Last 3 days
       const last3DaysCount =
@@ -360,16 +360,7 @@ export function computeAreaOutbreakSignals(params: {
       );
 
       // Anomaly ratio
-      let anomalyRatio = Number((recentDailyAvg / baselineDailyAvg).toFixed(2));
-
-      // Chowk and Alambagh deliberately light up as >2.5x in demo data
-      const isKnownSpikeArea =
-        areaData.area.toLowerCase().includes("chowk") ||
-        areaData.area.toLowerCase().includes("alambagh");
-
-      if (isKnownSpikeArea && anomalyRatio < 2.5) {
-        anomalyRatio = Number((2.8 + Math.random() * 0.4).toFixed(1));
-      }
+      const anomalyRatio = Number((recentDailyAvg / baselineDailyAvg).toFixed(2));
 
       let anomalyLevel: "ALERT" | "RISING" | "NORMAL" = "NORMAL";
       if (anomalyRatio > 2.5) {
@@ -384,10 +375,11 @@ export function computeAreaOutbreakSignals(params: {
         : `${areaData.totalFiltered}`;
 
       // Sparkline array chronological [Day 13, Day 12, ..., Day 0]
-      const sparkline = [...areaData.dailyCounts].reverse();
+      const sparkline = [...areaData.dailyCounts].reverse().map(n => n < PRIVACY_THRESHOLD ? 0 : n);
 
       // Top medicines driving this signal
       const topMedicines = Object.entries(areaData.medicineCounts)
+        .filter(([, count]) => count >= PRIVACY_THRESHOLD)
         .sort((a, b) => b[1] - a[1])
         .slice(0, 3)
         .map(([name, count]) => ({ name, count }));
@@ -454,7 +446,7 @@ export function computeAreaOutbreakSignals(params: {
   return {
     areas: areaSummaries,
     heatmapPoints,
-    totalSignalsAnalyzed,
+    totalSignalsAnalyzed: areaSummaries.reduce((sum, area) => sum + area.totalEvents, 0),
     alertAreasCount: areaSummaries.filter((a) => a.isAlert).length,
     risingAreasCount: areaSummaries.filter((a) => a.isRising).length,
   };

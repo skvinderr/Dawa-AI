@@ -101,10 +101,20 @@ describe("Outbreak & Syndromic Surveillance Engine (/lib/outbreak.ts)", () => {
       timeframeDays: 14,
     });
 
-    const gomti = result.areas.find((a) => a.area === "Gomti Nagar");
-    assert.ok(gomti, "Gomti Nagar should be present in results");
-    assert.strictEqual(gomti.isSuppressed, true, "Should be flagged as suppressed when count < 5");
-    assert.strictEqual(gomti.displayCount, "< 5", "Display count should show < 5");
+    assert.deepStrictEqual(result.areas, []);
+    assert.deepStrictEqual(result.heatmapPoints, []);
+    assert.strictEqual(result.totalSignalsAnalyzed, 0);
+  });
+
+  it("does not manufacture demand spikes in named areas", () => {
+    const now = new Date();
+    const events = Array.from({ length: 14 }, (_, i) => ({
+      area: "Chowk", lat: 26.85, lng: 80.9, query: "Paracetamol",
+      createdAt: new Date(now.getTime() - i * 86400000),
+    }));
+    const result = computeAreaOutbreakSignals({ events, referenceDate: now });
+    assert.strictEqual(result.areas[0].anomalyRatio, 1);
+    assert.strictEqual(result.alertAreasCount, 0);
   });
 
   it("should compute anomaly ratio and flag 'ALERT' (>2.5x) and 'RISING' (>1.5x) correctly", () => {

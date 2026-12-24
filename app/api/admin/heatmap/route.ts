@@ -1,3 +1,4 @@
+import { getAreaCoordinates } from "@/lib/locations";
 import { actor, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -82,9 +83,8 @@ export async function GET(request: Request) {
     const combinedSignals = [
       ...searchEvents.map((se) => ({
         area: se.area,
-        lat: se.lat,
-        lng: se.lng,
-        query: se.query,
+        ...getAreaCoordinates(se.area),
+        query: se.medicine?.brandName || se.salt?.name || "",
         saltName: se.salt?.name || null,
         saltCategory: se.salt?.category || null,
         medicineBrand: se.medicine?.brandName || null,
@@ -93,8 +93,7 @@ export async function GET(request: Request) {
       ...completedOrders.flatMap((order) =>
         order.items.map((item) => ({
           area: order.store.area,
-          lat: order.store.lat,
-          lng: order.store.lng,
+          ...getAreaCoordinates(order.store.area),
           query: item.medicine.brandName,
           saltName: item.medicine.salts[0]?.salt.name || null,
           saltCategory: item.medicine.salts[0]?.salt.category || null,
@@ -163,7 +162,7 @@ export async function GET(request: Request) {
       selectedCategory: selectedGroup,
       privacyThreshold: PRIVACY_THRESHOLD,
       privacyNote:
-        "All signals are aggregated strictly at the municipal area level. Any cell or cohort with fewer than 5 events is suppressed (<5) to ensure citizen privacy.",
+        "All signals are aggregated strictly at the municipal area level. Areas with fewer than 5 events are excluded. Demand signals require human review.",
       citywide: {
         totalSignals: outbreakResult.totalSignalsAnalyzed,
         alertAreasCount: outbreakResult.alertAreasCount,
