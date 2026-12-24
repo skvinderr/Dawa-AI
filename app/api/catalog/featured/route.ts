@@ -54,7 +54,9 @@ export async function GET() {
       const firstSalt = med.salts[0];
       const counterpart = firstSalt
         ? brandedCounterparts.find((b) =>
-            b.salts.some((bs) => bs.saltId === firstSalt.saltId)
+            b.dosageForm === med.dosageForm && b.packSize === med.packSize &&
+            b.salts.length === med.salts.length && med.salts.every(s =>
+              b.salts.some(bs => bs.saltId === s.saltId && bs.strength === s.strength))
           )
         : undefined;
 

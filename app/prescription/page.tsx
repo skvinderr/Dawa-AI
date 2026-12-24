@@ -152,8 +152,6 @@ export default function PrescriptionUploadPage() {
         setPatientInfo(data.patientInfo || "");
         setHasScanned(true);
 
-        // Automatically match with DB
-        await matchWithDatabase(data.medicines);
       }
     } catch (err) {
       setScanError("Scan failed. Try a clearer image or ask a pharmacist for help.");
@@ -164,6 +162,7 @@ export default function PrescriptionUploadPage() {
 
   // Match extracted medicines with DB and compute basket
   const matchWithDatabase = async (medicinesList: ExtractedMedicineItem[]) => {
+    setScanError("");
     setIsMatching(true);
     try {
       const res = await fetch("/api/prescription/match", {
@@ -176,12 +175,13 @@ export default function PrescriptionUploadPage() {
         }),
       });
       const data = await res.json();
+      if (!data.success) throw new Error();
       if (data.success) {
         setMatchedResults(data.matches || []);
         setBasketResult(data.basket || null);
       }
     } catch (err) {
-      console.error("Match error:", err);
+      setScanError("Could not confirm every item. Please ask a pharmacist to review the prescription.");
     } finally {
       setIsMatching(false);
     }
@@ -189,6 +189,8 @@ export default function PrescriptionUploadPage() {
 
   // Table row editing
   const updateMedicineRow = (id: string, field: keyof ExtractedMedicineItem, value: any) => {
+    setMatchedResults([]);
+    setBasketResult(null);
     setExtractedMedicines((prev) =>
       prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
     );
@@ -197,7 +199,8 @@ export default function PrescriptionUploadPage() {
   const deleteMedicineRow = (id: string) => {
     const updated = extractedMedicines.filter((m) => m.id !== id);
     setExtractedMedicines(updated);
-    matchWithDatabase(updated);
+    setMatchedResults([]);
+    setBasketResult(null);
   };
 
   const addMedicineRow = () => {
@@ -209,7 +212,8 @@ export default function PrescriptionUploadPage() {
     };
     const updated = [...extractedMedicines, newMed];
     setExtractedMedicines(updated);
-    matchWithDatabase(updated);
+    setMatchedResults([]);
+    setBasketResult(null);
   };
 
   // Speech Synthesis Read Aloud
@@ -622,23 +626,11 @@ export default function PrescriptionUploadPage() {
               </div>
             </div>
 
-            {/* Step 3: Matched DB Results with Jan Aushadhi Substitutes */}
             <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <h3 className="text-xl font-bold text-slate-900">
-                    {language === "hi"
-                      ? "दवाओं के दाम एवं जन औषधि जेनेरिक विकल्प"
-                      : "Prescribed Medicines vs Jan Aushadhi Generic Substitutes"}
-                  </h3>
-                  <p className="text-xs sm:text-sm text-slate-500">
-                    {language === "hi"
-                      ? "समान साल्ट वाली सरकारी जन औषधि दवाओं से 50% से 85% तक की बचत करें।"
-                      : "Compare branded MRP with certified Jan Aushadhi alternatives sharing the exact same active salt."}
-                  </p>
-                </div>
-              </div>
-
+              <button type="button" className="rounded-xl bg-black px-4 py-3 text-white" disabled={isMatching || !extractedMedicines.length}
+                onClick={() => matchWithDatabase(extractedMedicines)}>
+                {language === "hi" ? "जाँच के बाद उपलब्धता देखें" : "Check availability after review"}
+              </button>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
                 {matchedResults.map((match, idx) => {
                   const dbMed = match.dbMedicine;
@@ -707,7 +699,7 @@ export default function PrescriptionUploadPage() {
                         </div>
                       ) : (
                         <div className="bg-slate-50 rounded-2xl p-3 text-xs text-slate-500 text-center border border-slate-200">
-                          No direct Jan Aushadhi generic mapping found. Branded medicine in stock at {dbMed.inStockCount} local pharmacies.
+                          Ask a pharmacist before switching. Listed at {dbMed.inStockCount} local pharmacies.
                         </div>
                       )}
 

@@ -13,6 +13,7 @@ export async function POST(req: NextRequest) {
       probable_brand?: string;
       salt?: string;
       strength?: string;
+      confidence?: string;
       dosageForm?: string;
     }> = body.medicines || [];
 
@@ -36,92 +37,25 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Helper: normalize string for fuzzy comparison
-    const norm = (str: string) =>
-      str.toLowerCase().replace(/[^a-z0-9]/g, "");
-
-    const matchedMedicines = medicines.map((med) => {
-      const searchTerms = [
-        med.probable_brand || "",
-        med.name || "",
-        med.salt || "",
-      ].filter(Boolean);
-
-      let bestMatch: (typeof allDbMedicines)[0] | null = null;
-      let highestScore = 0;
-
-      for (const dbMed of allDbMedicines) {
-        let score = 0;
-        const dbBrandNorm = norm(dbMed.brandName);
-        const dbSaltsNorm = dbMed.salts.map((s) => norm(s.salt.name)).join("");
-
-        for (const term of searchTerms) {
-          const tNorm = norm(term);
-          if (!tNorm) continue;
-
-          if (dbBrandNorm.includes(tNorm) || tNorm.includes(dbBrandNorm)) {
-            score += 50;
-          }
-          if (dbSaltsNorm.includes(tNorm) || tNorm.includes(dbSaltsNorm)) {
-            score += 40;
-          }
-          // Exact or partial salt name match
-          dbMed.salts.forEach((s) => {
-            const sNameNorm = norm(s.salt.name);
-            if (sNameNorm && (sNameNorm.includes(tNorm) || tNorm.includes(sNameNorm))) {
-              score += 30;
-            }
-          });
-        }
-
-        // Dosage form bonus
-        if (med.dosageForm && norm(dbMed.dosageForm) === norm(med.dosageForm)) {
-          score += 10;
-        }
-
-        if (score > highestScore) {
-          highestScore = score;
-          bestMatch = dbMed;
-        }
-      }
-
-      // Default to best match or fallback first medicine if none found
-      const primaryMedicine = bestMatch || allDbMedicines[0];
-
-      // Find Generic or Jan Aushadhi substitute that shares at least one active salt
-      const primarySaltIds = new Set(primaryMedicine.salts.map((s) => s.saltId));
-      const substitutes = allDbMedicines.filter((candidate) => {
-        if (candidate.id === primaryMedicine.id) return false;
-        // Check if candidate shares the active salts
-        const sharesSalt = candidate.salts.some((s) => primarySaltIds.has(s.saltId));
-        return sharesSalt && (candidate.isJanAushadhi || candidate.isGeneric);
-      });
-
-      // Sort substitutes by price ascending (cheapest / highest savings first)
-      substitutes.sort((a, b) => a.mrp - b.mrp);
-      const bestGeneric = substitutes.length > 0 ? substitutes[0] : null;
-
-      // Calculate savings if switching from branded to generic
-      let savingsAmount = 0;
-      let savingsPercent = 0;
-      if (bestGeneric && primaryMedicine.mrp > bestGeneric.mrp) {
-        savingsAmount = Number((primaryMedicine.mrp - bestGeneric.mrp).toFixed(1));
-        savingsPercent = Number(((savingsAmount / primaryMedicine.mrp) * 100).toFixed(0));
-      }
-
+    if (!Array.isArray(medicines) || !medicines.length || medicines.length > 50) {
+      return NextResponse.json({ success: false }, { status: 400 });
+    }
+    const norm = (value?: string) => value?.trim().toLowerCase().replace(/\s+/g, " ") || "";
+    const matched = medicines.map(med => {
+      if (med.confidence !== "high" || !norm(med.name) || !norm(med.strength) || !norm(med.dosageForm)) return null;
+      const candidates = allDbMedicines.filter(m =>
+        norm(m.brandName) === norm(med.name) && norm(m.dosageForm) === norm(med.dosageForm) &&
+        m.salts.length > 0 && norm(m.salts.map(s => s.strength).join(" + ")) === norm(med.strength) &&
+        (!norm(med.salt) || norm(m.salts.map(s => s.salt.name).join(" + ")) === norm(med.salt))
+      );
+      if (candidates.length !== 1) return null;
+      const primaryMedicine = candidates[0];
       // Calculate lowest available price in nearby inventory
       let lowestAvailablePrice = primaryMedicine.mrp;
       let inStockStoresCount = 0;
       if (primaryMedicine.inventory.length > 0) {
         lowestAvailablePrice = Math.min(...primaryMedicine.inventory.map((i) => i.sellingPrice));
         inStockStoresCount = primaryMedicine.inventory.length;
-      }
-
-      let lowestGenericPrice = bestGeneric?.mrp || null;
-      let inStockGenericStoresCount = 0;
-      if (bestGeneric && bestGeneric.inventory.length > 0) {
-        lowestGenericPrice = Math.min(...bestGeneric.inventory.map((i) => i.sellingPrice));
-        inStockGenericStoresCount = bestGeneric.inventory.length;
       }
 
       return {
@@ -145,21 +79,14 @@ export async function POST(req: NextRequest) {
             isNarrowTherapeuticIndex: s.salt.isNarrowTherapeuticIndex,
           })),
         },
-        genericSubstitute: bestGeneric
-          ? {
-              id: bestGeneric.id,
-              brandName: bestGeneric.brandName,
-              manufacturer: bestGeneric.manufacturer,
-              mrp: bestGeneric.mrp,
-              lowestPrice: lowestGenericPrice,
-              isJanAushadhi: bestGeneric.isJanAushadhi,
-              inStockCount: inStockGenericStoresCount,
-              savingsAmount,
-              savingsPercent,
-            }
-          : null,
+        // Never infer an alternative from a scan. Reviewed alternatives use /api/substitutes.
+        genericSubstitute: null,
       };
     });
+    const matchedMedicines = matched.filter((m): m is NonNullable<typeof m> => m !== null);
+    if (matchedMedicines.length !== medicines.length) {
+      return NextResponse.json({ success: false, error: "Some items need pharmacist review. No basket was created." }, { status: 422 });
+    }
 
     // Run basket optimization for all requested medicines
     const requestedItemsForBasket = matchedMedicines.map((m) => ({
