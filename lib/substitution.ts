@@ -377,7 +377,7 @@ export async function getSubstitutesForMedicine(
         include: { salt: true },
       },
       inventory: {
-        where: onlyInStock ? { quantity: { gt: 0 } } : undefined,
+        where: { store: { isVerified: true }, ...(onlyInStock ? { quantity: { gt: 0 } } : {}) },
         include: { store: true },
       },
     },

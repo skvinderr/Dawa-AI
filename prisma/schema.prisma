@@ -21,7 +21,7 @@ model Store {
   licenseNo         String?
   open24x7          Boolean     @default(false)
   coldChainVerified Boolean     @default(false)
-  isVerified        Boolean     @default(true)
+  isVerified        Boolean     @default(false)
   owners            User[]
   inventory   Inventory[]
   orders      Order[]

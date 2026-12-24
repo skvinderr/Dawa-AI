@@ -105,6 +105,7 @@ export async function optimizePrescriptionBasket(
 
   // 1. Fetch all stores with inventory for requested medicines
   const stores = await db.store.findMany({
+    where: { isVerified: true },
     include: {
       inventory: {
         where: {

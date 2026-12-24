@@ -106,6 +106,7 @@ export async function GET(request: Request) {
 
     // 4. Fetch all stores in Lucknow with inventory and salts
     const stores = await db.store.findMany({
+      where: { isVerified: true },
       include: {
         inventory: {
           include: {
@@ -211,6 +212,7 @@ export async function POST(request: Request) {
     // Find all pharmacies in this area
     const stores = await db.store.findMany({
       where: {
+        isVerified: true,
         area: {
           contains: area,
           mode: "insensitive",

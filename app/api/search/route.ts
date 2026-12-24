@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
             include: { salt: true },
           },
           inventory: {
-            where: { quantity: { gt: 0 } },
+            where: { quantity: { gt: 0 }, store: { isVerified: true } },
             include: { store: true },
           },
         },
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
             include: { salt: true },
           },
           inventory: {
-            where: { quantity: { gt: 0 } },
+            where: { quantity: { gt: 0 }, store: { isVerified: true } },
             include: { store: true },
           },
         },
@@ -237,6 +237,7 @@ export async function GET(req: NextRequest) {
 
     // Fetch all verified stores near the reference coordinates for the interactive map
     const allStores = await db.store.findMany({
+      where: { isVerified: true },
       orderBy: { name: "asc" },
     });
 

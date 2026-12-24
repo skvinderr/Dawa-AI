@@ -12,7 +12,7 @@ export async function GET() {
           include: { salt: true },
         },
         inventory: {
-          where: { quantity: { gt: 0 } },
+          where: { quantity: { gt: 0 }, store: { isVerified: true } },
           orderBy: { sellingPrice: "asc" },
           take: 1,
         },

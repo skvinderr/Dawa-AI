@@ -11,7 +11,7 @@ export async function GET(
     const storeId = params.id;
 
     const store = await db.store.findUnique({
-      where: { id: storeId },
+      where: { id: storeId, isVerified: true },
       include: {
         inventory: {
           include: {

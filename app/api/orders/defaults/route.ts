@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 export async function GET() {
   try {
     const store = await db.store.findFirst({
-      where: { type: "JAN_AUSHADHI" },
+      where: { type: "JAN_AUSHADHI", isVerified: true },
       orderBy: { createdAt: "asc" },
     });
 

@@ -47,6 +47,9 @@ export async function POST(req: NextRequest) {
     const cleanEmail = input.email ? input.email.toLowerCase() : null;
 
     if (input.role === "SHOPKEEPER") {
+      if (!input.licenseNo) {
+        return NextResponse.json({ success: false, error: "Provide your pharmacy licence for review." }, { status: 400 });
+      }
       if (!input.storeName || input.storeName.length < 3) {
         return NextResponse.json(
           { success: false, error: "Medical store name is required (min 3 characters)" },
@@ -87,9 +90,7 @@ export async function POST(req: NextRequest) {
 
       if (input.role === "SHOPKEEPER") {
         const areaCoords = getAreaCoordinates(input.area);
-        // Small deterministic offset so new stores in the same zone remain distinct on the map
-        const jitterLat = Number((areaCoords.lat + (Math.random() - 0.5) * 0.004).toFixed(5));
-        const jitterLng = Number((areaCoords.lng + (Math.random() - 0.5) * 0.004).toFixed(5));
+        // Area centroid only until a reviewer verifies the address.
         const hours = input.open24x7
           ? "24 Hours Open"
           : input.openHours || "08:30 AM - 10:00 PM";
@@ -100,17 +101,15 @@ export async function POST(req: NextRequest) {
             type: input.storeType,
             area: input.area || "Hazratganj",
             address: input.address!,
-            lat: jitterLat,
-            lng: jitterLng,
+            lat: areaCoords.lat,
+            lng: areaCoords.lng,
             phone: input.phone,
             ownerName: input.name,
             openHours: hours,
-            licenseNo:
-              input.licenseNo ||
-              `UP/LKO/RET/${new Date().getFullYear()}/${Math.floor(100 + Math.random() * 900)}`,
+            licenseNo: input.licenseNo,
             open24x7: input.open24x7,
-            coldChainVerified: input.storeType !== "PRIVATE" || input.open24x7,
-            isVerified: true,
+            coldChainVerified: false,
+            isVerified: false,
           },
         });
         createdStoreId = store.id;

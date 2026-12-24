@@ -150,7 +150,7 @@ export async function POST(request: Request) {
     }
 
     const store = await db.store.findUnique({
-      where: { id: storeId },
+      where: { id: storeId, isVerified: true },
     });
     if (!store) {
       return NextResponse.json(

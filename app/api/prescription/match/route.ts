@@ -29,7 +29,7 @@ export async function POST(req: NextRequest) {
           },
         },
         inventory: {
-          where: { quantity: { gt: 0 } },
+          where: { quantity: { gt: 0 }, store: { isVerified: true } },
           include: {
             store: true,
           },
