@@ -1,3 +1,4 @@
+import { canTransition, restoreBatches } from "@/lib/holds";
 import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
@@ -154,13 +155,20 @@ export async function PATCH(request: Request) {
     }
 
     const previousStatus = existingOrder.status;
+    if (!canTransition(previousStatus, status)) {
+      return NextResponse.json({ success: false, error: "Invalid status transition" }, { status: 409 });
+    }
 
     const result = await db.$transaction(async (tx) => {
       // 1. Update status
-      const updatedOrder = await tx.order.update({
-        where: { id: orderId, storeId: owned },
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, storeId: owned, status: previousStatus,
+          ...(status === "CANCELLED" ? {} : { holdExpiresAt: { gt: new Date() } }) },
         data: { status },
       });
+
+      if (claimed.count !== 1) throw new Error("ORDER_CHANGED");
+      const updatedOrder = await tx.order.findUniqueOrThrow({ where: { id: orderId } });
 
       // 2. If status moves to COMPLETED for the first time, increment user lifetime savings
       if (status === "COMPLETED" && previousStatus !== "COMPLETED") {
@@ -187,22 +195,7 @@ export async function PATCH(request: Request) {
 
       // 3. If status moves to CANCELLED / REJECTED, restore the reserved stock quantity
       if (status === "CANCELLED" && previousStatus !== "CANCELLED") {
-        for (const item of existingOrder.items) {
-          const inv = await tx.inventory.findFirst({
-            where: {
-              storeId: existingOrder.storeId,
-              medicineId: item.medicineId,
-            },
-          });
-          if (inv) {
-            await tx.inventory.update({
-              where: { id: inv.id },
-              data: {
-                quantity: inv.quantity + item.quantity,
-              },
-            });
-          }
-        }
+        await restoreBatches(tx, owned, existingOrder.items);
 
         const reasonText = rejectionReason
           ? `Hold rejected by pharmacy. Reason: ${rejectionReason}. Reserved stock has been restored.`
@@ -251,6 +244,9 @@ export async function PATCH(request: Request) {
 
     return NextResponse.json({ success: true, order: result });
   } catch (error) {
+    if (error instanceof Error && error.message === "ORDER_CHANGED") {
+      return NextResponse.json({ success: false, error: "Order changed or expired" }, { status: 409 });
+    }
     console.error("Shop orders PATCH error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to update order status" },
