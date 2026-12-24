@@ -65,7 +65,7 @@ export async function GET(request: Request) {
 
     const formattedOrders = orders.map((o) => {
       const isExpired =
-        o.status === "HOLD_REQUESTED" &&
+        ["HOLD_REQUESTED", "CONFIRMED", "READY"].includes(o.status) &&
         o.holdExpiresAt !== null &&
         new Date(o.holdExpiresAt) < now;
 
