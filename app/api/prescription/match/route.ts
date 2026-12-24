@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { optimizePrescriptionBasket, LUCKNOW_CENTER } from "@/lib/basket";
+import { LUCKNOW_AREA_COORDS } from "@/lib/locations";
+import { optimizePrescriptionBasket } from "@/lib/basket";
 
 export const dynamic = "force-dynamic";
 
@@ -17,8 +18,10 @@ export async function POST(req: NextRequest) {
       dosageForm?: string;
     }> = body.medicines || [];
 
-    const userLat = typeof body.userLat === "number" ? body.userLat : LUCKNOW_CENTER.lat;
-    const userLng = typeof body.userLng === "number" ? body.userLng : LUCKNOW_CENTER.lng;
+    if (typeof body.area !== "string" || !Object.prototype.hasOwnProperty.call(LUCKNOW_AREA_COORDS, body.area)) {
+      return NextResponse.json({ success: false, error: "Select a supported area" }, { status: 400 });
+    }
+    const { lat: userLat, lng: userLng } = LUCKNOW_AREA_COORDS[body.area];
 
     // Fetch all active medicines with salts and stores inventory from DB
     const allDbMedicines = await db.medicine.findMany({

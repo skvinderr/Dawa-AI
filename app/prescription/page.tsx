@@ -1,4 +1,5 @@
 "use client";
+import { LUCKNOW_AREA_COORDS } from "@/lib/locations";
 
 import React, { useState, useRef, useEffect } from "react";
 import Image from "next/image";
@@ -102,6 +103,15 @@ export default function PrescriptionUploadPage() {
   const [hasScanned, setHasScanned] = useState(false);
 
   // Matching & Store Basket State
+  const [area, setArea] = useState("");
+  const revision = useRef(0);
+  const clearMatch = () => {
+    revision.current++;
+    setIsMatching(false);
+    setMatchedResults([]);
+    setBasketResult(null);
+    setShowBasketModal(false);
+  };
   const [isMatching, setIsMatching] = useState(false);
   const [matchedResults, setMatchedResults] = useState<MatchResult[]>([]);
   const [basketResult, setBasketResult] = useState<any>(null);
@@ -119,6 +129,9 @@ export default function PrescriptionUploadPage() {
   };
 
   const loadFile = (file: File) => {
+    if (isExtracting) return;
+    clearMatch();
+    setHasScanned(false);
     setSelectedFile(file);
     setRotation(0);
     const pdfCheck = file.type === "application/pdf" || file.name.endsWith(".pdf");
@@ -137,8 +150,7 @@ export default function PrescriptionUploadPage() {
     setScanError("");
     setIsExtracting(true);
     setHasScanned(false);
-    setMatchedResults([]);
-    setBasketResult(null);
+    clearMatch();
     setExtractedMedicines([]);
     try {
       const formData = new FormData();
@@ -163,6 +175,8 @@ export default function PrescriptionUploadPage() {
   // Match extracted medicines with DB and compute basket
   const matchWithDatabase = async (medicinesList: ExtractedMedicineItem[]) => {
     setScanError("");
+    if (!area) return;
+    const requestId = ++revision.current;
     setIsMatching(true);
     try {
       const res = await fetch("/api/prescription/match", {
@@ -170,27 +184,27 @@ export default function PrescriptionUploadPage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           medicines: medicinesList,
-          userLat: 26.8528, // Central Lucknow (Hazratganj)
-          userLng: 80.9463,
+          area,
         }),
       });
       const data = await res.json();
+      if (requestId !== revision.current) return;
       if (!data.success) throw new Error();
       if (data.success) {
         setMatchedResults(data.matches || []);
         setBasketResult(data.basket || null);
       }
     } catch (err) {
+      if (requestId !== revision.current) return;
       setScanError("Could not confirm every item. Please ask a pharmacist to review the prescription.");
     } finally {
-      setIsMatching(false);
+      if (requestId === revision.current) setIsMatching(false);
     }
   };
 
   // Table row editing
   const updateMedicineRow = (id: string, field: keyof ExtractedMedicineItem, value: any) => {
-    setMatchedResults([]);
-    setBasketResult(null);
+    clearMatch();
     setExtractedMedicines((prev) =>
       prev.map((m) => (m.id === id ? { ...m, [field]: value } : m))
     );
@@ -199,8 +213,7 @@ export default function PrescriptionUploadPage() {
   const deleteMedicineRow = (id: string) => {
     const updated = extractedMedicines.filter((m) => m.id !== id);
     setExtractedMedicines(updated);
-    setMatchedResults([]);
-    setBasketResult(null);
+    clearMatch();
   };
 
   const addMedicineRow = () => {
@@ -212,8 +225,7 @@ export default function PrescriptionUploadPage() {
     };
     const updated = [...extractedMedicines, newMed];
     setExtractedMedicines(updated);
-    setMatchedResults([]);
-    setBasketResult(null);
+    clearMatch();
   };
 
   // Speech Synthesis Read Aloud
@@ -627,7 +639,12 @@ export default function PrescriptionUploadPage() {
             </div>
 
             <div className="space-y-4">
-              <button type="button" className="rounded-xl bg-black px-4 py-3 text-white" disabled={isMatching || !extractedMedicines.length}
+              <select aria-label="Search area" className="border rounded-xl p-3" value={area}
+                onChange={event => { clearMatch(); setArea(event.target.value); }}>
+                <option value="">{language === "hi" ? "क्षेत्र चुनें" : "Choose your area"}</option>
+                {Object.keys(LUCKNOW_AREA_COORDS).map(name => <option key={name} value={name}>{name}</option>)}
+              </select>
+              <button type="button" className="rounded-xl bg-black px-4 py-3 text-white" disabled={!area || isMatching || !extractedMedicines.length}
                 onClick={() => matchWithDatabase(extractedMedicines)}>
                 {language === "hi" ? "जाँच के बाद उपलब्धता देखें" : "Check availability after review"}
               </button>
