@@ -90,8 +90,8 @@ export default function ShopUploadBillPage() {
 
   // Manual Update state
   const [manualMedId, setManualMedId] = useState<string>("");
-  const [manualBatch, setManualBatch] = useState<string>("BT-2026-MAN");
-  const [manualExpiry, setManualExpiry] = useState<string>("2028-06-30");
+  const [manualBatch, setManualBatch] = useState<string>("");
+  const [manualExpiry, setManualExpiry] = useState<string>("");
   const [manualQty, setManualQty] = useState<number>(20);
   const [manualPrice, setManualPrice] = useState<number>(45);
   const [manualSuccess, setManualSuccess] = useState<string | null>(null);
@@ -127,19 +127,17 @@ export default function ShopUploadBillPage() {
   };
 
   // Run extract API
-  const handleExtractBill = async (useMock = false) => {
+  const handleExtractBill = async () => {
+    setItems([]);
+    setInvoiceMeta(null);
+    if (!selectedFile) return;
     setIsProcessing(true);
     setError(null);
     setSyncSummary(null);
 
     try {
       const formData = new FormData();
-      if (selectedFile && !useMock) {
-        formData.append("file", selectedFile);
-      } else {
-        formData.append("mock", "true");
-      }
-
+      formData.append("file", selectedFile);
       const res = await fetch("/api/bill/extract", {
         method: "POST",
         body: formData,
@@ -327,8 +325,8 @@ export default function ShopUploadBillPage() {
           parsed.push({
             lineId: `csv-${i}`,
             productName,
-            batchNo: batchNo || "BT-CSV",
-            expiryDate: expiryDate || "2028-12-31",
+            batchNo,
+            expiryDate,
             quantity: qty,
             mrp,
             purchaseRate,
@@ -518,7 +516,7 @@ export default function ShopUploadBillPage() {
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
               <button
                 type="button"
-                onClick={() => handleExtractBill(false)}
+                onClick={() => handleExtractBill()}
                 disabled={!selectedFile || isProcessing}
                 className={`px-6 py-3 rounded-2xl text-xs font-bold inline-flex items-center gap-2 transition-all ${
                   !selectedFile || isProcessing
@@ -539,15 +537,7 @@ export default function ShopUploadBillPage() {
                 )}
               </button>
 
-              <button
-                type="button"
-                onClick={() => handleExtractBill(true)}
-                disabled={isProcessing}
-                className="px-4 py-2.5 rounded-2xl bg-health-50 hover:bg-health-100 text-health-800 border border-health-200 font-bold text-xs transition-colors inline-flex items-center gap-2"
-              >
-                <FileText className="w-4 h-4 text-health-600" />
-                <span>Demo: Load Sample Wholesale Bill (10 Items)</span>
-              </button>
+              
             </div>
           </div>
 

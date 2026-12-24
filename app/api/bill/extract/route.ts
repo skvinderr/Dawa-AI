@@ -9,18 +9,18 @@ export const dynamic = "force-dynamic";
 // Strict Zod Schemas
 const BillItemSchema = z.object({
   productName: z.string().min(1, "Product name is required"),
-  batchNo: z.string().default("BATCH-DEMO"),
-  expiryDate: z.string().default("2028-12-31"),
-  quantity: z.coerce.number().int().positive().default(10),
-  mrp: z.coerce.number().positive().default(100),
-  purchaseRate: z.coerce.number().positive().default(75),
-  manufacturer: z.string().default("Generic Pharma"),
+  batchNo: z.string().trim().min(1),
+  expiryDate: z.string().trim().min(1),
+  quantity: z.coerce.number().int().positive(),
+  mrp: z.coerce.number().positive(),
+  purchaseRate: z.coerce.number().positive(),
+  manufacturer: z.string().default(""),
 });
 
 const BillExtractResponseSchema = z.object({
-  invoiceNumber: z.string().optional().default("INV-DEMO"),
-  distributorName: z.string().optional().default("Awadh Pharma Distributors, Lucknow"),
-  invoiceDate: z.string().optional().default(new Date().toISOString().split("T")[0]),
+  invoiceNumber: z.string().optional().default(""),
+  distributorName: z.string().optional().default(""),
+  invoiceDate: z.string().optional().default(""),
   items: z.array(BillItemSchema).min(1, "At least one line item required"),
 });
 
@@ -115,7 +115,7 @@ export async function POST(request: Request) {
 
     // 1. Try Gemini Multimodal Vision if key & file provided
     if (apiKey && file && !forceMock) {
-      try { 
+      try {
         const arrayBuffer = await file.arrayBuffer();
         const base64Data = Buffer.from(arrayBuffer).toString("base64");
         const mimeType = file.type || "image/jpeg";
@@ -143,7 +143,7 @@ Return ONLY valid JSON matching this exact structure:
     }
   ]
 }
-If any field like batch or expiry is unclear, make your best clinical guess. Return strictly valid JSON, with no markdown code fences or comments.
+If any field like batch or expiry is unclear, return null for that field and never guess. Return strictly valid JSON, with no markdown code fences or comments.
 `;
 
         const result = await model.generateContent([
@@ -173,26 +173,8 @@ If any field like batch or expiry is unclear, make your best clinical guess. Ret
       }
     }
 
-    // 2. Fallback to database catalog if Gemini is unavailable or sample mode requested
     if (!extractedData) {
-      const sampleMeds = allMedicines.slice(0, 6);
-      const todayStr = new Date().toISOString().split("T")[0];
-      const nextYear = new Date(Date.now() + 540 * 24 * 60 * 60 * 1000).toISOString().split("T")[0];
-      extractedData = {
-        invoiceNumber: `INV-DB-${Date.now().toString().slice(-5)}`,
-        distributorName: "Awadh Pharma Distributors, Lucknow",
-        invoiceDate: todayStr,
-        items: sampleMeds.map((m, idx) => ({
-          productName: m.brandName,
-          batchNo: `LKO-${2026 + idx}-${101 + idx}`,
-          expiryDate: nextYear,
-          quantity: 20 + idx * 5,
-          mrp: m.mrp,
-          purchaseRate: Number((m.mrp * 0.72).toFixed(2)),
-          manufacturer: m.manufacturer,
-        })),
-      };
-      extractionSource = forceMock ? "db_sample" : "db_catalog_fallback";
+      return NextResponse.json({ success: false, error: "No verified invoice rows. Retry with a clearer file or enter stock manually." }, { status: 422 });
     }
 
     // 3. Process each line item with fuzzy-matching against database
