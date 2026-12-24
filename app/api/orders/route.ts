@@ -1,15 +1,14 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionFromCookies } from "@/lib/auth";
+import { actor } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
-// GET citizen orders scoped strictly to authenticated session user (or explicit userId)
+// GET citizen orders scoped strictly to authenticated session user
 export async function GET(request: Request) {
   try {
     const { searchParams } = new URL(request.url);
-    const session = getSessionFromCookies();
-    const userId = session?.userId || searchParams.get("userId");
+    const userId = (await actor("CITIZEN"))?.id;
     const status = searchParams.get("status");
 
     if (!userId) {
@@ -134,7 +133,7 @@ export async function POST(request: Request) {
       deliveryEta = "30-45 mins",
       items = [],
     } = body;
-    let { userId } = body;
+    const userId = (await actor("CITIZEN"))?.id;
 
     if (!storeId || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
@@ -143,11 +142,6 @@ export async function POST(request: Request) {
       );
     }
 
-    const session = getSessionFromCookies();
-    // Prefer authenticated session userId
-    if (session?.userId) {
-      userId = session.userId;
-    }
     if (!userId) {
       return NextResponse.json(
         { success: false, error: "Please sign in to reserve medicines." },

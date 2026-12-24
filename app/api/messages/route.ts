@@ -1,8 +1,18 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionFromCookies } from "@/lib/auth";
+import { actor, denied } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
+
+async function participant(orderId: string) {
+  const user = await actor();
+  if (!user) return null;
+  const order = await db.order.findUnique({ where: { id: orderId }, select: { storeId: true, userId: true } });
+  if (!order) return null;
+  if (user.role === "CITIZEN" && user.id === order.userId) return { ...order, senderRole: "CITIZEN" };
+  if (user.role === "SHOPKEEPER" && user.storeId === order.storeId) return { ...order, senderRole: "STORE" };
+  return null;
+}
 
 // GET messages by orderId or storeId
 export async function GET(request: Request) {
@@ -19,7 +29,12 @@ export async function GET(request: Request) {
       );
     }
 
+    const user = await actor();
+    if (!user) return denied();
     const whereClause: any = {};
+    if (orderId) {
+      if (!(await participant(orderId))) return denied();
+    } else if (user.role !== "SHOPKEEPER" || user.storeId !== storeId) return denied();
 
     if (orderId) {
       whereClause.orderId = orderId;
@@ -83,35 +98,11 @@ export async function GET(request: Request) {
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const { orderId, storeId, senderRole = "CITIZEN", text } = body;
-    let { userId } = body;
-
-    if (!text || !text.trim()) {
-      return NextResponse.json(
-        { success: false, error: "Message text cannot be empty" },
-        { status: 400 }
-      );
-    }
-
-    let resolvedStoreId = storeId;
-
-    // If orderId is provided, get storeId and userId from the Order if not explicitly passed
-    if (orderId) {
-      const order = await db.order.findUnique({
-        where: { id: orderId },
-      });
-      if (order) {
-        if (!resolvedStoreId) resolvedStoreId = order.storeId;
-        if (!userId) userId = order.userId;
-      }
-    }
-
-    // Use authenticated session user if present
-    const session = getSessionFromCookies();
-    if (!userId) {
-      userId = session?.userId || null;
-    }
-
+    const { orderId, text } = body;
+    if (typeof text !== "string" || !text.trim() || text.length > 2000 || typeof orderId !== "string") return denied();
+    const membership = await participant(orderId);
+    if (!membership) return denied();
+    const { storeId: resolvedStoreId, userId, senderRole } = membership;
     const newMessage = await db.message.create({
       data: {
         orderId: orderId || null,

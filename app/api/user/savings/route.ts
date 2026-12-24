@@ -1,14 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionFromCookies } from "@/lib/auth";
+import { actor } from "@/lib/access";
 
 export const dynamic = "force-dynamic";
 
 export async function GET(req: NextRequest) {
   try {
-    const { searchParams } = new URL(req.url);
-    const session = getSessionFromCookies();
-    const userId = session?.userId || searchParams.get("userId");
+    const userId = (await actor("CITIZEN"))?.id;
 
     const user = userId ? await db.user.findUnique({ where: { id: userId } }) : null;
 

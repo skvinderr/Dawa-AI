@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionFromCookies } from "@/lib/auth";
+import { actor, denied } from "@/lib/access";
 import {
   evaluateAllSchemes,
   UserProfile,
@@ -98,8 +98,7 @@ export async function POST(request: Request) {
       isPregnant = false,
       hasChronicCondition = false,
       saveProfile = false,
-      userId = null,
-      phone = null,
+
       lang = "en",
     } = body;
 
@@ -113,33 +112,21 @@ export async function POST(request: Request) {
     };
 
     // If citizen gave explicit consent, persist to authenticated User record
-    if (saveProfile) {
-      try {
-        const session = getSessionFromCookies();
-        const effectiveUserId = session?.userId || userId;
-        let userToUpdate = null;
-        if (effectiveUserId) {
-          userToUpdate = await db.user.findUnique({ where: { id: effectiveUserId } });
-        } else if (phone) {
-          userToUpdate = await db.user.findUnique({ where: { phone } });
-        }
-
-        if (userToUpdate) {
+    if (saveProfile === true) {
+          const userToUpdate = await actor("CITIZEN");
+          if (!userToUpdate) return denied();
           await db.user.update({
             where: { id: userToUpdate.id },
             data: {
-              age: profile.age ?? userToUpdate.age,
-              district: profile.district ?? userToUpdate.district,
-              annualIncome: profile.annualIncome ?? userToUpdate.annualIncome,
-              category: profile.category ?? userToUpdate.category,
+              age: profile.age ?? undefined,
+              district: profile.district ?? undefined,
+              annualIncome: profile.annualIncome ?? undefined,
+              category: profile.category ?? undefined,
               hasChronicCondition:
-                profile.hasChronicCondition ?? userToUpdate.hasChronicCondition,
+                profile.hasChronicCondition ?? undefined,
             },
           });
-        }
-      } catch (err) {
-        console.warn("Could not persist user profile to DB:", err);
-      }
+
     }
 
     const schemes = await db.scheme.findMany({
@@ -155,7 +142,7 @@ export async function POST(request: Request) {
 
     return NextResponse.json({
       success: true,
-      profileSaved: saveProfile,
+      profileSaved: saveProfile === true,
       eligibleCount: eligibleSchemes.length,
       maybeCount: maybeSchemes.length,
       profile,
