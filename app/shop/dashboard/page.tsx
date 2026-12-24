@@ -46,119 +46,7 @@ import {
 import { ShopShell } from "@/components/ShopShell";
 import { useTranslation } from "@/lib/i18n";
 
-interface StoreOption {
-  id: string;
-  name: string;
-  type: string;
-  area: string;
-  address: string;
-  phone: string;
-}
-
-interface InventoryItem {
-  id: string;
-  storeId: string;
-  medicineId: string;
-  brandName: string;
-  manufacturer: string;
-  dosageForm: string;
-  packSize: number;
-  mrp: number;
-  sellingPrice: number;
-  quantity: number;
-  batchNo: string;
-  expiryDate: string;
-  isJanAushadhi: boolean;
-  salts: { name: string; strength: string }[];
-}
-
-interface OrderItem {
-  id: string;
-  brandName: string;
-  dosageForm: string;
-  quantity: number;
-  unitPrice: number;
-  isJanAushadhi: boolean;
-}
-
-interface CustomerOrder {
-  id: string;
-  status: string;
-  mode: string;
-  createdAt: string;
-  totalPaid: number;
-  savings: number;
-  customerName: string;
-  customerPhone: string;
-  items: OrderItem[];
-}
-
-interface DemandItem {
-  name: string;
-  medicineId: string | null;
-  searchCount: number;
-  distanceKm: number;
-  trend: string;
-  isTrendUp: boolean;
-  stocksThis: boolean;
-  currentStock: number;
-}
-
-interface UnmetDemandItem {
-  id: string;
-  medicineName: string;
-  salt: string;
-  citizensWaiting: number;
-  area: string;
-  urgency: string;
-  note: string;
-}
-
-interface NearExpiryItem {
-  id: string;
-  medicineId: string;
-  brandName: string;
-  batchNo: string;
-  expiryDate: string;
-  quantity: number;
-  daysLeft: number;
-  sellingPrice: number;
-  suggestedDiscountPercent: number;
-  suggestedDiscountedPrice: number;
-}
-
-interface DashboardData {
-  demandPanel: {
-    timeframe: string;
-    radiusKm: number;
-    totalSearchesAnalyzed: number;
-    items: DemandItem[];
-  };
-  unmetDemand: UnmetDemandItem[];
-  stockHealth: {
-    lowStockCount: number;
-    lowStockItems: any[];
-    outOfStockCount: number;
-    outOfStockItems: any[];
-    nearExpiryCount: number;
-    nearExpiryItems: NearExpiryItem[];
-  };
-  revenueSnapshot: {
-    totalRevenue: number;
-    totalOrdersCount: number;
-    totalSavingsGiven: number;
-    chartData: { date: string; revenue: number; orders: number; savings: number }[];
-  };
-}
-
-interface RestockItem {
-  id: string;
-  name: string;
-  searchCount?: number;
-  currentStock?: number;
-  reason: string;
-  addedAt: string;
-}
+import { loadDashboard, type StoreOption, type InventoryItem, type OrderItem, type CustomerOrder, type DemandItem, type UnmetDemandItem, type NearExpiryItem, type DashboardData, type RestockItem } from "./data";
 
 export default function ShopDashboardPage() {
   const { currentUser } = useTranslation();
@@ -235,24 +123,10 @@ export default function ShopDashboardPage() {
     if (!storeId) return;
     setLoading(true);
     try {
-      const [invRes, orderRes, dashRes] = await Promise.all([
-        fetch(`/api/shop/inventory?storeId=${storeId}`),
-        fetch(`/api/shop/orders?storeId=${storeId}`),
-        fetch(`/api/shop/dashboard?storeId=${storeId}`),
-      ]);
-      const invData = await invRes.json();
-      const orderData = await orderRes.json();
-      const dashData = await dashRes.json();
-
-      if (invData.success) {
-        setInventory(invData.inventory);
-      }
-      if (orderRes.ok && orderData.success) {
-        setOrders(orderData.orders);
-      }
-      if (dashData.success) {
-        setDashboardData(dashData);
-      }
+      const data = await loadDashboard(storeId);
+      setInventory(data.inventory);
+      setOrders(data.orders);
+      setDashboardData(data.dashboard);
     } catch (err) {
       console.error("Failed to fetch store data", err);
     } finally {
