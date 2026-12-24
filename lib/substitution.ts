@@ -377,7 +377,7 @@ export async function getSubstitutesForMedicine(
         include: { salt: true },
       },
       inventory: {
-        where: { store: { isVerified: true }, ...(onlyInStock ? { quantity: { gt: 0 } } : {}) },
+        where: { expiryDate: { gt: new Date() }, store: { isVerified: true }, ...(onlyInStock ? { quantity: { gt: 0 } } : {}) },
         include: { store: true },
       },
     },
@@ -427,5 +427,5 @@ export async function getSubstitutesForMedicine(
     };
   });
 
-  return findSubstitutesPure(originalCandidate, mappedCandidates, options);
+  return findSubstitutesPure(originalCandidate, onlyInStock ? mappedCandidates.filter(c => c.inStockStores?.length) : mappedCandidates, options);
 }

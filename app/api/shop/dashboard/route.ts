@@ -105,9 +105,11 @@ export async function GET(request: Request) {
     // Check if store currently stocks this item
     const inventoryMap = new Map<string, number>();
     store.inventory.forEach((inv) => {
-      inventoryMap.set(inv.medicine.brandName.toLowerCase(), inv.quantity);
+      if (inv.expiryDate <= new Date()) return;
+      const key = inv.medicine.brandName.toLowerCase();
+      inventoryMap.set(key, (inventoryMap.get(key) || 0) + inv.quantity);
       if (inv.medicineId) {
-        inventoryMap.set(inv.medicineId, inv.quantity);
+        inventoryMap.set(inv.medicineId, (inventoryMap.get(inv.medicineId) || 0) + inv.quantity);
       }
     });
 

@@ -14,6 +14,7 @@ export async function GET(
       where: { id: storeId, isVerified: true },
       include: {
         inventory: {
+          where: { expiryDate: { gt: new Date() } },
           include: {
             medicine: {
               include: {

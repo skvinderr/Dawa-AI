@@ -110,7 +110,7 @@ export async function optimizePrescriptionBasket(
       inventory: {
         where: {
           medicineId: { in: requestedIds },
-          quantity: { gt: 0 },
+          quantity: { gt: 0 }, expiryDate: { gt: new Date() },
         },
         include: {
           medicine: true,

@@ -61,7 +61,7 @@ export async function GET(req: NextRequest) {
             include: { salt: true },
           },
           inventory: {
-            where: { quantity: { gt: 0 }, store: { isVerified: true } },
+            where: { quantity: { gt: 0 }, expiryDate: { gt: new Date() }, store: { isVerified: true } },
             include: { store: true },
           },
         },
@@ -88,7 +88,7 @@ export async function GET(req: NextRequest) {
             include: { salt: true },
           },
           inventory: {
-            where: { quantity: { gt: 0 }, store: { isVerified: true } },
+            where: { quantity: { gt: 0 }, expiryDate: { gt: new Date() }, store: { isVerified: true } },
             include: { store: true },
           },
         },

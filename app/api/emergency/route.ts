@@ -17,7 +17,7 @@ export async function GET(req: NextRequest) {
       where: { isEmergency: true },
       include: {
         inventory: {
-          where: { quantity: { gt: 0 }, store: { isVerified: true } },
+          where: { quantity: { gt: 0 }, expiryDate: { gt: new Date() }, store: { isVerified: true } },
           include: { store: true },
         },
       },
