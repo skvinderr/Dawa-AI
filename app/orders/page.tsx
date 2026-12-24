@@ -64,7 +64,7 @@ interface OrderRecord {
 export default function OrdersPage() {
   const { language, currentUser, isLoggedIn } = useTranslation();
 
-  // Active Cart State (synced from localStorage)
+  // Active Cart State (synced from sessionStorage)
   const [cartItems, setCartItems] = useState<CartItemSavingsInput[]>([]);
   const [storeInfo, setStoreInfo] = useState<{ id: string; name: string; area: string }>({
     id: "",
@@ -89,10 +89,10 @@ export default function OrdersPage() {
   // Chat Drawer state
   const [activeChatOrder, setActiveChatOrder] = useState<OrderRecord | null>(null);
 
-  // Sync cart from localStorage on mount
+  // Sync cart from sessionStorage on mount
   useEffect(() => {
     try {
-      const stored = localStorage.getItem("dawaasetu_cart");
+      const stored = sessionStorage.getItem("dawaasetu_cart");
       if (stored) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -166,7 +166,7 @@ export default function OrdersPage() {
     setCartItems((prev) => {
       const updated = prev.filter((i) => i.medicineId !== id);
       try {
-        localStorage.setItem("dawaasetu_cart", JSON.stringify(updated));
+        sessionStorage.setItem("dawaasetu_cart", JSON.stringify(updated));
       } catch (e) {
         console.warn(e);
       }
@@ -216,7 +216,7 @@ export default function OrdersPage() {
         // Clear cart
         setCartItems([]);
         try {
-          localStorage.removeItem("dawaasetu_cart");
+          sessionStorage.removeItem("dawaasetu_cart");
         } catch (e) {
           console.warn(e);
         }

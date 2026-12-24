@@ -198,9 +198,9 @@ export default function ShopDashboardPage() {
 
   useEffect(() => {
     setHasMounted(true);
-    // Load restock list from localStorage
+    // Load restock list from sessionStorage
     try {
-      const saved = localStorage.getItem("dawaasetu_restock_list");
+      const saved = sessionStorage.getItem("dawaasetu_restock_list");
       if (saved) {
         setRestockList(JSON.parse(saved));
       }
@@ -365,7 +365,7 @@ export default function ShopDashboardPage() {
     const updated = [newItem, ...restockList];
     setRestockList(updated);
     try {
-      localStorage.setItem("dawaasetu_restock_list", JSON.stringify(updated));
+      sessionStorage.setItem("dawaasetu_restock_list", JSON.stringify(updated));
     } catch (e) {
       console.warn("Storage failed", e);
     }
@@ -376,7 +376,7 @@ export default function ShopDashboardPage() {
     const updated = restockList.filter((item) => item.id !== id);
     setRestockList(updated);
     try {
-      localStorage.setItem("dawaasetu_restock_list", JSON.stringify(updated));
+      sessionStorage.setItem("dawaasetu_restock_list", JSON.stringify(updated));
     } catch (e) {
       console.warn("Storage failed", e);
     }

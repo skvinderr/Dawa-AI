@@ -58,18 +58,6 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUserState] = useState<AuthUser | null>(null);
   const [isLoggedIn, setIsLoggedInState] = useState<boolean>(false);
 
-  const syncLocalAuth = (user: AuthUser) => {
-    localStorage.setItem("dawaasetu_auth_user", JSON.stringify(user));
-    localStorage.setItem("dawaasetu_role", user.role);
-    if (user.role === "citizen") {
-      localStorage.setItem("dawaasetu_user", JSON.stringify(user));
-    } else if (user.role === "shopkeeper") {
-      localStorage.setItem("dawaasetu_store", JSON.stringify(user));
-    } else if (user.role === "admin") {
-      localStorage.setItem("dawaasetu_admin", JSON.stringify(user));
-    }
-  };
-
   const refreshAuth = async () => {
     try {
       const res = await fetch("/api/auth/me", { cache: "no-store" });
@@ -78,12 +66,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
         setCurrentUserState(data.user);
         setIsLoggedInState(true);
         setRoleState(data.user.role);
-        syncLocalAuth(data.user);
         return;
       }
     } catch {
-      // Fallback to localStorage only if API temporarily unreachable
+      // Do not restore a private profile when the session cannot be verified.
     }
+    setCurrentUserState(null);
+    setIsLoggedInState(false);
+    setRoleState("citizen");
   };
 
   useEffect(() => {
@@ -93,21 +83,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
       setLanguageState(savedLang);
     }
 
-    // 2. Hydrate cached UI quickly, then sync authoritative session from PostgreSQL cookie
-    const savedAuth = localStorage.getItem("dawaasetu_auth_user");
-    if (savedAuth) {
-      try {
-        const parsed = JSON.parse(savedAuth);
-        setCurrentUserState(parsed);
-        setIsLoggedInState(true);
-        if (parsed.role) {
-          setRoleState(parsed.role);
-        }
-      } catch (e) {
-        console.warn("Failed to parse saved auth user:", e);
-      }
+    for (const key of ["auth_user","user","store","admin","role","user_profile","cart","restock_list"]) {
+      localStorage.removeItem("dawaasetu_" + key);
     }
-
     refreshAuth();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -119,14 +97,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
 
   const setRole = (newRole: UserRole) => {
     setRoleState(newRole);
-    localStorage.setItem("dawaasetu_role", newRole);
+
   };
 
   const login = (user: AuthUser) => {
     setCurrentUserState(user);
     setIsLoggedInState(true);
     setRoleState(user.role);
-    syncLocalAuth(user);
+
   };
 
   const logout = () => {
@@ -134,6 +112,8 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     setIsLoggedInState(false);
     setRoleState("citizen");
     fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+    sessionStorage.removeItem("dawaasetu_cart");
+    sessionStorage.removeItem("dawaasetu_restock_list");
     localStorage.removeItem("dawaasetu_auth_user");
     localStorage.removeItem("dawaasetu_user");
     localStorage.removeItem("dawaasetu_store");

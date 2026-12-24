@@ -99,10 +99,10 @@ export default function StoreDetailPage() {
   const [cartTotal, setCartTotal] = useState(0);
   const [conflictModalItem, setConflictModalItem] = useState<MedicineItem | null>(null);
 
-  // Sync cart count from localStorage
+  // Sync cart count from sessionStorage
   const syncCartState = () => {
     try {
-      const existingCart = JSON.parse(localStorage.getItem("dawaasetu_cart") || "[]");
+      const existingCart = JSON.parse(sessionStorage.getItem("dawaasetu_cart") || "[]");
       const sameStoreItems = existingCart.filter((it: any) => it.storeId === storeId);
       const count = sameStoreItems.reduce((acc: number, item: any) => acc + (item.quantity || 1), 0);
       const total = sameStoreItems.reduce((acc: number, item: any) => acc + (item.sellingPrice || 0) * (item.quantity || 1), 0);
@@ -146,7 +146,7 @@ export default function StoreDetailPage() {
   // Add medicine to cart with Single-Store check
   const handleReserve = (item: MedicineItem) => {
     try {
-      const existingCart = JSON.parse(localStorage.getItem("dawaasetu_cart") || "[]");
+      const existingCart = JSON.parse(sessionStorage.getItem("dawaasetu_cart") || "[]");
 
       // Check if existing cart has items from another store
       const otherStoreItem = existingCart.find((it: any) => it.storeId && it.storeId !== store?.id);
@@ -166,7 +166,7 @@ export default function StoreDetailPage() {
     try {
       const existingCart = clearPrevious
         ? []
-        : JSON.parse(localStorage.getItem("dawaasetu_cart") || "[]");
+        : JSON.parse(sessionStorage.getItem("dawaasetu_cart") || "[]");
 
       const existingIndex = existingCart.findIndex(
         (it: any) => it.medicineId === item.medicineId && it.storeId === store?.id
@@ -189,7 +189,7 @@ export default function StoreDetailPage() {
         });
       }
 
-      localStorage.setItem("dawaasetu_cart", JSON.stringify(existingCart));
+      sessionStorage.setItem("dawaasetu_cart", JSON.stringify(existingCart));
       syncCartState();
       setConflictModalItem(null);
       setReservedToast(`Added 1 pack of ${item.brandName} to your cart.`);

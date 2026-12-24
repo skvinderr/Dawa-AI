@@ -233,7 +233,7 @@ function SearchContent() {
 
   const handleReserveAtStore = (med: MedicineSearchResult, store: StoreOffering) => {
     try {
-      const existingCart = JSON.parse(localStorage.getItem("dawaasetu_cart") || "[]");
+      const existingCart = JSON.parse(sessionStorage.getItem("dawaasetu_cart") || "[]");
       const filteredCart = existingCart.filter(
         (it: any) => !it.storeId || it.storeId === store.storeId
       );
@@ -258,7 +258,7 @@ function SearchContent() {
         });
       }
 
-      localStorage.setItem("dawaasetu_cart", JSON.stringify(filteredCart));
+      sessionStorage.setItem("dawaasetu_cart", JSON.stringify(filteredCart));
       setReservedToast(`Added ${med.brandName} at ${store.storeName} (₹${store.sellingPrice}) to 2h Hold Cart.`);
       setTimeout(() => setReservedToast(null), 4500);
     } catch (e) {
@@ -869,7 +869,7 @@ function SearchContent() {
                           onAddToOrder={(sub) => {
                             if (!sub.nearestStore) return;
                             try {
-                              const existingCart = JSON.parse(localStorage.getItem("dawaasetu_cart") || "[]");
+                              const existingCart = JSON.parse(sessionStorage.getItem("dawaasetu_cart") || "[]");
                               const filteredCart = existingCart.filter(
                                 (it: any) => !it.storeId || it.storeId === sub.nearestStore!.storeId
                               );
@@ -892,7 +892,7 @@ function SearchContent() {
                                   isJanAushadhi: sub.tier === "Jan Aushadhi",
                                 });
                               }
-                              localStorage.setItem("dawaasetu_cart", JSON.stringify(filteredCart));
+                              sessionStorage.setItem("dawaasetu_cart", JSON.stringify(filteredCart));
                               setReservedToast(`Added ${sub.brandName} at ${sub.nearestStore.storeName} (₹${sub.nearestStore.sellingPrice}) to 2h Hold Cart.`);
                               setTimeout(() => setReservedToast(null), 4500);
                             } catch (e) {

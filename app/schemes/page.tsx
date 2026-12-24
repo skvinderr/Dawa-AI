@@ -55,7 +55,7 @@ const UP_DISTRICTS = [
 ];
 
 export default function SchemesPage() {
-  const { t, language } = useTranslation();
+  const { t, language, isLoggedIn } = useTranslation();
   const [schemes, setSchemes] = useState<SchemeEvaluationResult[]>([]);
   const [loading, setLoading] = useState(true);
   const [evaluating, setEvaluating] = useState(false);
@@ -70,7 +70,7 @@ export default function SchemesPage() {
   const [category, setCategory] = useState<string>("BPL");
   const [isPregnant, setIsPregnant] = useState<boolean>(false);
   const [hasChronicCondition, setHasChronicCondition] = useState<boolean>(true);
-  const [consentToSave, setConsentToSave] = useState<boolean>(true);
+  const [consentToSave, setConsentToSave] = useState<boolean>(false);
 
   // Auto-derived Senior Citizen flags
   const parsedAge = age ? parseInt(age, 10) : null;
@@ -81,26 +81,6 @@ export default function SchemesPage() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
   };
-
-  // Load existing profile from localStorage on mount and evaluate
-  useEffect(() => {
-    try {
-      const savedProfile = localStorage.getItem("dawaasetu_user_profile");
-      if (savedProfile) {
-        const p = JSON.parse(savedProfile);
-        if (p.age !== undefined && p.age !== null) setAge(String(p.age));
-        if (p.district) setDistrict(p.district);
-        if (p.annualIncome !== undefined && p.annualIncome !== null)
-          setAnnualIncome(String(p.annualIncome));
-        if (p.category) setCategory(p.category);
-        if (p.isPregnant !== undefined) setIsPregnant(Boolean(p.isPregnant));
-        if (p.hasChronicCondition !== undefined)
-          setHasChronicCondition(Boolean(p.hasChronicCondition));
-      }
-    } catch (e) {
-      console.warn("Could not load stored profile:", e);
-    }
-  }, []);
 
   // Fetch schemes from API
   const fetchAndEvaluateSchemes = async (profileToEvaluate?: UserProfile) => {
@@ -115,15 +95,10 @@ export default function SchemesPage() {
         hasChronicCondition,
       };
 
-      const res = await fetch(
-        `/api/schemes?age=${profile.age ?? ""}&district=${encodeURIComponent(
-          profile.district ?? "Lucknow"
-        )}&annualIncome=${profile.annualIncome ?? ""}&category=${encodeURIComponent(
-          profile.category ?? "GENERAL"
-        )}&isPregnant=${profile.isPregnant}&hasChronicCondition=${
-          profile.hasChronicCondition
-        }&lang=${language}`
-      );
+      const res = await fetch("/api/schemes", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...profile, lang: language, saveProfile: false }),
+      });
       const data = await res.json();
       if (data.success && data.schemes) {
         setSchemes(data.schemes);
@@ -155,20 +130,13 @@ export default function SchemesPage() {
       hasChronicCondition,
     };
 
-    // Save profile to localStorage
-    try {
-      localStorage.setItem("dawaasetu_user_profile", JSON.stringify(profile));
-    } catch (e) {
-      console.warn("Local storage save failed:", e);
-    }
-
     try {
       const res = await fetch("/api/schemes", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           ...profile,
-          saveProfile: consentToSave,
+          saveProfile: isLoggedIn && consentToSave,
           lang: language,
         }),
       });
@@ -176,7 +144,7 @@ export default function SchemesPage() {
       if (data.success && data.schemes) {
         setSchemes(data.schemes);
         showToast(
-          consentToSave
+          data.profileSaved
             ? language === "hi"
               ? "प्रोफाइल सुरक्षित की गई एवं योजनाओं का मूल्यांकन पूरा हुआ!"
               : "Profile saved & scheme eligibility calculated!"
@@ -473,7 +441,8 @@ export default function SchemesPage() {
             <label className="flex items-start gap-2.5 cursor-pointer select-none text-xs text-slate-800 font-bold">
               <input
                 type="checkbox"
-                checked={consentToSave}
+                disabled={!isLoggedIn}
+                checked={isLoggedIn && consentToSave}
                 onChange={(e) => setConsentToSave(e.target.checked)}
                 className="w-4 h-4 mt-0.5 rounded text-black focus:ring-black border-slate-400 bg-white"
               />
