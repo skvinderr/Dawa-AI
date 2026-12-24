@@ -1,3 +1,4 @@
+import { actor, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import {
@@ -11,6 +12,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   try {
+    if (!(await actor("ADMIN"))) return denied();
     const { searchParams } = new URL(request.url);
     const categoryParam = (searchParams.get("category") || "ALL").toUpperCase();
     const validCategories: SignalGroupKey[] = [
@@ -195,6 +197,7 @@ export async function GET(request: Request) {
  */
 export async function POST(request: Request) {
   try {
+    if (!(await actor("ADMIN"))) return denied();
     const body = await request.json();
     const { area, signalGroup = "FEVER", customMessage } = body;
 

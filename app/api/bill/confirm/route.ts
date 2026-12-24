@@ -1,3 +1,4 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
@@ -5,9 +6,12 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const body = await request.json();
     const { storeId, items = [] } = body;
 
+    if (storeId !== owned) return denied();
     if (!storeId || !Array.isArray(items) || items.length === 0) {
       return NextResponse.json(
         { success: false, error: "storeId and at least one item required" },

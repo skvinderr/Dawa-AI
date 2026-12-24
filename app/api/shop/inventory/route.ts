@@ -1,32 +1,19 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { getSessionFromCookies } from "@/lib/auth";
 
 export const dynamic = "force-dynamic";
 
 // GET inventory for a store or list of stores
 export async function GET(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const { searchParams } = new URL(request.url);
-    const session = getSessionFromCookies();
     const storeId = searchParams.get("storeId");
-
-    // If no storeId, return stores scoped cleanly (authenticated chemist owns theirs; demo/admin sees list)
     if (!storeId) {
-      const sessionUser = session?.userId
-        ? await db.user.findUnique({
-            where: { id: session.userId },
-            select: { role: true, storeId: true, isDemoAccount: true },
-          })
-        : null;
-
-      const restrictToOwnedStore =
-        sessionUser?.role === "SHOPKEEPER" &&
-        !sessionUser.isDemoAccount &&
-        Boolean(sessionUser.storeId);
-
       const stores = await db.store.findMany({
-        where: restrictToOwnedStore ? { id: sessionUser!.storeId! } : undefined,
+        where: { id: owned },
         select: {
           id: true,
           name: true,
@@ -39,12 +26,13 @@ export async function GET(request: Request) {
       });
       return NextResponse.json({
         success: true,
-        myStoreId: sessionUser?.storeId || null,
-        isDemoAccount: Boolean(sessionUser?.isDemoAccount),
+        myStoreId: owned,
+        isDemoAccount: false,
         stores,
       });
     }
 
+    if (storeId !== owned) return denied();
     const inventory = await db.inventory.findMany({
       where: { storeId },
       include: {
@@ -113,6 +101,8 @@ export async function GET(request: Request) {
 // PATCH update quantity or selling price
 export async function PATCH(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const body = await request.json();
     const { inventoryId, quantity, sellingPrice } = body;
 
@@ -132,7 +122,7 @@ export async function PATCH(request: Request) {
     }
 
     const updated = await db.inventory.update({
-      where: { id: inventoryId },
+      where: { id: inventoryId, storeId: owned },
       data: dataToUpdate,
     });
 
@@ -149,6 +139,8 @@ export async function PATCH(request: Request) {
 // POST add or replenish a medicine in a chemist store inventory
 export async function POST(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const body = await request.json();
     const {
       storeId,
@@ -164,6 +156,7 @@ export async function POST(request: Request) {
       expiryDate,
     } = body;
 
+    if (storeId !== owned) return denied();
     if (!storeId) {
       return NextResponse.json(
         { success: false, error: "storeId is required" },

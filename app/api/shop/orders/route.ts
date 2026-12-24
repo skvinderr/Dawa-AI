@@ -1,18 +1,19 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-// GET orders for a store (or all stores if storeId is omitted)
+// GET orders for a store owned by the current account
 export async function GET(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const { searchParams } = new URL(request.url);
     const storeId = searchParams.get("storeId");
 
-    const whereClause: any = {};
-    if (storeId) {
-      whereClause.storeId = storeId;
-    }
+    if (storeId && storeId !== owned) return denied();
+    const whereClause = { storeId: owned };
 
     const orders = await db.order.findMany({
       where: whereClause,
@@ -112,6 +113,8 @@ export async function GET(request: Request) {
 // PATCH update order status (Confirm, Mark Ready, Complete, or Reject with stock restore)
 export async function PATCH(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const body = await request.json();
     const { orderId, status, rejectionReason } = body;
 
@@ -137,7 +140,7 @@ export async function PATCH(request: Request) {
     }
 
     const existingOrder = await db.order.findUnique({
-      where: { id: orderId },
+      where: { id: orderId, storeId: owned },
       include: {
         items: true,
       },
@@ -155,7 +158,7 @@ export async function PATCH(request: Request) {
     const result = await db.$transaction(async (tx) => {
       // 1. Update status
       const updatedOrder = await tx.order.update({
-        where: { id: orderId },
+        where: { id: orderId, storeId: owned },
         data: { status },
       });
 

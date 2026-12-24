@@ -1,3 +1,4 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
@@ -20,8 +21,11 @@ function getDistanceKm(lat1: number, lon1: number, lat2: number, lon2: number) {
 
 export async function GET(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const { searchParams } = new URL(request.url);
-    const storeIdParam = searchParams.get("storeId");
+    const storeIdParam = searchParams.get("storeId") || owned;
+    if (storeIdParam !== owned) return denied();
 
     // Fetch store
     let store = null;
@@ -38,17 +42,7 @@ export async function GET(request: Request) {
       });
     }
 
-    if (!store) {
-      store = await db.store.findFirst({
-        include: {
-          inventory: {
-            include: {
-              medicine: true,
-            },
-          },
-        },
-      });
-    }
+
 
     if (!store) {
       return NextResponse.json(

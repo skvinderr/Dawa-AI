@@ -14,12 +14,9 @@ export interface SessionPayload {
 }
 
 function getSessionSecret(): string {
-  return (
-    process.env.AUTH_SECRET ||
-    process.env.NEXTAUTH_SECRET ||
-    process.env.DATABASE_URL ||
-    "dawa-ai-up-session-key"
-  );
+  const key = process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET;
+  if (!key || key.length < 32) throw new Error("Set AUTH_SECRET to a random secret of at least 32 characters");
+  return key;
 }
 
 export function signSessionToken(payload: Omit<SessionPayload, "exp">): string {
@@ -56,7 +53,7 @@ export function verifySessionToken(token: string | undefined | null): SessionPay
       Buffer.from(encoded, "base64url").toString("utf8")
     ) as SessionPayload;
 
-    if (!parsed.userId || !parsed.role || parsed.exp < Math.floor(Date.now() / 1000)) {
+    if (!parsed.userId || !parsed.role || !Number.isFinite(parsed.exp) || parsed.exp < Math.floor(Date.now() / 1000)) {
       return null;
     }
     return parsed;

@@ -1,3 +1,4 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { db } from "@/lib/db";
@@ -6,21 +7,14 @@ export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const body = await request.json();
     const { storeId, question = "What should I stock this week?" } = body;
 
-    const store = storeId
-      ? await db.store.findUnique({
+    if (storeId !== owned) return denied();
+    const store = await db.store.findUnique({
           where: { id: storeId },
-          include: {
-            inventory: {
-              include: {
-                medicine: true,
-              },
-            },
-          },
-        })
-      : await db.store.findFirst({
           include: {
             inventory: {
               include: {
@@ -77,7 +71,7 @@ export async function POST(request: Request) {
     let source = "rule_based";
 
     if (apiKey) {
-      try {
+      try { 
         const genAI = new GoogleGenerativeAI(apiKey);
         const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 

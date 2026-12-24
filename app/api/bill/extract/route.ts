@@ -1,3 +1,4 @@
+import { ownedStore, denied } from "@/lib/access";
 import { NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { z } from "zod";
@@ -88,6 +89,8 @@ function findBestMedicineMatch(
 
 export async function POST(request: Request) {
   try {
+    const owned = await ownedStore();
+    if (!owned) return denied();
     const formData = await request.formData();
     const file = formData.get("file") as File | null;
     const forceMock = formData.get("mock") === "true";
@@ -112,7 +115,7 @@ export async function POST(request: Request) {
 
     // 1. Try Gemini Multimodal Vision if key & file provided
     if (apiKey && file && !forceMock) {
-      try {
+      try { 
         const arrayBuffer = await file.arrayBuffer();
         const base64Data = Buffer.from(arrayBuffer).toString("base64");
         const mimeType = file.type || "image/jpeg";
