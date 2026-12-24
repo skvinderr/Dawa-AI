@@ -6,7 +6,7 @@ const prisma = new PrismaClient();
 
 async function main() {
   console.log("=================================================");
-  console.log("   DawaaSetu - Seeding Database for Lucknow, UP   ");
+  console.log("   Dawa-AI - Seeding Database for Lucknow, UP   ");
   console.log("   [DEMO DATA - AI Kaushal Hackathon 2026]       ");
   console.log("=================================================\n");
 
@@ -2357,7 +2357,7 @@ async function main() {
         userId: rOrder.userId,
         storeId: rOrder.storeId,
         senderRole: "STORE",
-        text: "Ji, medicines are reserved and packed with invoice. Thank you for using DawaaSetu.",
+        text: "Ji, medicines are reserved and packed with invoice. Thank you for using Dawa-AI.",
         createdAt: new Date(rOrder.createdAt.getTime() + 25 * 60 * 1000),
       },
     });
@@ -2367,7 +2367,7 @@ async function main() {
   // 9. VERIFICATION & ROW COUNT AUDIT
   // ----------------------------------------------------------------
   console.log("\n=================================================");
-  console.log("   DawaaSetu - Database Seeding Complete Audit    ");
+  console.log("   Dawa-AI - Database Seeding Complete Audit    ");
   console.log("=================================================");
 
   const countStores = await prisma.store.count();

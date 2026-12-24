@@ -106,7 +106,7 @@ export default function ImpactPage() {
         pixelRatio: 2,
       });
       const link = document.createElement("a");
-      link.download = `dawaasetu-savings-card.png`;
+      link.download = `dawa-ai-savings-card.png`;
       link.href = dataUrl;
       link.click();
     } catch (err) {
@@ -138,8 +138,8 @@ export default function ImpactPage() {
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight font-mono uppercase text-slate-950">
             {language === "hi"
-              ? "दवा-एआई जन बचत एवं सामुदायिक प्रभाव"
-              : "DAWA-AI COMMUNITY IMPACT"}
+              ? "Dawa-AI जन बचत एवं सामुदायिक प्रभाव"
+              : "Dawa-AI COMMUNITY IMPACT"}
           </h1>
           <p className="text-xs sm:text-sm font-semibold text-slate-700 leading-relaxed max-w-3xl">
             {language === "hi"
@@ -372,7 +372,7 @@ export default function ImpactPage() {
           </div>
         </div>
 
-        {/* 4. Shareable Summary Card ("I saved ₹1,240 on medicines this year with DawaaSetu") */}
+        {/* 4. Shareable Summary Card ("I saved ₹1,240 on medicines this year with Dawa-AI") */}
         <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-soft space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-100">
             <div>
@@ -415,7 +415,7 @@ export default function ImpactPage() {
                   <div>
                     <span className="font-black text-xl text-white tracking-tight">Dawa-AI</span>
                     <span className="text-[10px] text-emerald-300 block -mt-1 font-semibold">
-                      दवा AI • Uttar Pradesh Healthcare
+                      Dawa-AI • Uttar Pradesh Healthcare
                     </span>
                   </div>
                 </div>

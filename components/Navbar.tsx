@@ -89,7 +89,7 @@ export function Navbar() {
             <div className="flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0 lg:min-w-0">
               <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group shrink-0">
                 <span className="font-black text-lg sm:text-2xl tracking-wider uppercase text-slate-950 group-hover:text-health-700 transition-colors font-mono whitespace-nowrap">
-                  DAWA-AI
+                  Dawa-AI
                 </span>
                 <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-slate-950 text-white shrink-0">
                   UP

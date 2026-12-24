@@ -259,7 +259,7 @@ export default function ShopDashboardPage() {
 
   const handleCopyRestockList = () => {
     if (restockList.length === 0) return;
-    const text = `DawaaSetu Restock Order for ${selectedStore?.name || "Pharmacy"}\nDate: ${new Date().toLocaleDateString()}\n\n` +
+    const text = `Dawa-AI Restock Order for ${selectedStore?.name || "Pharmacy"}\nDate: ${new Date().toLocaleDateString()}\n\n` +
       restockList.map((item, idx) => `${idx + 1}. ${item.name} - Est. Qty: 30 packs (${item.reason})`).join("\n");
     navigator.clipboard.writeText(text);
     showToast("Restock order copied to clipboard! Paste in WhatsApp to distributor.");

@@ -17,7 +17,7 @@ export function Footer() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-lime-300/60 pb-6">
           <div className="flex items-center gap-3">
             <span className="text-2xl sm:text-3xl font-black tracking-widest uppercase font-mono text-slate-950">
-              DAWA-AI
+              Dawa-AI
             </span>
             <span className="text-[10px] font-black uppercase tracking-wider bg-black text-white px-2 py-0.5 rounded-full">
               UP JAN AUSHADHI
@@ -32,7 +32,7 @@ export function Footer() {
 
         {/* Giant Monospace Architectural Wordmark */}
         <div className="text-6xl sm:text-8xl lg:text-9xl font-black text-slate-950/15 tracking-tighter uppercase font-mono select-none overflow-hidden leading-none py-2">
-          DAWA-AI
+          Dawa-AI
         </div>
 
         {/* 3 Column Navigation Grid */}

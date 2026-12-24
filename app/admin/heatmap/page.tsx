@@ -205,7 +205,7 @@ export default function AdminHeatmapPage() {
     link.setAttribute("href", encodedUri);
     link.setAttribute(
       "download",
-      `DawaaSetu_Surveillance_Alerts_${selectedGroup}_${new Date()
+      `Dawa-AI_Surveillance_Alerts_${selectedGroup}_${new Date()
         .toISOString()
         .slice(0, 10)}.csv`
     );
