@@ -64,7 +64,7 @@ interface OrderRecord {
 export default function OrdersPage() {
   const { language, currentUser, isLoggedIn } = useTranslation();
 
-  // Active Cart State (synced from localStorage or fetched from database)
+  // Active Cart State (synced from localStorage)
   const [cartItems, setCartItems] = useState<CartItemSavingsInput[]>([]);
   const [storeInfo, setStoreInfo] = useState<{ id: string; name: string; area: string }>({
     id: "",
@@ -74,7 +74,7 @@ export default function OrdersPage() {
 
   // Delivery vs Pickup selection
   const [fulfillmentMode, setFulfillmentMode] = useState<"PICKUP" | "DELIVERY">("PICKUP");
-  const [deliveryAddress, setDeliveryAddress] = useState("Flat 402, Halwasiya Court, Hazratganj, Lucknow");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<"PAY_AT_STORE" | "PAY_ONLINE_DEMO">("PAY_AT_STORE");
 
   // Non-blocking Nudge for generic savings
@@ -89,7 +89,7 @@ export default function OrdersPage() {
   // Chat Drawer state
   const [activeChatOrder, setActiveChatOrder] = useState<OrderRecord | null>(null);
 
-  // Sync cart from localStorage or load database starter cart on mount
+  // Sync cart from localStorage on mount
   useEffect(() => {
     try {
       const stored = localStorage.getItem("dawaasetu_cart");
@@ -101,9 +101,9 @@ export default function OrdersPage() {
               medicineId: p.medicineId,
               medicineName: p.brandName,
               quantity: p.quantity || 1,
-              actualPrice: p.sellingPrice || 50,
-              baselinePrice: p.mrp || p.sellingPrice * 2.5,
-              highestNearbyPrice: p.mrp || p.sellingPrice * 2.5,
+              actualPrice: p.sellingPrice,
+              baselinePrice: p.mrp || p.sellingPrice,
+              highestNearbyPrice: p.mrp || p.sellingPrice,
             }))
           );
           if (parsed[0].storeId && parsed[0].storeName) {
@@ -117,16 +117,6 @@ export default function OrdersPage() {
         }
       }
 
-      fetch("/api/orders/defaults")
-        .then((res) => res.json())
-        .then((data) => {
-          if (data.success) {
-            if (data.store) setStoreInfo(data.store);
-            if (Array.isArray(data.cartItems)) setCartItems(data.cartItems);
-            if (data.nudge) setNudge(data.nudge);
-          }
-        })
-        .catch((err) => console.warn("Default checkout load error:", err));
     } catch (e) {
       console.warn("Cart parse error:", e);
     }
@@ -187,6 +177,10 @@ export default function OrdersPage() {
   // 2-Hour Hold Checkout Action
   const handleHoldCheckout = async () => {
     if (cartItems.length === 0) return;
+    if (fulfillmentMode === "DELIVERY" && !deliveryAddress.trim()) {
+      setErrorMessage("Please enter your delivery address.");
+      return;
+    }
     setIsSubmitting(true);
     setErrorMessage(null);
 

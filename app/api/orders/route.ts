@@ -158,7 +158,8 @@ export async function POST(request: Request) {
       );
     }
 
-    if (!["PICKUP", "DELIVERY"].includes(mode) || items.length > 100 ||
+    if ((mode === "DELIVERY" && (typeof deliveryAddress !== "string" || !deliveryAddress.trim())) ||
+        !["PICKUP", "DELIVERY"].includes(mode) || items.length > 100 ||
         items.some(item => typeof item?.medicineId !== "string" || !item.medicineId ||
           !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 10000)) {
       return NextResponse.json({ success: false, error: "Invalid order details" }, { status: 400 });
