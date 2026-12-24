@@ -6,6 +6,15 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
+export async function GET() {
+  if (!(await ownedStore())) return denied();
+  const medicines = await db.medicine.findMany({
+    select: { id: true, brandName: true, mrp: true, ceilingPrice: true, isScheduledPriceControlled: true },
+    orderBy: { brandName: "asc" },
+  });
+  return NextResponse.json({ medicines });
+}
+
 // Strict Zod Schemas
 const BillItemSchema = z.object({
   productName: z.string().min(1, "Product name is required"),

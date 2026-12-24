@@ -107,6 +107,8 @@ export default function ShopUploadBillPage() {
         const data = await res.json();
         if (data.success && Array.isArray(data.stores) && data.stores.length > 0) {
           setStores(data.stores);
+          const catalogue = await fetch("/api/bill/extract");
+          if (catalogue.ok) setDbMedicines((await catalogue.json()).medicines);
           const preferredId = currentUser?.storeId || data.myStoreId;
           const owned = preferredId
             ? data.stores.find((s: StoreOption) => s.id === preferredId)
@@ -121,6 +123,9 @@ export default function ShopUploadBillPage() {
   }, [currentUser?.storeId]);
 
   const handleFileSelect = (file: File) => {
+    if (isProcessing) return;
+    setItems([]);
+    setInvoiceMeta(null);
     setSelectedFile(file);
     setError(null);
     setSyncSummary(null);
