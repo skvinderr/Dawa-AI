@@ -86,7 +86,8 @@ export async function GET(request: Request) {
     > = {};
 
     nearbySearches.forEach((ev) => {
-      const name = ev.medicine?.brandName || ev.salt?.name || ev.query || "General Medicine";
+      const name = ev.medicine?.brandName || ev.salt?.name;
+      if (!name) return;
       const key = name.toLowerCase().trim();
       const dist = getDistanceKm(store!.lat, store!.lng, ev.lat, ev.lng);
 
@@ -95,7 +96,7 @@ export async function GET(request: Request) {
           name,
           medicineId: ev.medicineId,
           count: 0,
-          sampleDist: dist,
+          sampleDist: Math.ceil(dist),
         };
       }
       demandCountMap[key].count += 1;
@@ -110,7 +111,7 @@ export async function GET(request: Request) {
       }
     });
 
-    const demandItems = Object.values(demandCountMap)
+    const demandItems = Object.values(demandCountMap).filter(item => item.count >= 5)
       .sort((a, b) => b.count - a.count)
       .slice(0, 8)
       .map((item) => {
@@ -119,59 +120,21 @@ export async function GET(request: Request) {
           inventoryMap.get(item.name.toLowerCase()) ||
           0;
         const stocksThis = stockQty > 0;
-        const trendPercent = Math.min(85, Math.floor(item.count * 12 + 15));
 
         return {
           name: item.name,
           medicineId: item.medicineId,
           searchCount: item.count,
           distanceKm: item.sampleDist,
-          trend: `+${trendPercent}%`,
-          isTrendUp: true,
+          trend: "—",
+          isTrendUp: false,
           stocksThis,
           currentStock: stockQty,
         };
       });
 
-    // 2. Unmet Demand: Reverse requests ("Notify me" alerts from nearby citizens)
-    const unmetDemand = [
-      {
-        id: "unmet-1",
-        medicineName: "Augmentin 625 Duo Tablet",
-        salt: "Amoxicillin + Clavulanic Acid 625mg",
-        citizensWaiting: 8,
-        area: store.area,
-        urgency: "HIGH",
-        note: "8 citizens in this area clicked 'Notify me when in stock'",
-      },
-      {
-        id: "unmet-2",
-        medicineName: "Glycomet 500 SR Tablet",
-        salt: "Metformin 500mg (Anti-diabetic)",
-        citizensWaiting: 6,
-        area: store.area,
-        urgency: "MEDIUM",
-        note: "6 repeat chronic patients waiting for monthly refill",
-      },
-      {
-        id: "unmet-3",
-        medicineName: "Thyronorm 50mcg",
-        salt: "Levothyroxine 50mcg",
-        citizensWaiting: 4,
-        area: store.area,
-        urgency: "MEDIUM",
-        note: "4 patients waiting for thyroid prescription refill",
-      },
-      {
-        id: "unmet-4",
-        medicineName: "Electral ORS Sachet",
-        salt: "Oral Rehydration Salts (WHO)",
-        citizensWaiting: 11,
-        area: store.area,
-        urgency: "HIGH",
-        note: "Outbreak surge demand in local area",
-      },
-    ];
+    // No notification requests have been collected yet.
+    const unmetDemand: never[] = [];
 
     // 3. Stock Health: Low stock, Out of stock, and Near-Expiry (<= 60 days)
     const sixtyDaysFromNow = new Date();

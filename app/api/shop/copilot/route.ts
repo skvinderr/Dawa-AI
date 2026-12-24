@@ -47,7 +47,7 @@ export async function POST(request: Request) {
     });
 
     const topQueries = Array.from(
-      new Set(localSearches.map((s) => s.medicine?.brandName || s.query))
+      new Set(localSearches.map((s) => s.medicine?.brandName).filter(Boolean))
     ).slice(0, 5);
 
     const outOfStockItems = store.inventory
@@ -62,16 +62,12 @@ export async function POST(request: Request) {
       })
       .map((i) => i.medicine.brandName);
 
-    const isOutbreakArea =
-      store.area.toLowerCase().includes("chowk") ||
-      store.area.toLowerCase().includes("alambagh");
-
     const apiKey = process.env.GEMINI_API_KEY;
     let answer = "";
     let source = "rule_based";
 
     if (apiKey) {
-      try { 
+      try {
         const genAI = new GoogleGenerativeAI(apiKey);
         const model = genAI.getGenerativeModel({ model: "gemini-2.0-flash" });
 
@@ -80,22 +76,13 @@ You are the AI Inventory & Commercial Copilot for a retail chemist in Lucknow, U
 STORE CONTEXT:
 - Pharmacy: ${store.name} (${store.type})
 - Area: ${store.area}, Lucknow
-- Area Epidemiology Surge: ${
-          isOutbreakArea
-            ? "CRITICAL OUTBREAK: Viral fever & acute gastroenteritis spike (+140% search surge for Paracetamol, ORS, Azithromycin)"
-            : "Stable seasonal demand"
-        }
-- Top 5 Citizen Searches in ${store.area}: ${topQueries.join(", ") || "Paracetamol, ORS, Metformin, Amoxyclav"}
+- Recent catalogue searches in ${store.area}: ${topQueries.join(", ") || "Insufficient data"}
 - Currently Out of Stock in this Shop: ${outOfStockItems.join(", ") || "None"}
 - Batches Expiring in <60 Days: ${nearExpiryItems.join(", ") || "None"}
 
 USER QUESTION: "${question}"
 
-Respond in 2 to 3 concise, highly actionable bullet points. Give specific recommendations on:
-1. Exact medicines and quantities to order from wholesalers today.
-2. Pricing or discount action for near-expiry items.
-3. Margin or Jan Aushadhi substitution opportunity.
-Keep it practical, professional, and directly tailored to this pharmacy.
+Describe observed inventory facts only. Never infer disease outbreaks, treatment, substitutions, or specific ordering quantities.
 `;
 
         const result = await model.generateContent(prompt);
@@ -108,11 +95,7 @@ Keep it practical, professional, and directly tailored to this pharmacy.
 
     // Rule-based fallback if Gemini API is missing or fails
     if (!answer) {
-      if (isOutbreakArea) {
-        answer = `• **Emergency Surge Alert for ${store.area}**: Heavy citizen demand for **Paracetamol 650mg**, **ORS sachets (Electral)**, and **Azithromycin 500mg**. Stock at least 60-80 packs today.\n• **Restock Immediate Gaps**: You currently have 0 stock for ${outOfStockItems.slice(0, 3).join(", ") || "key antibiotics"}. Nearby patients are visiting other pharmacies.\n• **Near-Expiry Strategy**: ${nearExpiryItems.length > 0 ? `Run an immediate 25% counter clearance on ${nearExpiryItems.slice(0, 2).join(", ")} to recover working capital.` : "Maintain current FIFO rotation; all batches have >6 months shelf-life."}`;
-      } else {
-        answer = `• **Top Demand in ${store.area}**: Citizen searches are highest for **${topQueries.slice(0, 3).join(", ") || "Amoxyclav 625, Telmisartan 40, and Pantoprazole 40"}**. Re-order 20-30 strips of each.\n• **Jan Aushadhi Margin Opportunity**: Citizens are actively comparing prices; keeping Jan Aushadhi generic equivalents at counter drives 3x higher footfall.\n• **Stock Health**: ${outOfStockItems.length > 0 ? `Restock ${outOfStockItems.slice(0, 2).join(", ")} to fulfill pending citizen reservation holds.` : "Inventory levels are healthy across core therapeutic categories."}`;
-      }
+      answer = `Review inventory: ${outOfStockItems.length} zero-stock batches flagged, ${nearExpiryItems.length} batches approaching expiry. No outbreak inference available.`;
     }
 
     return NextResponse.json({
