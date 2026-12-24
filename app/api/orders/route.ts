@@ -129,7 +129,6 @@ export async function POST(request: Request) {
       mode = "PICKUP",
       paymentMethod = "PAY_AT_STORE",
       deliveryAddress,
-      deliveryFee = 0,
       deliveryEta = "30-45 mins",
       items = [],
     } = body;
@@ -159,77 +158,46 @@ export async function POST(request: Request) {
       );
     }
 
-    // 1. Verify stock availability for all items to guarantee stock cannot go negative
-    const inventoryItemsToUpdate: { inventoryId: string; newQty: number }[] = [];
-
-    for (const item of items) {
-      const inv = await db.inventory.findFirst({
-        where: {
-          storeId,
-          medicineId: item.medicineId,
-        },
-        include: {
-          medicine: { select: { brandName: true } },
-        },
-      });
-
-      if (!inv) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Store does not stock medicine ID ${item.medicineId}`,
-          },
-          { status: 400 }
-        );
-      }
-
-      if (inv.quantity < item.quantity) {
-        return NextResponse.json(
-          {
-            success: false,
-            error: `Insufficient stock for ${inv.medicine.brandName}. Available: ${inv.quantity}, requested: ${item.quantity}. Stock cannot go negative.`,
-          },
-          { status: 400 }
-        );
-      }
-
-      inventoryItemsToUpdate.push({
-        inventoryId: inv.id,
-        newQty: inv.quantity - item.quantity,
-      });
+    if (!["PICKUP", "DELIVERY"].includes(mode) || items.length > 100 ||
+        items.some(item => typeof item?.medicineId !== "string" || !item.medicineId ||
+          !Number.isSafeInteger(item.quantity) || item.quantity < 1 || item.quantity > 10000)) {
+      return NextResponse.json({ success: false, error: "Invalid order details" }, { status: 400 });
     }
 
-    // 2. Compute financial totals and savings
-    let itemsSubtotal = 0;
-    let itemsMrpBaseline = 0;
-
-    items.forEach((it: any) => {
-      const qty = Math.max(1, it.quantity || 1);
-      const price = Number(it.unitPrice) || 0;
-      const baseline = Number(it.baselinePrice) || price;
-
-      itemsSubtotal += price * qty;
-      itemsMrpBaseline += baseline * qty;
-    });
-
-    const netDeliveryFee = mode === "DELIVERY" ? Number(deliveryFee) || 0 : 0;
-    const totalPaid = Number((itemsSubtotal + netDeliveryFee).toFixed(2));
-    const totalMrpBaseline = Number(itemsMrpBaseline.toFixed(2));
-    const savings = Number(Math.max(0, totalMrpBaseline - itemsSubtotal).toFixed(2));
-
-    // 2-Hour Hold expiration
-    const holdExpiresAt = new Date(Date.now() + 2 * 60 * 60 * 1000);
-
-    // 3. Execute atomic transaction: lock inventory & create order + items + initial message
-    const createdOrder = await db.$transaction(async (tx) => {
-      // Temporarily reserve stock so quantity decreases immediately
-      for (const invUpdate of inventoryItemsToUpdate) {
-        await tx.inventory.update({
-          where: { id: invUpdate.inventoryId },
-          data: { quantity: invUpdate.newQty },
+    const createdOrder = await db.$transaction(async tx => {
+      const lines = [];
+      let subtotal = 0;
+      let baseline = 0;
+      for (const item of [...items].sort((a,b) => a.medicineId.localeCompare(b.medicineId))) {
+        const batches = await tx.inventory.findMany({
+          where: { storeId, medicineId: item.medicineId, quantity: { gt: 0 }, expiryDate: { gt: new Date() } },
+          include: { medicine: { select: { mrp: true } } },
+          orderBy: [{ sellingPrice: "asc" }, { expiryDate: "asc" }, { id: "asc" }],
         });
+        let remaining = item.quantity;
+        for (const batch of batches) {
+          const quantity = Math.min(remaining, batch.quantity);
+          const price = Math.round(batch.sellingPrice * 100);
+          if (price <= 0 || price !== Math.round(Number(item.unitPrice) * 100)) throw new Error("STOCK_CHANGED");
+          const claimed = await tx.inventory.updateMany({
+            where: { id: batch.id, storeId, sellingPrice: batch.sellingPrice,
+              quantity: { gte: quantity }, expiryDate: { gt: new Date() } },
+            data: { quantity: { decrement: quantity } },
+          });
+          if (claimed.count !== 1) throw new Error("STOCK_CHANGED");
+          subtotal += price * quantity;
+          baseline += Math.round(batch.medicine.mrp * 100) * quantity;
+          lines.push({ medicineId: batch.medicineId, inventoryId: batch.id,
+            quantity, unitPrice: price / 100, baselinePrice: batch.medicine.mrp });
+          remaining -= quantity;
+          if (!remaining) break;
+        }
+        if (remaining) throw new Error("STOCK_CHANGED");
       }
-
+      const totalPaid = (subtotal + (mode === "DELIVERY" && subtotal <= 30000 ? 3000 : 0)) / 100;
+      const totalMrpBaseline = baseline / 100;
+      const savings = Math.max(0, baseline - subtotal) / 100;
+      const holdExpiresAt = new Date(Date.now() + 7200000);
       // Create Order
       const newOrder = await tx.order.create({
         data: {
@@ -242,12 +210,7 @@ export async function POST(request: Request) {
           totalMrpBaseline,
           savings,
           items: {
-            create: items.map((it: any) => ({
-              medicineId: it.medicineId,
-              quantity: Math.max(1, it.quantity || 1),
-              unitPrice: Number(it.unitPrice) || 0,
-              baselinePrice: Number(it.baselinePrice) || Number(it.unitPrice) || 0,
-            })),
+            create: lines,
           },
         },
         include: {
@@ -290,6 +253,9 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
+    if (error instanceof Error && error.message === "STOCK_CHANGED") {
+      return NextResponse.json({ success: false, error: "Stock or pricing changed. Refresh your cart." }, { status: 409 });
+    }
     console.error("Order creation error:", error);
     return NextResponse.json(
       { success: false, error: "Failed to place medicine hold order" },

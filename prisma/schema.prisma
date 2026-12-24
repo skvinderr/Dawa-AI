@@ -130,6 +130,7 @@ model Order {
 }
 
 model OrderItem {
+  inventoryId   String?   // Original batch. Null for legacy reservations.
   id            String   @id @default(cuid())
   orderId       String
   order         Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
