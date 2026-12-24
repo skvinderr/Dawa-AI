@@ -1,3 +1,4 @@
+import { demoEnabled } from "@/lib/demo";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
 import { serializeAuthUser, setSessionCookie, verifyPassword } from "@/lib/auth";
@@ -17,6 +18,9 @@ export async function POST(req: NextRequest) {
     let user = null;
 
     if (demoRole) {
+      if (!demoEnabled || !["CITIZEN","SHOPKEEPER","ADMIN"].includes(demoRole)) {
+        return NextResponse.json({ success: false, error: "Demo disabled" }, { status: 403 });
+      }
       // Allow single-click test login ONLY for the single designated demo user per role
       user = await db.user.findFirst({
         where: {
@@ -27,13 +31,7 @@ export async function POST(req: NextRequest) {
         orderBy: { createdAt: "asc" },
       });
 
-      if (!user) {
-        user = await db.user.findFirst({
-          where: { role: demoRole },
-          include: { store: true },
-          orderBy: { createdAt: "asc" },
-        });
-      }
+
 
       if (!user) {
         return NextResponse.json(
@@ -61,7 +59,7 @@ export async function POST(req: NextRequest) {
         include: { store: true },
       });
 
-      if (!user || !verifyPassword(password, user.passwordHash)) {
+      if (!user || (user.isDemoAccount && !demoEnabled) || !verifyPassword(password, user.passwordHash)) {
         return NextResponse.json(
           { success: false, error: "Invalid phone/email or password" },
           { status: 401 }

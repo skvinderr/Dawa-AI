@@ -1,3 +1,4 @@
+import { demoEnabled } from "@/lib/demo";
 import { NextResponse } from "next/server";
 import { db } from "@/lib/db";
 
@@ -9,7 +10,8 @@ export const dynamic = "force-dynamic";
  */
 export async function GET() {
   try {
-    let [demoCitizen, demoShopkeeper, demoAdmin, fallbackStore] = await Promise.all([
+    if (!demoEnabled) return NextResponse.json({ success: true, citizens: [], stores: [], admins: [] });
+    const [demoCitizen, demoShopkeeper, demoAdmin] = await Promise.all([
       db.user.findFirst({
         where: { role: "CITIZEN", isDemoAccount: true },
         orderBy: { createdAt: "asc" },
@@ -23,33 +25,9 @@ export async function GET() {
         where: { role: "ADMIN", isDemoAccount: true },
         orderBy: { createdAt: "asc" },
       }),
-      db.store.findFirst({
-        where: { type: "JAN_AUSHADHI" },
-        orderBy: { createdAt: "asc" },
-      }),
     ]);
 
-    if (!demoCitizen) {
-      demoCitizen = await db.user.findFirst({
-        where: { role: "CITIZEN" },
-        orderBy: { createdAt: "asc" },
-      });
-    }
-    if (!demoShopkeeper) {
-      demoShopkeeper = await db.user.findFirst({
-        where: { role: "SHOPKEEPER" },
-        include: { store: true },
-        orderBy: { createdAt: "asc" },
-      });
-    }
-    if (!demoAdmin) {
-      demoAdmin = await db.user.findFirst({
-        where: { role: "ADMIN" },
-        orderBy: { createdAt: "asc" },
-      });
-    }
-
-    const demoStore = demoShopkeeper?.store || fallbackStore;
+    const demoStore = demoShopkeeper?.store;
 
     return NextResponse.json({
       success: true,
