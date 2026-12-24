@@ -1,7 +1,7 @@
 # DawaaSetu (दवा सेतु) 🏥
 ### AI-Powered Medicine Discovery, Jan Aushadhi Generic Substitution & Syndromic Outbreak Surveillance for Uttar Pradesh
 
-> **Built for AI Kaushal 24h Hackathon 2026** &bull; Production-grade Next.js 14, TypeScript, Prisma, SQLite, TailwindCSS, Gemini 2.0 Flash Vision, and Leaflet GIS.
+> **Built for AI Kaushal 24h Hackathon 2026** &bull; Next.js 14, TypeScript, Prisma, PostgreSQL, TailwindCSS, Gemini 2.0 Flash Vision, and Leaflet GIS.
 
 ---
 
@@ -12,7 +12,7 @@ In Uttar Pradesh, out-of-pocket expenditure (OOPE) on medicines accounts for ove
 **DawaaSetu (दवा सेतु)** bridges this divide with three dedicated, interconnected portals:
 1. **Citizen Portal (`/citizen`, `/search`, `/prescription`, `/orders`, `/schemes`)**: Instant medicine discovery, Gemini Vision prescription OCR with audio explainer, deterministic salt-matching substitution engine, zero-prepayment 2-hour pharmacy holds, and UP government scheme eligibility.
 2. **Chemist Portal (`/shop/dashboard`, `/shop/orders`, `/shop/upload-bill`)**: Wholesale purchase invoice OCR in 30 seconds, DPCO 2013 price ceiling compliance checker, 2-hour hold confirmation with live chat, and a 3-km unmet demand radar.
-3. **Health Department Portal (`/admin/heatmap`, `/impact`, `/admin/reset`)**: Real-time syndromic surveillance detecting disease surges (fever, gastro, respiratory) from OTC pharmacy demand spikes with differential privacy (5-event suppression), critical medicine shortage radar (<20% store coverage), and 1-click advisory dispatch.
+3. **Health Department Portal (`/admin/heatmap`, `/impact`)**: Real-time syndromic surveillance detecting disease surges (fever, gastro, respiratory) from OTC pharmacy demand spikes with area-count suppression (5-event suppression), critical medicine shortage radar (<20% store coverage), and 1-click advisory dispatch.
 
 ---
 
@@ -32,7 +32,7 @@ flowchart TD
     subgraph CoreEngine["⚙️ DawaaSetu Core Business Logic"]
         SubstLib["/lib/substitution.ts<br/>• Exact Salt & Strength<br/>• Dosage Form Match<br/>• Price-per-Unit Ranking<br/>• NTI Safety Guardrails"]
         SavingsLib["/lib/savings.ts<br/>• (Baseline - Selling) × Qty<br/>• Verified Completed Orders<br/>• District Accumulation"]
-        SurveillanceLib["/lib/outbreak.ts<br/>• 5 Symptom Groups<br/>• 5-Event Privacy Threshold<br/>• 3d vs 11d Baseline Z-Score"]
+        SurveillanceLib["/lib/outbreak.ts<br/>• 5 Symptom Groups<br/>• 5-Event Privacy Threshold<br/>• 3d vs 11d baseline ratio"]
         SchemesLib["/lib/schemes.ts<br/>• 8 Central & UP Schemes<br/>• Ayushman Vay Vandana 70+<br/>• Plain Language Match Reasons"]
     end
 
@@ -46,12 +46,12 @@ flowchart TD
     subgraph State["🏛️ Public Health Department Layer"]
         Heatmap["🗺️ GIS Syndromic Heatmap (Leaflet)"]
         ShortageRadar["📉 Medicine Shortage (<20% Stock)"]
-        Advisory["📢 Automated Chemist SMS/Notification"]
-        ResetAdmin["🔄 1-Click Demo Reset Portal"]
+        Advisory["📢 In-app chemist message"]
+
     end
 
-    subgraph Storage["💾 Persistence Layer (Prisma & SQLite)"]
-        DB[(Prisma SQLite Database)]
+    subgraph Storage["💾 Persistence Layer (Prisma & PostgreSQL)"]
+        DB[(Prisma PostgreSQL Database)]
         StoreModel["30 Verified Lucknow Stores"]
         MedModel["77 Master Medicines & Salts"]
         InvModel["1,360+ Live Inventory Batches"]
@@ -75,9 +75,9 @@ flowchart TD
 - **Explainable Classification**: Clearly categorizes options as **PM Jan Aushadhi** (green badge), **Generic**, or **Cheaper Brand**, detailing exact ₹ and % savings.
 
 ### 2. AI Prescription OCR & Bilingual Audio Explainer (`/prescription`)
-- Multimodal OCR powered by **Gemini 2.0 Flash Vision** with automatic offline fallback to sample data.
+- Multimodal OCR powered by **Gemini 2.0 Flash Vision** with explicit failure handling and manual review.
 - Extracts brand names, active salts, strength, frequency (e.g., 1-0-1), duration, and plain-language instructions.
-- Includes browser Web Speech synthesis explaining the prescription aloud in **Hindi** and **English** for low-literacy citizens.
+- Audio reads a possible medicine name and asks for pharmacist verification.
 
 ### 3. Zero-Prepayment 2-Hour Chemist Hold (`/orders`, `/shop/orders`)
 - Citizens reserve necessary medicines at nearby pharmacies without entering credit cards or UPI prepayment.
@@ -91,7 +91,7 @@ flowchart TD
 
 ### 5. Health Department Syndromic Outbreak Heatmap (`/admin/heatmap`)
 - Aggregates geotagged medicine searches and completed orders into 5 symptom-signal groups: **Fever** (Paracetamol), **Gastro** (ORS, Ondansetron), **Respiratory** (Cough syrups, Azithromycin), **Skin**, and **Other**.
-- **Differential Privacy Threshold**: Suppresses any area cell with fewer than 5 events (`PRIVACY_THRESHOLD = 5`) to protect citizen confidentiality.
+- **area-count suppression Threshold**: Suppresses any area cell with fewer than 5 events (`PRIVACY_THRESHOLD = 5`) to protect citizen confidentiality.
 - Calculates 3-day surge ratios against 11-day baselines, highlighting anomalous clusters (e.g., Chowk fever surge: 2.8x baseline) for early epidemic intervention before hospital admissions spike.
 - Tracks district-level critical medicine shortages (<20% store availability) and dispatches broadcast advisories to chemists.
 
@@ -133,20 +133,19 @@ flowchart TD
 
 ```bash
 # 1. Clone repository & install dependencies
-git clone <repo-url>
-cd "AI Kaushal"
-npm install
+git clone https://github.com/skvinderr/Dawa-AI.git
+cd Dawa-AI
+npm ci
 
-# 2. Environment Variables Setup
-# Create .env file with your GEMINI_API_KEY (optional; system includes offline fallback mock)
-cat <<EOF > .env
-DATABASE_URL="file:./dev.db"
-GEMINI_API_KEY="your-gemini-api-key"
-EOF
+# 2. Set DATABASE_URL to a dedicated PostgreSQL database in .env.
+# Set AUTH_SECRET to an independent random secret of at least 32 characters.
+# Configure GEMINI_API_KEY for OCR. Failed scans return errors.
+# ENABLE_DEMO=true is only for isolated, non-production test databases.
 
-# 3. Database Migration & Seed
-# Seeds 30 Lucknow pharmacies, 77 master medicines, 1,360+ inventory batches, and outbreak surge data
+# 3. Initialize an empty development database only
 npx prisma db push
+npx prisma generate
+# Optional synthetic fixtures, never run against real data
 npm run prisma:seed
 
 # 4. Start Development Server
@@ -156,6 +155,20 @@ npm run dev
 Visit **`http://localhost:3000`** in your browser.
 
 ---
+
+### Upgrading an existing deployment
+
+Back up PostgreSQL and review the Prisma schema diff before applying it. Add the nullable
+`OrderItem.inventoryId` text column and change the default for `Store.isVerified` to false.
+Regenerate Prisma Client and configure AUTH_SECRET before starting the application.
+Review existing verified stores and historical synthetic data separately. The new default
+does not revoke old approvals. New pharmacies remain hidden until a reviewer validates
+the licence, location and any cold-chain claims and updates the store record manually.
+
+Schedule `npm run holds:expire` every minute with DATABASE_URL and tsx available.
+The command releases expired holds transactionally. Reconcile flagged legacy orders
+manually when the original inventory batch cannot be determined. The repository does
+not configure a scheduler automatically.
 
 ## 🧪 Automated Testing & Verification
 
@@ -180,19 +193,6 @@ npm run build
 
 ---
 
-## 🎭 5-Minute Hackathon Demo Script for Judges
-
-| Time | Persona | Action & Route | What to Point Out to Judges |
-| :--- | :--- | :--- | :--- |
-| **0:00 - 1:00** | **Citizen** | `/` &rarr; `/prescription` | 1. Show the full-bleed landing page and live ₹18.45L+ savings counter.<br/>2. Click **Scan Rx** or upload a prescription.<br/>3. Show Gemini Vision OCR extracting *Dolo 650*, *Telma 40*, *Pan 40* into structured tables.<br/>4. Click the **Listen in Hindi (बोलकर सुनें)** audio button. |
-| **1:00 - 2:00** | **Citizen** | `/search?q=Telmisartan` | 1. Show deterministic substitution: Telma 40 (₹145) &rarr; Jan Aushadhi Telmisartan (₹18) &rarr; **88% Savings**.<br/>2. Highlight price-per-unit normalization.<br/>3. Show NTI warning on Thyroxine or Warfarin: *"Requires careful dosing..."* |
-| **2:00 - 2:45** | **Citizen** | `/store/[id]` &rarr; `/orders` | 1. Add to cart from nearby *Gupta Medicos* (1.2 km away).<br/>2. Click **Hold for 2 Hours (No Prepayment)**.<br/>3. Point out the live countdown timer and 4-step status stepper.<br/>4. Send a message: *"Is generic available?"* via live 3s polling chat. |
-| **2:45 - 3:30** | **Chemist** | `/shop/dashboard` &rarr; `/shop/upload-bill` | 1. Switch role to **Chemist** in navbar.<br/>2. Open Incoming Holds and click **Confirm** and **Mark Ready**.<br/>3. Upload wholesale bill photo: AI extracts 12 items with batch and expiry.<br/>4. Show DPCO ceiling price compliance warning and 3-km unmet demand radar. |
-| **3:30 - 4:15** | **Health Dept** | `/admin/heatmap` &rarr; `/impact` | 1. Switch to **Health Dept** role.<br/>2. Show GIS Leaflet syndromic heatmap.<br/>3. Click the red alert over **Chowk**: *"Possible rise in fever-related demand: 2.8x baseline over 3 days."*<br/>4. Emphasize differential privacy: cells with &lt;5 events suppressed.<br/>5. Click **Send Advisory to Chemists** and view Statewide Impact chart. |
-| **4:15 - 5:00** | **Citizen / Admin**| `/schemes` &rarr; `/admin/reset` | 1. Open UP Schemes: input age 72 &rarr; instant qualification for **Ayushman Vay Vandana 70+** with plain-language reasons.<br/>2. Click **Demo Guide** tour or **1-Click Reset** at `/admin/reset` to show pristine repeatability. |
-
----
-
 ## 📁 Repository Structure
 
 ```
@@ -202,9 +202,9 @@ AI Kaushal/
 │   │   ├── heatmap/page.tsx      # Leaflet syndromic surveillance map & shortage alerts
 │   │   └── reset/page.tsx        # 1-Click demo database reset portal
 │   ├── api/
-│   │   ├── admin/reset/route.ts  # Demo state refresh API
+
 │   │   ├── bill/extract/route.ts # Gemini Vision invoice OCR with DPCO validation
-│   │   ├── outbreak/route.ts     # Differential privacy outbreak metrics
+│   │   ├── outbreak/route.ts     # area-count suppression outbreak metrics
 │   │   ├── rx/extract/route.ts   # Gemini Vision prescription parser
 │   │   └── schemes/route.ts      # Profile evaluation API
 │   ├── citizen/page.tsx          # Citizen portal hub
@@ -220,10 +220,10 @@ AI Kaushal/
 │   ├── store/[id]/page.tsx       # Store inventory & in-store search
 │   └── page.tsx                  # World-class full-bleed landing page
 ├── components/
-│   ├── DemoGuideTour.tsx         # Floating 6-step interactive demo guide
+
 │   ├── MedicineEmergencyModal.tsx# 24x7 emergency triage radar
 │   ├── Navbar.tsx                # Glassmorphic header with accessibility & SOS triggers
-│   ├── SearchAutocomplete.tsx    # Accessible combobox with keyboard navigation
+
 │   └── SubstitutePanel.tsx       # Deterministic generic substitution card
 ├── lib/
 │   ├── outbreak.ts               # Outbreak anomaly score & shortage algorithms
@@ -232,7 +232,7 @@ AI Kaushal/
 │   ├── substitution.ts           # Clinical substitution & NTI safety engine
 │   └── i18n.tsx                  # Localization & accessibility state
 └── prisma/
-    ├── schema.prisma             # SQLite schema (Stores, Medicines, Inventory, Events)
+    ├── schema.prisma             # PostgreSQL schema (Stores, Medicines, Inventory, Events)
     └── seed.ts                   # Comprehensive Lucknow dataset seed script
 ```
 
@@ -242,7 +242,7 @@ AI Kaushal/
 1. **Clinical Disclaimer**: DawaaSetu clearly states on all substitution panels that generics possess identical active ingredients and potency, but patients must verify with their physician or licensed pharmacist before switching.
 2. **Narrow Therapeutic Index (NTI)**: Never auto-substitutes critical titration medications (Thyroxine, Lithium, Warfarin, Phenytoin).
 3. **Surveillance Confidentiality**: OTC demand signals are strictly aggregated at the municipal area level; any cell with fewer than 5 search/purchase events is strictly suppressed from maps and exports.
-4. **Offline Resilience**: Full functional fallback ensures zero dependency on external network APIs during critical pharmacy lookups.
+4. **OCR failure**: Failed scans never populate prescriptions or invoices with sample entries.
 
 ---
 
