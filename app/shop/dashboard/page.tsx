@@ -81,6 +81,7 @@ export default function ShopDashboardPage() {
   const [newMedMrp, setNewMedMrp] = useState("45");
   const [newMedPrice, setNewMedPrice] = useState("38");
   const [newMedQty, setNewMedQty] = useState("30");
+  const [newMedExpiry, setNewMedExpiry] = useState("");
   const [newMedBatch, setNewMedBatch] = useState("");
   const [addingMed, setAddingMed] = useState(false);
 
@@ -1314,7 +1315,8 @@ export default function ShopDashboardPage() {
                       mrp: Number(newMedMrp) || 50,
                       sellingPrice: Number(newMedPrice) || Number(newMedMrp) || 45,
                       quantity: Number(newMedQty) || 20,
-                      batchNo: newMedBatch || undefined,
+                      batchNo: newMedBatch.trim(),
+                      expiryDate: newMedExpiry,
                     }),
                   });
                   const data = await res.json();
@@ -1323,6 +1325,7 @@ export default function ShopDashboardPage() {
                     setIsAddMedOpen(false);
                     setNewMedName("");
                     setNewMedBatch("");
+                    setNewMedExpiry("");
                     await fetchStoreData(selectedStoreId);
                   } else {
                     showToast(data.error || "Failed to add medicine");
@@ -1429,6 +1432,16 @@ export default function ShopDashboardPage() {
                 </div>
               </div>
 
+              <div className="grid grid-cols-2 gap-3">
+                <label className="text-xs font-semibold">Batch number
+                  <input required value={newMedBatch} onChange={e => setNewMedBatch(e.target.value)}
+                    className="block w-full rounded-xl border p-2" />
+                </label>
+                <label className="text-xs font-semibold">Expiry date
+                  <input required type="date" value={newMedExpiry} onChange={e => setNewMedExpiry(e.target.value)}
+                    className="block w-full rounded-xl border p-2" />
+                </label>
+              </div>
               <button
                 type="submit"
                 disabled={addingMed}

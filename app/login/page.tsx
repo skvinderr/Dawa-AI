@@ -815,10 +815,11 @@ function LoginContent() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-black uppercase tracking-wider text-slate-600 mb-1">
-                      Drug License No. (Optional)
+                      Drug License No. (Required for review)
                     </label>
                     <input
                       type="text"
+                      required
                       value={storeLicense}
                       onChange={(e) => setStoreLicense(e.target.value)}
                       placeholder="e.g. UP/LKO/RET/2026/089"
