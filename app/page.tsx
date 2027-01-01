@@ -193,7 +193,7 @@ export default function LandingPage() {
         <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
           <div className="inline-flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 rounded-full bg-white/85 backdrop-blur-md border border-white text-slate-900 text-[10px] sm:text-xs font-black uppercase tracking-wider shadow-2xs">
             <Sparkles className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-health-700 shrink-0" />
-            <span>Uttar Pradesh Jan Aushadhi &bull; 85% Lower Cost</span>
+            <span>{language === "hi" ? "जन औषधि • उत्तर प्रदेश" : "Jan Aushadhi • Uttar Pradesh"}</span>
           </div>
 
           <button
@@ -234,32 +234,32 @@ export default function LandingPage() {
           />
         </div>
 
-        {/* Bottom Hero Bar: Typography & Black Pill Explore Button */}
-        <div className="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-6 pt-4">
-          <div className="max-w-2xl space-y-2">
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black uppercase tracking-tight text-slate-950 font-mono leading-none">
-              BRINGING HEALTH TO <br />
-              YOUR DOORSTEP
-            </h1>
-            <p className="text-xs sm:text-sm font-semibold text-slate-700 max-w-lg">
-              Exact salt-matched Jan Aushadhi generic substitutes across 30+ verified Lucknow chemists. Lock stock for 2 hours with zero advance payment.
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0">
-            <Link
-              href="/search"
-              className="flex-1 sm:flex-initial text-center px-6 sm:px-8 py-3.5 sm:py-4 rounded-full bg-black hover:bg-slate-800 text-white font-black text-xs sm:text-sm tracking-widest uppercase shadow-lg transition-all active:scale-95"
-            >
-              EXPLORE
+        <div className="relative z-10 mt-5 space-y-4">
+          <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-950">
+            {language === "hi" ? "लखनऊ में दवा खोजें" : "Find medicines in Lucknow"}
+          </h1>
+          <form role="search" onSubmit={(event) => {
+            event.preventDefault();
+            handleSearchSubmit(searchQuery);
+          }} className="flex flex-col gap-3 md:flex-row">
+            <div className="flex min-w-0 flex-1 items-center rounded-2xl bg-white p-1.5 shadow-sm ring-1 ring-slate-300 focus-within:ring-2 focus-within:ring-health-600">
+              <input type="search" enterKeyHint="search" value={searchQuery}
+                onChange={(event) => setSearchQuery(event.target.value)}
+                aria-label={language === "hi" ? "दवा या सॉल्ट का नाम" : "Medicine or salt name"}
+                placeholder={language === "hi" ? "दवा या सॉल्ट का नाम" : "Brand or salt name"}
+                className="min-w-0 flex-1 bg-transparent px-3 py-2 text-base text-slate-900 outline-none" />
+              <button type="submit" className="min-h-11 rounded-xl bg-slate-950 px-5 text-sm font-bold text-white hover:bg-slate-800">
+                {language === "hi" ? "खोजें" : "Search"}
+              </button>
+            </div>
+            <Link href="/prescription" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-white px-5 text-sm font-bold text-slate-900 shadow-sm ring-1 ring-slate-300 hover:bg-slate-50">
+              <QrCode aria-hidden="true" className="h-5 w-5" />
+              {language === "hi" ? "पर्चा स्कैन करें" : "Scan prescription"}
             </Link>
-            <Link
-              href="/prescription"
-              className="flex-1 sm:flex-initial text-center px-5 sm:px-6 py-3.5 sm:py-4 rounded-full bg-white hover:bg-slate-50 text-slate-950 font-black text-xs sm:text-sm tracking-widest uppercase border-2 border-slate-300 shadow-sm transition-all"
-            >
-              SCAN RX
-            </Link>
-          </div>
+          </form>
+          <p className="text-sm font-medium text-slate-700">
+            {language === "hi" ? "पास की दुकानों में कीमत और उपलब्धता की तुलना करें।" : "Compare prices and availability at nearby pharmacies."}
+          </p>
         </div>
       </section>
 
@@ -351,7 +351,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center justify-between text-[11px] font-black tracking-wider uppercase text-slate-800 border-t border-amber-300/60 pt-3">
-            <span>ESSENTIAL NUTRIENTS &amp; 85% CHEAPER GENERICS</span>
+            <span>ESSENTIAL NUTRIENTS &amp; GENERIC MEDICINES</span>
             <ArrowUpRight className="w-4 h-4 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
           </div>
         </Link>
@@ -396,7 +396,7 @@ export default function LandingPage() {
               VERIFIED MEDICINES &bull; REAL LUCKNOW PRICE INDEX
             </h2>
             <p className="text-xs text-slate-500 font-medium">
-              100% CDSCO certified bioequivalent chemical salts compared directly with commercial brands.
+              Compare salt names and strengths. Check with a pharmacist before switching medicines.
             </p>
           </div>
 
@@ -623,7 +623,7 @@ export default function LandingPage() {
             Hand us the script, <br className="hidden sm:inline" /> we&apos;ll handle the rest.
           </h3>
           <p className="text-xs text-slate-500 leading-relaxed">
-            Upload any handwritten doctor prescription. Dawa-AI extracts active pharmaceutical ingredients and lists 85% cheaper Jan Aushadhi alternatives in 15 seconds.
+            Upload a prescription, review the detected names and check nearby stock.
           </p>
         </div>
 
