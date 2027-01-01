@@ -35,16 +35,41 @@ export function Navbar() {
   const [specialOffersOpen, setSpecialOffersOpen] = useState(false);
   const offersRef = useRef<HTMLDivElement>(null);
 
-  // Close offers dropdown on click outside
+  const menuToggle = useRef<HTMLButtonElement>(null);
+  const drawer = useRef<HTMLDivElement>(null);
+  const offersToggle = useRef<HTMLButtonElement>(null);
+
   useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (offersRef.current && !offersRef.current.contains(event.target as Node)) {
-        setSpecialOffersOpen(false);
-      }
+    setMobileMenuOpen(false);
+    setSpecialOffersOpen(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!mobileMenuOpen && !specialOffersOpen) return;
+    function dismiss(event: KeyboardEvent) {
+      if (event.key !== "Escape") return;
+      if (mobileMenuOpen) menuToggle.current?.focus();
+      else offersToggle.current?.focus();
+      setMobileMenuOpen(false);
+      setSpecialOffersOpen(false);
     }
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
+    function outside(event: Event) {
+      const node = event.target;
+      if (!(node instanceof Node)) return;
+      if (!drawer.current?.contains(node) && !menuToggle.current?.contains(node)) {
+        setMobileMenuOpen(false);
+      }
+      if (!offersRef.current?.contains(node)) setSpecialOffersOpen(false);
+    }
+    document.addEventListener("keydown", dismiss);
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    return () => {
+      document.removeEventListener("keydown", dismiss);
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+    };
+  }, [mobileMenuOpen, specialOffersOpen]);
 
   const [featuredOffers, setFeaturedOffers] = useState<
     Array<{
@@ -88,7 +113,7 @@ export function Navbar() {
             {/* 1. LEFT: BRAND LOGO + SINGLE-LINE NAVIGATION */}
             <div className="flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0 lg:min-w-0">
               <Link href="/" className="flex items-center gap-1.5 sm:gap-2 group shrink-0">
-                <span className="font-black text-lg sm:text-2xl tracking-wider uppercase text-slate-950 group-hover:text-health-700 transition-colors font-mono whitespace-nowrap">
+                <span className="font-black text-lg sm:text-2xl tracking-wider text-slate-950 group-hover:text-health-700 transition-colors font-mono whitespace-nowrap">
                   Dawa-AI
                 </span>
                 <span className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded-md text-[9px] font-black uppercase tracking-wider bg-slate-950 text-white shrink-0">
@@ -99,6 +124,7 @@ export function Navbar() {
               <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
                 <Link
                   href="/"
+                  aria-current={pathname === "/" ? "page" : undefined}
                   className={`whitespace-nowrap hover:text-slate-950 transition-colors py-1 ${pathname === "/" ? "text-slate-950 border-b-2 border-slate-950" : ""
                     }`}
                 >
@@ -106,6 +132,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/search"
+                  aria-current={pathname === "/search" ? "page" : undefined}
                   className={`whitespace-nowrap hover:text-slate-950 transition-colors py-1 ${pathname === "/search" ? "text-slate-950 border-b-2 border-slate-950" : ""
                     }`}
                 >
@@ -116,7 +143,9 @@ export function Navbar() {
                 <div className="relative" ref={offersRef}>
                   <button
                     type="button"
-                    onClick={() => setSpecialOffersOpen(!specialOffersOpen)}
+                    ref={offersToggle}
+                  aria-expanded={specialOffersOpen}
+                  onClick={() => setSpecialOffersOpen(!specialOffersOpen)}
                     className={`whitespace-nowrap inline-flex items-center gap-1 uppercase hover:text-slate-950 transition-colors font-extrabold py-1 ${specialOffersOpen ? "text-slate-950" : ""
                       }`}
                   >
@@ -221,6 +250,7 @@ export function Navbar() {
 
                 <Link
                   href="/prescription"
+                  aria-current={pathname === "/prescription" ? "page" : undefined}
                   className={`whitespace-nowrap hover:text-slate-950 transition-colors py-1 ${pathname === "/prescription" ? "text-slate-950 border-b-2 border-slate-950" : ""
                     }`}
                 >
@@ -228,6 +258,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/schemes"
+                  aria-current={pathname === "/schemes" ? "page" : undefined}
                   className={`whitespace-nowrap hover:text-slate-950 transition-colors py-1 ${pathname === "/schemes" ? "text-slate-950 border-b-2 border-slate-950" : ""
                     }`}
                 >
@@ -235,6 +266,7 @@ export function Navbar() {
                 </Link>
                 <Link
                   href="/impact"
+                  aria-current={pathname === "/impact" ? "page" : undefined}
                   className={`whitespace-nowrap hover:text-slate-950 transition-colors py-1 ${pathname === "/impact" ? "text-slate-950 border-b-2 border-slate-950" : ""
                     }`}
                 >
@@ -310,9 +342,12 @@ export function Navbar() {
 
               <button
                 type="button"
-                onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-1.5 sm:p-2 rounded-xl text-slate-900 hover:bg-slate-100 transition-colors"
-                aria-label="Toggle Navigation Menu"
+                ref={menuToggle}
+              aria-expanded={mobileMenuOpen}
+              aria-controls={mobileMenuOpen ? "mobile-navigation" : undefined}
+              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl text-slate-900 hover:bg-slate-100 transition-colors"
+                aria-label={language === "hi" ? (mobileMenuOpen ? "मेन्यू बंद करें" : "मेन्यू खोलें") : (mobileMenuOpen ? "Close menu" : "Open menu")}
               >
                 {mobileMenuOpen ? <X className="w-5 h-5 sm:w-6 sm:h-6" /> : <Menu className="w-5 h-5 sm:w-6 sm:h-6" />}
               </button>
@@ -323,47 +358,53 @@ export function Navbar() {
 
         {/* 5. MOBILE / TABLET NAVIGATION DRAWER */}
         {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-slate-200 bg-white px-5 pt-4 pb-6 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150">
+          <div id="mobile-navigation" ref={drawer} className="max-h-[70dvh] overflow-y-auto overscroll-contain lg:hidden border-t border-slate-200 bg-white px-5 pt-4 pb-6 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="space-y-1">
               <Link
                 href="/"
+                aria-current={pathname === "/" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 HOME
               </Link>
               <Link
                 href="/search"
+                aria-current={pathname === "/search" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 FIND MEDICINES
               </Link>
               <Link
                 href="/prescription"
+                aria-current={pathname === "/prescription" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 SCAN RX
               </Link>
               <Link
                 href="/schemes"
+                aria-current={pathname === "/schemes" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 UP SCHEMES
               </Link>
               <Link
                 href="/impact"
+                aria-current={pathname === "/impact" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 COMMUNITY IMPACT
               </Link>
               <Link
                 href="/orders"
+                aria-current={pathname === "/orders" ? "page" : undefined}
                 onClick={() => setMobileMenuOpen(false)}
-                className="block py-2 text-sm font-black uppercase tracking-wider text-slate-900"
+                className="block rounded-xl px-3 py-3 text-sm font-bold text-slate-900 aria-[current=page]:bg-teal-50 aria-[current=page]:text-teal-900"
               >
                 MY 2-HOUR HOLDS &amp; CART
               </Link>
