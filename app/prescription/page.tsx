@@ -121,29 +121,38 @@ export default function PrescriptionUploadPage() {
   // Audio / Speech Synthesis State
   const { speakingId, handleReadAloud } = usePrescriptionSpeech(language);
 
-  // Handle file selection
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      loadFile(file);
-    }
+  const [dragging, setDragging] = useState(false);
+  React.useEffect(() => {
+    if (previewUrl) return () => URL.revokeObjectURL(previewUrl);
+  }, [previewUrl]);
+
+  const resetDocument = () => {
+    clearMatch();
+    setSelectedFile(null);
+    setPreviewUrl(null);
+    setExtractedMedicines([]);
+    setDoctorNotes("");
+    setPatientInfo("");
+    setHasScanned(false);
+    setRotation(0);
+    setIsPdf(false);
+    setScanError("");
+    if (fileInputRef.current) fileInputRef.current.value = "";
   };
 
-  const loadFile = (file: File) => {
-    if (isExtracting) return;
-    clearMatch();
-    setHasScanned(false);
-    setSelectedFile(file);
-    setRotation(0);
-    const pdfCheck = file.type === "application/pdf" || file.name.endsWith(".pdf");
-    setIsPdf(pdfCheck);
-
-    if (pdfCheck) {
-      setPreviewUrl(null);
-    } else {
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
+  const loadFiles = (files: FileList | null) => {
+    if (isExtracting || !files?.length) return;
+    const file = files[0];
+    const count = files.length;
+    resetDocument();
+    if (count !== 1 || !file.size || !["image/jpeg", "image/png", "image/webp", "application/pdf"].includes(file.type)) {
+      setScanError(language === "hi" ? "एक JPG, PNG, WebP या PDF फ़ाइल चुनें। खाली फ़ाइल मान्य नहीं है।" : "Choose one non-empty JPG, PNG, WebP or PDF file.");
+      return;
     }
+    setSelectedFile(file);
+    const pdf = file.type === "application/pdf";
+    setIsPdf(pdf);
+    if (!pdf) setPreviewUrl(URL.createObjectURL(file));
   };
 
   const triggerExtraction = async () => {
@@ -167,7 +176,7 @@ export default function PrescriptionUploadPage() {
 
       }
     } catch (err) {
-      setScanError("Scan failed. Try a clearer image or ask a pharmacist for help.");
+      setScanError(language === "hi" ? "पर्चा पढ़ा नहीं जा सका। साफ़ तस्वीर चुनें या फ़ार्मासिस्ट से मदद लें।" : "Scan failed. Try a clearer image or ask a pharmacist for help.");
     } finally {
       setIsExtracting(false);
     }
@@ -264,20 +273,39 @@ export default function PrescriptionUploadPage() {
             {/* Left: Upload Area */}
             <div className="lg:col-span-7 space-y-4">
               <div
-                onClick={() => fileInputRef.current?.click()}
+                role="button"
+                tabIndex={isExtracting ? -1 : 0}
+                aria-disabled={isExtracting}
+                onClick={() => { if (!isExtracting) fileInputRef.current?.click(); }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    if (!isExtracting) fileInputRef.current?.click();
+                  }
+                }}
+                onDragOver={(e) => { e.preventDefault(); if (!isExtracting) setDragging(true); }}
+                onDragLeave={(e) => { if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget)) setDragging(false); }}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setDragging(false);
+                  loadFiles(e.dataTransfer.files);
+                }}
+                style={dragging ? { outline: "3px solid #0d9488" } : undefined}
                 className="border-2 border-dashed border-health-300 hover:border-health-500 rounded-3xl p-6 sm:p-10 text-center cursor-pointer transition-all bg-health-50/40 hover:bg-health-50 group"
               >
                 <input
                   ref={fileInputRef}
                   type="file"
-                  accept="image/*,application/pdf"
-                  onChange={handleFileChange}
+                  accept="image/jpeg,image/png,image/webp,application/pdf"
+                  disabled={isExtracting}
+                  onClick={(e) => e.stopPropagation()}
+                  onChange={(e) => loadFiles(e.currentTarget.files)}
                   className="hidden"
                 />
                 <div className="w-16 h-16 rounded-2xl bg-white text-health-600 shadow-soft flex items-center justify-center mx-auto mb-4 group-hover:scale-105 transition-transform border border-health-100">
                   <UploadCloud className="w-8 h-8 stroke-[2.2]" />
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-800 mb-1">
+                <h3 className="break-all text-base sm:text-lg font-bold text-slate-800 mb-1">
                   {selectedFile
                     ? selectedFile.name
                     : language === "hi"
@@ -286,8 +314,8 @@ export default function PrescriptionUploadPage() {
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-500 max-w-sm mx-auto mb-4">
                   {language === "hi"
-                    ? "कैमरे से फोटो खींचें या गैलरी से चुनें (PNG, JPG, PDF)"
-                    : "Take a clear phone photo or select a scan from your device"}
+                    ? "फ़ाइल यहाँ छोड़ें या चुनें • JPG, PNG, WebP, PDF"
+                    : "Drop one file here or browse • JPG, PNG, WebP, PDF"}
                 </p>
                 <span className="inline-flex items-center px-4 py-2 rounded-xl bg-health-600 hover:bg-health-700 text-white font-semibold text-xs sm:text-sm shadow-sm transition-colors">
                   {language === "hi" ? "फाइल चुनें" : "Select Document"}
@@ -329,15 +357,10 @@ export default function PrescriptionUploadPage() {
                 {(selectedFile || previewUrl) && (
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedFile(null);
-                      setPreviewUrl(null);
-                      setExtractedMedicines([]);
-                      setHasScanned(false);
-                      setMatchedResults([]);
-                      setBasketResult(null);
-                    }}
+                    disabled={isExtracting}
+                    onClick={resetDocument}
                     className="p-3 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 transition-colors"
+                    aria-label={language === "hi" ? "फ़ाइल हटाएँ" : "Remove document"}
                     title="Remove document"
                   >
                     <Trash2 className="w-5 h-5" />
@@ -381,7 +404,7 @@ export default function PrescriptionUploadPage() {
         </div>
 
         {/* Step 2: Extraction & Editable Review Table */}
-        {scanError && <p role="alert">{scanError}</p>}
+        {scanError && <p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm font-medium text-rose-900">{scanError}</p>}
         {isExtracting && (
           <div className="space-y-4 mb-8">
             <div className="flex items-center gap-2 text-sm font-semibold text-health-800">
