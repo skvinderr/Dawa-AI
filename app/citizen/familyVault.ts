@@ -1,8 +1,10 @@
+export type Reminder = { id: string; note: string; date: string };
 export type Member = {
   id: string;
   name: string;
   prescriptions: string[];
   orders: string[];
+  reminders?: Reminder[];
 };
 
 const bytes = (s: string) => Uint8Array.from(atob(s), c => c.charCodeAt(0));

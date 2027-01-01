@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Refills from "./Refills";
 import Link from "next/link";
 import { unlock, type Member } from "./familyVault";
 
@@ -107,14 +108,16 @@ export default function Family({ owner }: { owner: string }) {
               e.preventDefault();
               const form = e.currentTarget;
               const note = String(new FormData(form).get("note")).trim();
+              if (member.prescriptions.includes(note)) { setMessage("This note is already saved."); return; }
               if (note && await update({ prescriptions: [...member.prescriptions, note] })) form.reset();
             }}>
               <textarea className={field} name="note" aria-label="Prescription note" placeholder="Prescription name, date and reference" required maxLength={500} />
               <button className={button}>Save prescription note</button>
             </form>
             {member.prescriptions.map((note, index) => <div key={index} className="break-words border-b pb-2">
-              {note} <button className="ml-2 underline" onClick={() => { if (confirm("Remove this note?")) void update({ prescriptions: member.prescriptions.filter((_, i) => index !== i) }); }}>Remove</button>
+              {note} <button className="ml-2 underline" onClick={() => { if (confirm("Remove this note and its local reminders?")) void update({ prescriptions: member.prescriptions.filter((_, i) => index !== i), reminders: member.reminders?.filter(r => r.note !== note) }); }}>Remove</button>
             </div>)}
+            <Refills member={member} update={update} />
             <p className="font-semibold">Link your reservations</p>
             {orderError ? <p>Orders unavailable. Reopen to retry.</p> : orders.length === 0 ? <Link href="/orders" className="underline">View orders</Link> :
               orders.map(o => <label key={o.id} className="block">
