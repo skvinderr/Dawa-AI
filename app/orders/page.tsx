@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import WhatsAppOrder from "./WhatsAppOrder";
 import Link from "next/link";
 import { useTranslation } from "@/lib/i18n";
 import {
@@ -630,6 +631,8 @@ export default function OrdersPage() {
 
                         {/* Status Stepper Timeline */}
                         <OrderStatusStepper status={ord.status} mode={ord.mode} />
+
+                        <WhatsAppOrder order={ord} />
 
                         {/* Order Items List */}
                         <div className="text-xs text-slate-600 space-y-1.5 pt-1">
