@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import VoiceSearch from "./VoiceSearch";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useTranslation } from "@/lib/i18n";
@@ -197,6 +198,7 @@ export default function CitizenDashboardPage() {
             </button>
           </form>
 
+          <VoiceSearch onText={setSearchQuery} />
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="text-[10px] font-black text-slate-700 uppercase tracking-widest">
               Quick Savings:

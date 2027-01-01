@@ -71,6 +71,7 @@ export async function GET(req: NextRequest) {
       medicines = await db.medicine.findMany({
         where: {
           OR: [
+            { nameHi: { contains: query, mode: "insensitive" } },
             { brandName: { contains: query, mode: "insensitive" } },
             {
               salts: {
