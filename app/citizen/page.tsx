@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import StripScanner from "./StripScanner";
 import VoiceSearch from "./VoiceSearch";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -218,6 +219,8 @@ export default function CitizenDashboardPage() {
           </div>
         </div>
       </div>
+
+      {currentUser?.role === "citizen" && <StripScanner />}
 
       {/* 5 Core Citizen Actions Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
