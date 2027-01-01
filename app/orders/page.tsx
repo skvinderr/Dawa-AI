@@ -122,30 +122,54 @@ export default function OrdersPage() {
     }
   }, []);
 
+  const [historyError, setHistoryError] = useState(false);
+  const historyRequest = React.useRef<AbortController | null>(null);
+
   // Fetch orders scoped to the authenticated user
   const loadOrders = async () => {
+    historyRequest.current?.abort();
+    const request = new AbortController();
+    historyRequest.current = request;
     setLoadingOrders(true);
     try {
       const qs = currentUser?.id ? `?userId=${encodeURIComponent(currentUser.id)}` : "";
-      const res = await fetch(`/api/orders${qs}`);
+      const res = await fetch(`/api/orders${qs}`, { signal: request.signal });
       const data = await res.json();
-      if (data.success && Array.isArray(data.orders)) {
+      if (request.signal.aborted) return;
+      if (res.ok && data.success && Array.isArray(data.orders)) {
+        setHistoryError(false);
         setOrders(data.orders);
+      } else {
+        setHistoryError(true);
       }
     } catch (err) {
-      console.error("Failed to load orders:", err);
+      if (!request.signal.aborted) setHistoryError(true);
     } finally {
-      setLoadingOrders(false);
+      if (!request.signal.aborted) {
+        setLoadingOrders(false);
+        historyRequest.current = null;
+      }
     }
   };
 
   useEffect(() => {
+    setOrders([]);
+    setHistoryError(false);
+    if (!isLoggedIn) {
+      setLoadingOrders(false);
+      return;
+    }
     loadOrders();
     // Poll orders every 10 seconds to detect status updates
-    const interval = setInterval(loadOrders, 10000);
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      if (!historyRequest.current && !document.hidden) loadOrders();
+    }, 10000);
+    return () => {
+      clearInterval(interval);
+      historyRequest.current?.abort();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentUser?.id]);
+  }, [currentUser?.id, isLoggedIn]);
 
   const handleApplyNudge = (appliedNudge: CheaperNudge) => {
     setCartItems((prev) =>
@@ -176,9 +200,14 @@ export default function OrdersPage() {
 
   // 2-Hour Hold Checkout Action
   const handleHoldCheckout = async () => {
-    if (cartItems.length === 0) return;
+    if (isSubmitting || cartItems.length === 0) return;
+    if (!isLoggedIn) {
+      document.getElementById("order-sign-in")?.focus();
+      return;
+    }
     if (fulfillmentMode === "DELIVERY" && !deliveryAddress.trim()) {
-      setErrorMessage("Please enter your delivery address.");
+      setErrorMessage(language === "hi" ? "डिलीवरी का पता लिखें।" : "Please enter your delivery address.");
+      document.getElementById("delivery-address")?.focus();
       return;
     }
     setIsSubmitting(true);
@@ -211,7 +240,7 @@ export default function OrdersPage() {
 
       if (data.success) {
         setCheckoutSuccess(
-          `Medicine Hold Reserved for 2 Hours! Status: HOLD_REQUESTED. Pharmacist has been notified.`
+          language === "hi" ? "आपका अनुरोध भेज दिया गया है। जाने से पहले ऑर्डर की स्थिति देखें।" : "Hold requested. Wait for the pharmacy to mark your order ready before visiting."
         );
         // Clear cart
         setCartItems([]);
@@ -274,7 +303,7 @@ export default function OrdersPage() {
               Sign in or create a Citizen account to reserve medicines for 2 hours and track your personal orders.
             </p>
             <Link
-              href="/login?role=citizen"
+              id="order-sign-in" href="/login?role=citizen"
               className="shrink-0 px-4 py-2 rounded-full bg-black text-white text-xs font-black uppercase tracking-wider text-center"
             >
               Sign In / Register &rarr;
@@ -284,7 +313,7 @@ export default function OrdersPage() {
 
         {/* Checkout Confirmation Notification */}
         {checkoutSuccess && (
-          <div className="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-5 flex items-center justify-between gap-4 text-emerald-950 animate-in fade-in duration-200 shadow-sm">
+          <div role="status" className="bg-emerald-50 border-2 border-emerald-500 rounded-2xl p-5 flex items-center justify-between gap-4 text-emerald-950 animate-in fade-in duration-200 shadow-sm">
             <div className="flex items-center gap-3">
               <CheckCircle2 className="w-6 h-6 text-emerald-600 shrink-0" />
               <div>
@@ -307,7 +336,7 @@ export default function OrdersPage() {
 
         {/* Error Notification */}
         {errorMessage && (
-          <div className="bg-rose-50 border-2 border-rose-400 rounded-2xl p-5 flex items-center justify-between gap-4 text-rose-950 animate-in fade-in duration-200">
+          <div role="alert" className="bg-rose-50 border-2 border-rose-400 rounded-2xl p-5 flex items-center justify-between gap-4 text-rose-950 animate-in fade-in duration-200">
             <div className="flex items-center gap-3">
               <AlertCircle className="w-6 h-6 text-rose-600 shrink-0" />
               <p className="font-bold text-xs sm:text-sm text-rose-900">{errorMessage}</p>
@@ -449,12 +478,13 @@ export default function OrdersPage() {
                   {/* Delivery Address Field (if Delivery chosen) */}
                   {fulfillmentMode === "DELIVERY" && (
                     <div className="p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 animate-in fade-in">
-                      <label className="block text-xs font-bold text-slate-700">
-                        Delivery Address in Lucknow:
+                      <label htmlFor="delivery-address" className="block text-xs font-bold text-slate-700">Delivery address in Lucknow
                       </label>
                       <input
                         type="text"
-                        value={deliveryAddress}
+                        id="delivery-address"
+                      autoComplete="street-address"
+                      value={deliveryAddress}
                         onChange={(e) => setDeliveryAddress(e.target.value)}
                         placeholder="House / Flat no, Colony, Lucknow"
                         className="w-full bg-white border border-slate-300 rounded-xl px-3 py-2 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-health-500"
@@ -506,7 +536,9 @@ export default function OrdersPage() {
                   <h3 className="text-lg font-bold text-slate-900">Your Active &amp; Recent Orders</h3>
                 </div>
                 <button
-                  onClick={loadOrders}
+                  disabled={loadingOrders || !isLoggedIn}
+                aria-label="Refresh orders"
+                onClick={loadOrders}
                   title="Refresh"
                   className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"
                 >
@@ -514,13 +546,24 @@ export default function OrdersPage() {
                 </button>
               </div>
 
-              {loadingOrders && orders.length === 0 ? (
+              {!isLoggedIn ? (
+              <Link href="/login?role=citizen" className="block py-4 text-sm font-semibold text-health-800 underline">
+                {language === "hi" ? "अपने ऑर्डर देखने के लिए साइन इन करें" : "Sign in to see your orders"}
+              </Link>
+            ) : historyError ? (
+              <div role="alert" className="space-y-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950">
+                <p>{language === "hi" ? "ऑर्डर लोड नहीं हो सके। दोबारा बुक करने से पहले स्थिति जाँचें।" : "We couldn't load your orders. Check their status before reserving again."}</p>
+                <button type="button" disabled={loadingOrders} onClick={loadOrders} className="min-h-11 rounded-xl bg-slate-900 px-4 font-semibold text-white disabled:opacity-60">
+                  {language === "hi" ? "फिर कोशिश करें" : "Retry"}
+                </button>
+              </div>
+            ) : loadingOrders && orders.length === 0 ? (
                 <div className="py-8 text-center text-xs text-slate-400 animate-pulse">
                   Loading active orders and 2-hour holds...
                 </div>
               ) : orders.length === 0 ? (
                 <p className="text-xs text-slate-500 py-6 text-center">
-                  No previous orders placed yet. Reserve medicines above to track holds!
+                  {language === "hi" ? "अभी कोई ऑर्डर नहीं है।" : "Your reservations will appear here."}
                 </p>
               ) : (
                 <div className="space-y-4">
@@ -552,7 +595,7 @@ export default function OrdersPage() {
                                     : "bg-slate-100 text-slate-600"
                                 }`}
                               >
-                                {ord.status}
+                                {ord.status === "HOLD_REQUESTED" ? "Hold requested" : ord.status.replace(/_/g, " ").toLowerCase()}
                               </span>
                               <span className="text-[11px] text-slate-400">
                                 {new Date(ord.createdAt).toLocaleTimeString([], {
@@ -642,7 +685,8 @@ export default function OrdersPage() {
               checkoutButtonText={
                 isSubmitting
                   ? "Reserving 2-Hour Hold..."
-                  : "Hold for 2 Hours (Free Reserve)"
+                  : !isLoggedIn ? (language === "hi" ? "बुक करने के लिए साइन इन करें" : "Sign in to reserve")
+                  : (language === "hi" ? "2 घंटे के लिए बुक करें" : "Request a 2-hour hold")
               }
             />
 
@@ -650,9 +694,9 @@ export default function OrdersPage() {
             <div className="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl flex items-start gap-3 text-xs text-emerald-900">
               <Sparkles className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
               <div>
-                <p className="font-bold">Guaranteed 2-Hour Reservation</p>
+                <p className="font-bold">How the 2-hour hold works</p>
                 <p className="text-[11px] text-emerald-800 mt-0.5 leading-snug">
-                  Stock is automatically decremented and locked for you. Pharmacist verifies batch upon hold request.
+                  Check your order status before travelling. A hold can expire if you do not collect it in time.
                 </p>
               </div>
             </div>
