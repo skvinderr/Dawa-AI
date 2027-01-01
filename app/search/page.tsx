@@ -117,12 +117,20 @@ function SearchContent() {
 
   const areas = Object.keys(LUCKNOW_AREA_COORDS);
 
-  const fetchResults = (
-    searchQuery: string,
-    area: string,
-    sort: "nearest" | "lowest_price" | "discount",
-    coords?: { lat: number; lng: number } | null
-  ) => {
+  const [refresh, setRefresh] = useState(0);
+  const gpsRequest = React.useRef(0);
+
+  useEffect(() => setQuery(initialQuery), [initialQuery]);
+
+  useEffect(() => {
+    const request = new AbortController();
+    const searchQuery = initialQuery.trim();
+    const coords = gpsCoords;
+    const area = coords ? "" : selectedArea;
+    const sort = sortBy;
+    setMedicines([]);
+    setAreaStores([]);
+    setExpandedStoresMed({});
     setLoading(true);
     setApiError(null);
     const params = new URLSearchParams();
@@ -134,9 +142,10 @@ function SearchContent() {
       params.set("lng", String(coords.lng));
     }
 
-    fetch(`/api/search?${params.toString()}`)
+    fetch(`/api/search?${params.toString()}`, { signal: request.signal })
       .then(async (res) => {
         const data = await res.json();
+        if (request.signal.aborted) return;
         if (!res.ok || data.success === false) {
           throw new Error(data.error || `Search request failed (${res.status})`);
         }
@@ -151,33 +160,31 @@ function SearchContent() {
         }
       })
       .catch((err) => {
-        console.error(err);
+        if (request.signal.aborted) return;
         setApiError(err instanceof Error ? err.message : "Failed to load pharmacy inventory.");
       })
-      .finally(() => setLoading(false));
-  };
-
-  useEffect(() => {
-    fetchResults(initialQuery, selectedArea, sortBy, gpsCoords);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialQuery]);
+      .finally(() => {
+        if (!request.signal.aborted) setLoading(false);
+      });
+    return () => request.abort();
+  }, [initialQuery, selectedArea, sortBy, gpsCoords, refresh]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-    fetchResults(query.trim(), selectedArea, sortBy, gpsCoords);
+    if (query.trim() === initialQuery) setRefresh((v) => v + 1);
+    else router.push(`/search?q=${encodeURIComponent(query.trim())}`, { scroll: false });
   };
 
   const handleAreaChange = (newArea: string) => {
+    gpsRequest.current++;
+    setGpsLoading(false);
     setSelectedArea(newArea);
     setGpsCoords(null);
     setGpsError(null);
-    fetchResults(query.trim(), newArea, sortBy, null);
   };
 
   const handleSortChange = (newSort: "nearest" | "lowest_price" | "discount") => {
     setSortBy(newSort);
-    fetchResults(query.trim(), selectedArea, newSort, gpsCoords);
   };
 
   const handleUseLiveLocation = () => {
@@ -186,6 +193,7 @@ function SearchContent() {
       return;
     }
 
+    const requestId = ++gpsRequest.current;
     setGpsLoading(true);
     setGpsError(null);
 
@@ -214,12 +222,15 @@ function SearchContent() {
           // Keep coordinate label if reverse geocode fails
         }
 
+        if (requestId !== gpsRequest.current) return;
+        setOnlySelectedArea(false);
         const nextGps = { lat, lng, label };
         setGpsCoords(nextGps);
         setGpsLoading(false);
-        fetchResults(query.trim(), "", sortBy, nextGps);
+
       },
       (err) => {
+        if (requestId !== gpsRequest.current) return;
         setGpsLoading(false);
         setGpsError(
           err.code === 1
@@ -268,9 +279,9 @@ function SearchContent() {
 
   // Map pins: plot stores for first medicine (if results exist) so map displays prices, otherwise plot area stores
   const rawMapPins: MapStorePin[] =
-    medicines.length > 0 && medicines[0].stores.length > 0
+    medicines.length > 0
       ? medicines[0].stores
-      : areaStores;
+      : initialQuery ? [] : areaStores;
 
   const selectedAreaPins = onlySelectedArea
     ? rawMapPins.filter(
@@ -279,7 +290,7 @@ function SearchContent() {
     : rawMapPins;
 
   const mapPins: MapStorePin[] =
-    selectedAreaPins.length > 0 ? selectedAreaPins : rawMapPins;
+    selectedAreaPins;
 
   const mapTitleMedicine =
     medicines.length > 0 ? medicines[0].brandName : undefined;
@@ -316,7 +327,7 @@ function SearchContent() {
             <p className="text-xs sm:text-sm font-semibold text-slate-700">
               {language === "hi"
                 ? "हर मेडिकल स्टोर की लाइव कीमत, छूट, दूरी और गूगल मैप्स डायरेक्शन की तुरंत तुलना करें।"
-                : "Compare exact store prices, discounts, live distance from your location, directions, and 85% cheaper Jan Aushadhi substitutes."}
+                : "Choose your area or use GPS to compare prices and distances."}
             </p>
           </div>
 
@@ -325,17 +336,17 @@ function SearchContent() {
             <form onSubmit={handleSearchSubmit} className="relative flex items-center">
               <Search className="absolute left-3.5 sm:left-4 w-4 sm:w-5 h-4 sm:h-5 text-slate-400" />
               <input
-                type="text"
+                type="search" aria-label={language === "hi" ? "दवा का नाम" : "Search medicines"}
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Search brand, salt, or disease (e.g. Paracetamol, Dolo)..."
+                placeholder={language === "hi" ? "दवा या सॉल्ट" : "Brand or salt name"}
                 className="w-full pl-10 sm:pl-12 pr-24 sm:pr-28 py-3 sm:py-3.5 rounded-full bg-white text-slate-900 placeholder:text-slate-400 shadow-sm text-xs sm:text-sm font-bold focus:outline-none focus:ring-2 focus:ring-black border border-blue-200"
               />
               <button
                 type="submit"
                 className="absolute right-1.5 sm:right-2 px-4 sm:px-6 py-2 rounded-full bg-black hover:bg-slate-800 text-white font-black text-[11px] sm:text-xs uppercase tracking-wider shadow-sm transition-all active:scale-95"
               >
-                Search
+                {language === "hi" ? "खोजें" : "Search"}
               </button>
             </form>
 
@@ -435,21 +446,26 @@ function SearchContent() {
               <label className="flex items-center gap-2.5 pt-2 border-t border-slate-100 cursor-pointer text-xs font-bold text-slate-800">
                 <input
                   type="checkbox"
+                  disabled={Boolean(gpsCoords)}
                   checked={onlySelectedArea}
                   onChange={(e) => setOnlySelectedArea(e.target.checked)}
                   className="w-4 h-4 rounded text-black focus:ring-black"
                 />
-                <span>Show only {selectedArea} stores</span>
+                <span>{gpsCoords ? "Choose an area to limit results" : `Show only ${selectedArea} stores`}</span>
               </label>
             </div>
           </aside>
 
           {/* Right Full-Width Results + Interactive Map Column */}
           <div className="lg:col-span-9 space-y-5">
-            {/* Contextual Health Scheme Banner */}
+            <p role="status" className="text-sm font-medium text-slate-700 break-words">
+              {loading ? (language === "hi" ? "खोज जारी है…" : "Searching pharmacies…") :
+                apiError ? "" : language === "hi" ? `${initialQuery ? "“" + initialQuery + "” के लिए " : ""}${medicines.length} दवाएँ मिलीं` :
+                `${medicines.length} medicine${medicines.length === 1 ? "" : "s"} found${initialQuery ? " for “" + initialQuery + "”" : ""}`}
+            </p>
             {medicines.length > 0 && (
               <ContextualSchemeBanner
-                medicineName={medicines[0]?.brandName || query}
+                medicineName={medicines[0]?.brandName || initialQuery}
                 salts={medicines.flatMap((m) => m.salts.map((s) => s.name))}
                 isChronic={medicines.some((m) =>
                   m.salts.some(
@@ -510,11 +526,11 @@ function SearchContent() {
               </div>
             ) : apiError ? (
               <div className="bg-red-50 border border-red-200 rounded-3xl p-6 text-center space-y-3">
-                <p className="text-sm font-black text-red-900">Unable to load pharmacy data</p>
+                <p role="alert" className="text-sm font-black text-red-900">Unable to load pharmacy data</p>
                 <p className="text-xs font-medium text-red-700 break-words max-w-xl mx-auto">{apiError}</p>
                 <button
                   type="button"
-                  onClick={() => fetchResults(query.trim(), selectedArea, sortBy, gpsCoords)}
+                  onClick={() => setRefresh((v) => v + 1)}
                   className="px-5 py-2 rounded-full bg-black text-white text-xs font-black uppercase tracking-wider"
                 >
                   Retry Search
@@ -523,9 +539,9 @@ function SearchContent() {
             ) : medicines.length === 0 ? (
               <EmptyState
                 title="No medicines found"
-                description={`We couldn't find any medicine matching "${query}". Try searching by salt name like Paracetamol, Metformin, or Amoxicillin.`}
+                description={`We couldn't find any medicine matching "${initialQuery}". Try searching by salt name like Paracetamol, Metformin, or Amoxicillin.`}
                 actionHref="/prescription"
-                actionText="Scan Doctor's Rx Instead"
+                actionText="Scan a prescription"
               />
             ) : (
               <div className="space-y-6">
