@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { readLabel } from "./readLabel";
 import Link from "next/link";
 import { useTranslation } from "@/lib/i18n";
 
@@ -9,6 +10,8 @@ type Detector = new () => { detect(image: ImageBitmap): Promise<{rawValue: strin
 
 export default function StripScanner() {
   const hi = useTranslation().language === "hi";
+  const [lines, setLines] = useState<string[]>([]);
+  const [brand, setBrand] = useState("");
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
   const [items, setItems] = useState<Product[]>([]);
@@ -17,8 +20,20 @@ export default function StripScanner() {
     setItems([]);
     setNotice("");
     try {
+      const photo = form.get("photo");
+      if (photo && typeof photo !== "string") {
+        setLines([]);
+        setBrand("");
+        if (!photo.size || photo.size > 4_000_000) throw Error();
+        const labels = await readLabel(photo);
+        setLines(labels);
+        setNotice(hi ? "ब्रांड चुनें और नाम जाँचकर खोजें।" : "Select the brand line, correct any mistakes and look it up.");
+        return;
+      }
+      setLines([]);
       const file = form.get("barcode");
       if (file && typeof file !== "string") {
+        setBrand("");
         const Detector = (window as unknown as { BarcodeDetector?: Detector }).BarcodeDetector;
         if (!Detector) throw Error();
         const image = await createImageBitmap(file);
@@ -33,7 +48,8 @@ export default function StripScanner() {
       if (!response.ok) throw Error();
       const data = await response.json();
       setItems(data.items);
-      if (!data.items.length) setNotice(hi ? "मिलान नहीं मिला। पैक पर लिखा ब्रांड खोजें।" : "No catalogue match. Try the printed brand name.");
+      if (data.code && !data.items.length) setNotice(hi ? "बारकोड नहीं मिला। लेबल की फ़ोटो चुनें।" : "Unmapped barcode " + data.code + ". Try a label photo.");
+      else if (!data.items.length) setNotice(hi ? "मिलान नहीं मिला। पैक पर लिखा ब्रांड खोजें।" : "No catalogue match. Try the printed brand name.");
       else setNotice(hi ? "पैक पर नाम, मात्रा और निर्माता जाँचें।" : "Possible matches. Check name, strength and manufacturer against your pack.");
     } catch {
       setNotice(hi ? "स्कैन नहीं हुआ। ब्रांड या बारकोड लिखें।" : "Unable to scan. Try a smaller picture or enter the brand or barcode below.");
@@ -42,7 +58,7 @@ export default function StripScanner() {
   return <details className="rounded-2xl border border-slate-200 bg-white p-5">
     <summary className="cursor-pointer font-bold">{hi ? "दवा की स्ट्रिप स्कैन करें" : "Scan a medicine strip"}</summary>
     <fieldset disabled={busy} className="mt-4 space-y-4 text-sm">
-      <p>{hi ? "सिर्फ पैक की फ़ोटो चुनें। लेबल की फ़ोटो Gemini को भेजी जाती है। बारकोड आपके डिवाइस पर पढ़ा जाता है।" : "Use a cropped pack photo without personal details. Label photos go to Gemini. Barcode images are read on supported devices locally."}</p>
+      <p>{hi ? "केवल पैक की साफ़ तस्वीर चुनें। अंग्रेज़ी लेबल आपके डिवाइस पर पढ़े जाते हैं।" : "Crop to the printed English brand. Your browser downloads the reader and processes the photo on this device. Barcode support varies by browser."}</p>
       <div className="grid gap-3 sm:grid-cols-2">
         {["photo", "barcode"].map((name, i) => <label key={name} className="min-w-0 rounded-xl bg-teal-50 p-3 font-semibold">
           {i ? (hi ? "बारकोड फ़ोटो" : "Barcode photo") : (hi ? "लेबल फ़ोटो" : "Label photo · up to 4 MB")}
@@ -56,6 +72,9 @@ export default function StripScanner() {
           }} />
         </label>)}
       </div>
+      {lines.length > 0 && <div className="flex flex-wrap gap-2">
+        {lines.map((line, i) => <button key={i} type="button" className="max-w-full break-all rounded-lg border bg-white p-2" onClick={() => setBrand(line)}>{line}</button>)}
+      </div>}
       <form className="flex gap-2" onSubmit={e => {
         e.preventDefault();
         const data = new FormData(e.currentTarget);
@@ -63,7 +82,7 @@ export default function StripScanner() {
         if (/^\d+$/.test(value)) data.set("code", value);
         void lookup(data);
       }}>
-        <input name="brand" required minLength={2} maxLength={80} aria-label="Brand or barcode" className="min-w-0 flex-1 rounded-xl border p-3" placeholder={hi ? "ब्रांड या बारकोड" : "Brand or barcode number"} />
+        <input value={brand} onChange={e => { setBrand(e.target.value); setItems([]); setNotice(""); }} name="brand" required minLength={2} maxLength={80} aria-label="Brand or barcode" className="min-w-0 flex-1 rounded-xl border p-3" placeholder={hi ? "ब्रांड या बारकोड" : "Brand or barcode number"} />
         <button className="rounded-xl bg-slate-900 px-4 text-white">{hi ? "खोजें" : "Look up"}</button>
       </form>
     </fieldset>

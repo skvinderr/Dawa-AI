@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; worker-src blob:; connect-src https://cdn.jsdelivr.net; img-src data: blob:">
+<title>Read a strip label</title>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js" crossorigin="anonymous"></script>
+<script>
+addEventListener("message", async event => {
+  if (event.source !== parent || event.origin !== new URL(location.href).origin || !(event.data instanceof Blob)) return;
+  const reply = event.ports[0];
+  if (!reply) return;
+  let worker;
+  try {
+    const cdn = "https://cdn.jsdelivr.net/npm/";
+    worker = await Tesseract.createWorker("eng", 1, {
+      workerPath: cdn + "tesseract.js@5.1.1/dist/worker.min.js",
+      corePath: cdn + "tesseract.js-core@5.1.0",
+      langPath: cdn + "@tesseract.js-data/eng@1.0.0/4.0.0_best_int",
+      cacheMethod: "none"
+    });
+    const result = await worker.recognize(event.data);
+    reply.postMessage(result.data.text.slice(0, 1200));
+  } catch {
+    reply.postMessage("");
+  } finally {
+    if (worker) await worker.terminate();
+  }
+}, { once: true });
+</script>
+</html>
