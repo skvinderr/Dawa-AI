@@ -96,7 +96,7 @@ export default function Family({ owner }: { owner: string }) {
           if (await change([...vault.members, { id: crypto.randomUUID(), name, prescriptions: [], orders: [] }])) form.reset();
         }}>
           <input name="name" className={field} required maxLength={60} placeholder="Name or nickname" aria-label="Profile name" />
-          <label className="block"><input required type="checkbox" /> This is my profile, or I have permission to manage this person's records.</label>
+          <label className="block"><input required type="checkbox" /> This is my profile, or I have permission to manage this person&apos;s records.</label>
           <button className={button}>Add profile</button>
         </form>
         {vault.members.map(member => {
