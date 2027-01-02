@@ -1,4 +1,5 @@
 "use client";
+import { lowData } from "@/lib/dataSaver";
 
 import React, { useState, useEffect } from "react";
 import WhatsAppOrder from "./WhatsAppOrder";
@@ -163,8 +164,8 @@ export default function OrdersPage() {
     loadOrders();
     // Poll orders every 10 seconds to detect status updates
     const interval = setInterval(() => {
-      if (!historyRequest.current && !document.hidden) loadOrders();
-    }, 10000);
+      if (!historyRequest.current && !document.hidden && navigator.onLine) loadOrders();
+    }, lowData() ? 30000 : 10000);
     return () => {
       clearInterval(interval);
       historyRequest.current?.abort();

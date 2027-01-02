@@ -1,4 +1,5 @@
 "use client";
+import { lowData } from "@/lib/dataSaver";
 
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -87,8 +88,8 @@ export function ChatDrawer({
     fetchMessages(true);
 
     const intervalId = setInterval(() => {
-      fetchMessages(false);
-    }, 3000);
+      if (!document.hidden && navigator.onLine) void fetchMessages(false);
+    }, lowData() ? 12000 : 3000);
 
     return () => clearInterval(intervalId);
     // eslint-disable-next-line react-hooks/exhaustive-deps

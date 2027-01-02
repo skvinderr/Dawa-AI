@@ -1,4 +1,5 @@
 "use client";
+import { lowData } from "@/lib/dataSaver";
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
@@ -142,7 +143,7 @@ export default function ShopOrdersPage() {
     if (selectedStoreId) {
       fetchOrders();
       // Poll every 5 seconds for incoming citizen holds
-      const interval = setInterval(fetchOrders, 5000);
+      const interval = setInterval(() => { if (!document.hidden && navigator.onLine) void fetchOrders(); }, lowData() ? 20000 : 5000);
       return () => clearInterval(interval);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

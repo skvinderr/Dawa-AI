@@ -181,10 +181,8 @@ export default function LandingPage() {
           1. SKY HERO SECTION: Floating Realistic Medicine Bottles & Clouds
              (Exact replica of the user's reference image!)
          ========================================================================= */}
-      <section className="relative w-full rounded-3xl overflow-hidden bg-cover bg-center min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] p-6 sm:p-10 lg:p-14 flex flex-col justify-between shadow-sm border border-slate-200/80"
-        style={{
-          backgroundImage: `url('https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=1600&q=80')`,
-        }}
+      <section className="dawa-sky relative w-full rounded-3xl overflow-hidden bg-cover bg-center min-h-[460px] sm:min-h-[520px] lg:min-h-[580px] p-6 sm:p-10 lg:p-14 flex flex-col justify-between shadow-sm border border-slate-200/80"
+
       >
         {/* Soft daylight sky gradient overlay for perfect contrast */}
         <div className="absolute inset-0 bg-gradient-to-b from-sky-200/25 via-sky-100/10 to-white/70 pointer-events-none" />
@@ -285,6 +283,9 @@ export default function LandingPage() {
             <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img
                 src="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1584308666744-24d5c474f2ae?auto=format&fit=crop&w=600&q=80 600w"
                 alt="Hand holding prescription medicine capsules"
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
@@ -314,6 +315,9 @@ export default function LandingPage() {
             <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img
                 src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?auto=format&fit=crop&w=600&q=80 600w"
                 alt="Clinical surgical instruments"
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
@@ -343,6 +347,9 @@ export default function LandingPage() {
             <div className="w-56 h-40 sm:h-44 rounded-2xl overflow-hidden shadow-sm group-hover:scale-105 transition-transform duration-300">
               <img
                 src="https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1471864190281-a93a3070b6de?auto=format&fit=crop&w=600&q=80 600w"
                 alt="Amber bottle with golden translucent vitamin capsules"
                 className="w-full h-full object-cover object-center"
                 loading="lazy"
@@ -539,6 +546,9 @@ export default function LandingPage() {
           <div className="absolute right-0 bottom-0 w-32 h-32 sm:w-56 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm opacity-45 sm:opacity-100">
             <img
               src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80 600w"
               alt="Hands care"
               className="w-full h-full object-cover"
               loading="lazy"
@@ -572,6 +582,9 @@ export default function LandingPage() {
           <div className="h-56 rounded-2xl overflow-hidden relative group">
             <img
               src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=600&q=80 600w"
               alt="Child healthcare"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               loading="lazy"
@@ -584,6 +597,9 @@ export default function LandingPage() {
           <div className="h-56 rounded-2xl overflow-hidden relative group">
             <img
               src="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&q=80"
+                  decoding="async"
+                  sizes="(max-width: 640px) 200px, 300px"
+                  srcSet="https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=240&q=65 240w, https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=400&q=70 400w, https://images.unsplash.com/photo-1576765608535-5f04d1e3f289?auto=format&fit=crop&w=600&q=80 600w"
               alt="Senior citizen receiving medicine"
               className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
               loading="lazy"

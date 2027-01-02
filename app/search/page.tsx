@@ -1,4 +1,5 @@
 "use client";
+import { lowData } from "@/lib/dataSaver";
 
 import React, { useState, useEffect, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
@@ -109,7 +110,8 @@ function SearchContent() {
   });
 
   const [loading, setLoading] = useState(true);
-  const [showMap, setShowMap] = useState(true);
+  const [showMap, setShowMap] = useState(false);
+  useEffect(() => setShowMap(!lowData()), []);
   const [onlySelectedArea, setOnlySelectedArea] = useState(false);
   const [expandedStoresMed, setExpandedStoresMed] = useState<Record<string, boolean>>({});
   const [reservedToast, setReservedToast] = useState<string | null>(null);

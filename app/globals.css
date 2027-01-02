@@ -195,3 +195,10 @@ body :is(a, button, input, select, textarea, [tabindex], [role="button"]):focus-
     transition-duration: 0.01ms !important;
   }
 }
+
+.dawa-sky {
+  background-image: url("https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=1600&q=80");
+}
+@media (max-width: 640px), (prefers-reduced-data: reduce) {
+  .dawa-sky { background-image: url("https://images.unsplash.com/photo-1513002749550-c59d786b8e6c?auto=format&fit=crop&w=720&q=64"); }
+}
