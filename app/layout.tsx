@@ -5,6 +5,8 @@ import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  icons: { apple: "/dawa-192.png" },
   title: "Dawa-AI | AI Medicine & Jan Aushadhi Discovery (UP)",
   description:
     "AI-powered medicine discovery platform for citizens of Uttar Pradesh. Find nearby pharmacy availability, Jan Aushadhi generic alternatives, and UP health schemes.",
