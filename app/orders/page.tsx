@@ -438,7 +438,7 @@ export default function OrdersPage() {
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                       Order Fulfillment Method:
                     </label>
-                    <div className="grid grid-cols-2 gap-3">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
                       <button
                         type="button"
                         onClick={() => setFulfillmentMode("PICKUP")}
@@ -502,7 +502,7 @@ export default function OrdersPage() {
                     <label className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
                       Payment Mode (Demo):
                     </label>
-                    <div className="grid grid-cols-2 gap-3 text-xs">
+                    <div className="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3 text-xs">
                       <label className="flex items-center gap-2 p-3 bg-slate-50 rounded-2xl border border-slate-200 cursor-pointer hover:border-health-300">
                         <input
                           type="radio"
@@ -613,7 +613,7 @@ export default function OrdersPage() {
                           </div>
 
                           {/* Countdown Timer or Status */}
-                          <div className="shrink-0 flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <HoldCountdownTimer
                               expiresAt={ord.holdExpiresAt}
                               status={ord.status}

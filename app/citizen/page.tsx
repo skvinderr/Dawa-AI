@@ -183,7 +183,7 @@ export default function CitizenDashboardPage() {
 
         {/* Integrated Search Bar & Quick Savings Chips */}
         <div className="pt-4 border-t border-blue-300/60 space-y-3">
-          <form onSubmit={handleSearch} className="relative flex items-center">
+          <form onSubmit={handleSearch} className="dawa-query relative flex items-center">
             <Search className="w-4 sm:w-5 h-4 sm:h-5 absolute left-3.5 sm:left-4 text-slate-400" />
             <input
               type="text"

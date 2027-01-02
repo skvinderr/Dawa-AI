@@ -205,7 +205,7 @@ export default function LandingPage() {
         </div>
 
         {/* Center: Three Realistic 3D Floating Medicine Bottles */}
-        <div className="relative z-10 flex items-center justify-center gap-2 sm:gap-12 lg:gap-20 py-4 sm:py-10 overflow-hidden">
+        <div className="dawa-bottles relative z-10 flex items-center justify-center gap-2 sm:gap-12 lg:gap-20 py-4 sm:py-10 overflow-hidden">
           <MedicineBottle
             name="Telmisartan"
             tagline="Jan Aushadhi"
@@ -511,7 +511,7 @@ export default function LandingPage() {
           </div>
 
           {/* Floating bottle decoration */}
-          <div className="absolute right-2 sm:right-4 bottom-2 sm:bottom-4 pointer-events-none opacity-45 sm:opacity-100">
+          <div className="dawa-card-art absolute right-2 sm:right-4 bottom-2 sm:bottom-4 pointer-events-none opacity-45 sm:opacity-100">
             <MedicineBottle
               name="Jan Aushadhi"
               tagline="Pure Salt"
@@ -543,7 +543,7 @@ export default function LandingPage() {
           </div>
 
           {/* Hands Photo Element */}
-          <div className="absolute right-0 bottom-0 w-32 h-32 sm:w-56 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm opacity-45 sm:opacity-100">
+          <div className="dawa-card-art absolute right-0 bottom-0 w-32 h-32 sm:w-56 sm:h-52 rounded-tl-3xl overflow-hidden shadow-sm opacity-45 sm:opacity-100">
             <img
               src="https://images.unsplash.com/photo-1556228720-195a672e8a03?auto=format&fit=crop&w=600&q=80"
                   decoding="async"

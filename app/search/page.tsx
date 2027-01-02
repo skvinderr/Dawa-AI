@@ -335,7 +335,7 @@ function SearchContent() {
 
           {/* Search Input + Live GPS Button */}
           <div className="w-full xl:max-w-2xl space-y-2">
-            <form onSubmit={handleSearchSubmit} className="relative flex items-center">
+            <form onSubmit={handleSearchSubmit} className="dawa-query relative flex items-center">
               <Search className="absolute left-3.5 sm:left-4 w-4 sm:w-5 h-4 sm:h-5 text-slate-400" />
               <input
                 type="search" aria-label={language === "hi" ? "दवा का नाम" : "Search medicines"}
@@ -817,7 +817,7 @@ function SearchContent() {
                                     </div>
 
                                     {/* Store Price, Discount & Action Buttons */}
-                                    <div className="flex flex-wrap sm:flex-nowrap items-center justify-between md:justify-end gap-4 shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
+                                    <div className="flex flex-wrap lg:flex-nowrap items-center justify-between md:justify-end gap-4 lg:shrink-0 border-t md:border-t-0 pt-3 md:pt-0 border-slate-100">
                                       <div className="text-left md:text-right">
                                         <div className="flex items-baseline gap-1.5 md:justify-end">
                                           <span className="text-lg font-black text-slate-950 font-mono">

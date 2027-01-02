@@ -311,3 +311,50 @@ body :is(a, button, input, select, textarea, [tabindex], [role="button"]):focus-
   .dawa-records td > .flex { flex-wrap: wrap; justify-content: flex-start; }
   .dawa-records td :is(input, select, button) { min-height: 2.5rem; }
 }
+
+@media (max-width: 639px) {
+  .dawa-query {
+    display: grid;
+    gap: .5rem;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .dawa-query > svg { top: 1rem; }
+  .dawa-query > input { padding-right: .875rem; }
+  .dawa-query > button {
+    position: static;
+    min-height: 2.75rem;
+  }
+  .dawa-bottles {
+    gap: 4%;
+    padding: 1rem 0;
+    overflow: visible;
+  }
+  .dawa-bottles > div {
+    flex: 0 0 29%;
+    max-width: 103px;
+    height: 9.5rem;
+    transform: rotate(-4deg) !important;
+  }
+  .dawa-bottles > div:nth-child(2) {
+    height: 10.5rem;
+    transform: none !important;
+  }
+  .dawa-bottles > div:last-child { transform: rotate(4deg) !important; }
+  .dawa-bottles .bg-gradient-to-r, .dawa-bottles .shadow-inner { padding: .15rem; }
+  .dawa-bottles .tracking-tight { font-size: clamp(.56rem, 2.6vw, .75rem); }
+  .dawa-bottles .tracking-widest { letter-spacing: normal; }
+}
+@media (max-width: 379px) {
+  .dawa-sky { padding-inline: .875rem; }
+  .dawa-sky form button { padding-inline: .75rem; }
+}
+@media (max-width: 1023px) {
+  .dawa-card-art {
+    position: relative;
+    inset: auto;
+    align-self: flex-end;
+    margin-top: 1rem;
+    opacity: 1;
+  }
+  section > div:has(> .dawa-card-art) { height: auto; gap: .75rem; }
+}

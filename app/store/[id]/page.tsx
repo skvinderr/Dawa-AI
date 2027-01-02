@@ -379,7 +379,7 @@ export default function StoreDetailPage() {
           </div>
 
           {/* Quick Actions: Call, Directions, and Chat */}
-          <div className="flex flex-row md:flex-col gap-3 shrink-0">
+          <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
             <button
               onClick={() => setIsChatOpen(true)}
               className="flex-1 inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-teal-700 hover:bg-teal-800 text-white rounded-xl text-xs font-bold shadow-sm transition-colors"
@@ -531,7 +531,7 @@ export default function StoreDetailPage() {
                     </div>
 
                     {/* Pricing, Stock & Action */}
-                    <div className="flex items-center gap-4 shrink-0 justify-between sm:justify-end">
+                    <div className="flex flex-wrap items-center gap-3 sm:gap-4 sm:shrink-0 justify-between sm:justify-end">
                       <div className="text-right">
                         <div className="text-base font-extrabold text-slate-900">
                           ₹{item.sellingPrice.toFixed(2)}
