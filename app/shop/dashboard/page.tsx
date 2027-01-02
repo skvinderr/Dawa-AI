@@ -406,7 +406,7 @@ export default function ShopDashboardPage() {
       {/* Top Row: Metrics & Revenue Snapshot */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         {/* Left Column: 4 KPI Cards */}
-        <div className="lg:col-span-5 grid grid-cols-2 gap-4">
+        <div className="lg:col-span-5 grid grid-cols-1 min-[400px]:grid-cols-2 gap-4">
           <div className="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm space-y-1">
             <div className="flex items-center justify-between text-slate-400 text-xs font-bold uppercase">
               <span>Catalog SKUs</span>
@@ -584,12 +584,12 @@ export default function ShopDashboardPage() {
               if (e.key === "Enter") handleAskCopilot();
             }}
             placeholder="Ask Copilot: e.g. What should I order from wholesale distributors for next week?"
-            className="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-xs text-white placeholder-health-200/60 focus:outline-none focus:ring-2 focus:ring-white/40 pr-28"
+            className="w-full bg-white/10 border border-white/20 rounded-2xl px-4 py-3 text-xs text-white placeholder-health-200/60 focus:outline-none focus:ring-2 focus:ring-white/40 sm:pr-28"
           />
           <button
             onClick={() => handleAskCopilot()}
             disabled={copilotLoading}
-            className="absolute right-2 top-2 px-4 py-1.5 rounded-xl bg-white text-health-950 font-bold text-xs hover:bg-health-100 transition-all flex items-center gap-1.5 disabled:opacity-60"
+            className="mt-2 sm:mt-0 sm:absolute sm:right-2 sm:top-2 px-4 py-1.5 rounded-xl bg-white text-health-950 font-bold text-xs hover:bg-health-100 transition-all flex items-center gap-1.5 disabled:opacity-60"
           >
             {copilotLoading ? (
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
@@ -874,7 +874,7 @@ export default function ShopDashboardPage() {
       {/* Row 5: Detailed Tabs: Live Inventory & Orders Stepper */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden">
         {/* Navigation Tabs */}
-        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-4 gap-4 sm:gap-6 overflow-x-auto">
+        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-4 sm:px-6 pt-4 gap-4 sm:gap-6 flex-wrap">
           <button
             onClick={() => setActiveTab("INVENTORY")}
             className={`whitespace-nowrap pb-3 text-xs sm:text-sm font-bold border-b-2 flex items-center gap-2 transition-colors ${

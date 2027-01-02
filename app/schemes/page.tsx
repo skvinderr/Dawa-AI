@@ -197,7 +197,7 @@ export default function SchemesPage() {
       )}
 
       {/* Full-Width Top Banner */}
-      <div className="bg-[#fef4a7] rounded-3xl p-6 sm:p-7 border border-amber-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-[#fef4a7] rounded-3xl p-6 sm:p-7 border border-amber-200 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-6">
         <div className="space-y-1.5">
           <div className="inline-flex items-center gap-2 bg-white/85 text-slate-900 text-[11px] font-black uppercase tracking-wider px-3 py-1 rounded-full">
             <ShieldAlert className="w-3.5 h-3.5 text-slate-900" />
@@ -483,7 +483,7 @@ export default function SchemesPage() {
       <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 flex-wrap min-w-0 pb-1 md:pb-0">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 shrink-0 mr-1">
               <Filter className="w-3.5 h-3.5" /> Filter:
             </span>

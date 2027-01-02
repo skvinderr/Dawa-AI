@@ -230,7 +230,7 @@ export default function AdminHeatmapPage() {
       )}
 
       {/* Top Header Banner (Clean Editorial PILLS Aesthetic) */}
-      <div className="bg-[#dff5e3] rounded-3xl p-6 md:p-8 border border-emerald-200 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-6">
+      <div className="bg-[#dff5e3] rounded-3xl p-6 md:p-8 border border-emerald-200 shadow-2xs flex flex-col xl:flex-row xl:items-center justify-between gap-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 bg-white/80 text-slate-900 text-xs font-black uppercase tracking-wider px-3 py-1 rounded-full border border-white">
             <Radio className="w-3.5 h-3.5 text-red-600 animate-pulse" />
@@ -247,7 +247,7 @@ export default function AdminHeatmapPage() {
         </div>
 
         {/* Global Stats Cards */}
-        <div className="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full xl:w-auto shrink-0">
+        <div className="grid grid-cols-1 min-[440px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-2 sm:gap-3 w-full xl:w-auto shrink-0">
           <div className="bg-red-50/70 border border-red-200 p-2.5 sm:p-3 rounded-2xl text-center sm:min-w-[100px]">
             <div className="text-lg sm:text-xl font-extrabold text-red-700">
               {data?.citywide.alertAreasCount ?? 2}
@@ -281,7 +281,7 @@ export default function AdminHeatmapPage() {
       <div className="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm space-y-4">
         {/* Row 1: Signal Group Filter Chips */}
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 scrollbar-none">
+          <div className="flex items-center gap-2 flex-wrap min-w-0 pb-1 md:pb-0">
             <span className="text-xs font-bold text-slate-400 uppercase tracking-wider flex items-center gap-1 shrink-0 mr-1">
               <Filter className="w-3.5 h-3.5" /> Signal:
             </span>

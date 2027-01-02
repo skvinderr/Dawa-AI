@@ -390,7 +390,7 @@ export default function ShopOrdersPage() {
       {/* Main Orders Board */}
       <div className="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden space-y-4">
         {/* Navigation Tabs */}
-        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-6 pt-4 gap-4 overflow-x-auto">
+        <div className="flex items-center border-b border-slate-200 bg-slate-50/80 px-6 pt-4 gap-4 flex-wrap">
           {[
             { id: "ALL", label: `All Orders (${orders.length})` },
             { id: "HOLD_REQUESTED", label: `Holds Requested (${pendingHoldsCount})` },
