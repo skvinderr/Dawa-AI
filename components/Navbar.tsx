@@ -108,7 +108,7 @@ export function Navbar() {
     <>
       <header className="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-slate-200 transition-all">
         <div className="w-full px-3 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
+          <div className="dawa-nav flex items-center justify-between h-14 sm:h-16 gap-2 sm:gap-4">
 
             {/* 1. LEFT: BRAND LOGO + SINGLE-LINE NAVIGATION */}
             <div className="flex items-center gap-4 lg:gap-6 xl:gap-8 shrink-0 lg:min-w-0">
@@ -121,7 +121,7 @@ export function Navbar() {
                 </span>
               </Link>
 
-              <nav className="hidden lg:flex items-center gap-5 xl:gap-7 text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
+              <nav className="hidden xl:flex items-center gap-5 xl:gap-7 text-[11px] font-extrabold tracking-wider uppercase text-slate-700">
                 <Link
                   href="/"
                   aria-current={pathname === "/" ? "page" : undefined}
@@ -276,7 +276,7 @@ export function Navbar() {
             </div>
 
             {/* 2. RIGHT NAVIGATION: Emergency SOS, Alerts, A11y, Language, Profile/Sign In */}
-            <div className="hidden lg:flex items-center gap-2.5 xl:gap-3 text-xs font-black tracking-wider uppercase text-slate-800 shrink-0">
+            <div className="hidden xl:flex items-center gap-2.5 xl:gap-3 text-xs font-black tracking-wider uppercase text-slate-800 shrink-0">
 
               {/* Emergency SOS Button */}
               <button
@@ -316,7 +316,7 @@ export function Navbar() {
             </div>
 
             {/* 3. MOBILE / TABLET CONTROLS */}
-            <div className="flex lg:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+            <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => setEmergencyModalOpen(true)}
@@ -358,7 +358,7 @@ export function Navbar() {
 
         {/* 5. MOBILE / TABLET NAVIGATION DRAWER */}
         {mobileMenuOpen && (
-          <div id="mobile-navigation" ref={drawer} className="max-h-[70dvh] overflow-y-auto overscroll-contain lg:hidden border-t border-slate-200 bg-white px-5 pt-4 pb-6 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150">
+          <div id="mobile-navigation" ref={drawer} className="max-h-[70dvh] overflow-y-auto overscroll-contain xl:hidden border-t border-slate-200 bg-white px-5 pt-4 pb-6 space-y-4 shadow-xl animate-in fade-in slide-in-from-top-2 duration-150">
             <div className="space-y-1">
               <Link
                 href="/"

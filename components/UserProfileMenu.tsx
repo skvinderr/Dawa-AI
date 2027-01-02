@@ -124,7 +124,7 @@ export function UserProfileMenu() {
 
                 {/* Profile Dropdown Menu */}
                 {open && (
-                  <div className="absolute right-0 mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white rounded-3xl shadow-xl border border-slate-200 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
+                  <div className="dawa-popover absolute right-0 mt-2 w-[min(20rem,calc(100vw-1rem))] bg-white rounded-3xl shadow-xl border border-slate-200 p-2.5 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
 
                     {/* 1. Header Identity Card */}
                     <div className="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 space-y-2">
