@@ -599,7 +599,7 @@ export default function ShopUploadBillPage() {
 
               {/* Review Table */}
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs text-slate-600">
+                <table className="dawa-records w-full text-left text-xs text-slate-600">
                   <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                     <tr>
                       <th className="py-3 px-3">Product Name as Invoiced</th>
@@ -623,7 +623,7 @@ export default function ShopUploadBillPage() {
                           }`}
                         >
                           {/* Product Name */}
-                          <td className="py-3 px-3 font-bold text-slate-900 max-w-xs">
+                          <td data-label="Product Name as Invoiced" className="py-3 px-3 font-bold text-slate-900 max-w-xs">
                             <input
                               type="text"
                               value={item.productName}
@@ -636,7 +636,7 @@ export default function ShopUploadBillPage() {
                           </td>
 
                           {/* Batch & Expiry */}
-                          <td className="py-3 px-3 font-mono text-[11px]">
+                          <td data-label="Batch &amp; Expiry" className="py-3 px-3 font-mono text-[11px]">
                             <input
                               type="text"
                               value={item.batchNo}
@@ -652,7 +652,7 @@ export default function ShopUploadBillPage() {
                           </td>
 
                           {/* Quantity */}
-                          <td className="py-3 px-3 text-center">
+                          <td data-label="Qty" className="py-3 px-3 text-center">
                             <input
                               type="number"
                               min={1}
@@ -665,13 +665,13 @@ export default function ShopUploadBillPage() {
                           </td>
 
                           {/* Rate & MRP */}
-                          <td className="py-3 px-3">
+                          <td data-label="Rate / MRP" className="py-3 px-3">
                             <div>₹{item.purchaseRate.toFixed(1)}</div>
                             <div className="text-[10px] text-slate-400">MRP: ₹{item.mrp.toFixed(1)}</div>
                           </td>
 
                           {/* Database Match Dropdown */}
-                          <td className="py-3 px-3 max-w-xs">
+                          <td data-label="Database Match" className="py-3 px-3 max-w-xs">
                             <select
                               value={item.matchedMedicineId || "NEW"}
                               onChange={(e) => handleMapMedicine(idx, e.target.value)}
@@ -697,7 +697,7 @@ export default function ShopUploadBillPage() {
                           </td>
 
                           {/* Selling Price & Warning */}
-                          <td className="py-3 px-3">
+                          <td data-label="Selling Price" className="py-3 px-3">
                             <div className="relative">
                               <span className="absolute left-2 top-1.5 text-slate-400 font-bold">
                                 ₹
@@ -726,7 +726,7 @@ export default function ShopUploadBillPage() {
                           </td>
 
                           {/* Delete */}
-                          <td className="py-3 px-3 text-right">
+                          <td data-label="Action" className="py-3 px-3 text-right">
                             <button
                               type="button"
                               onClick={() => handleDeleteItem(idx)}

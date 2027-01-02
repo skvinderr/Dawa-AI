@@ -275,3 +275,39 @@ body :is(a, button, input, select, textarea, [tabindex], [role="button"]):focus-
 @media (max-height: 460px) and (max-width: 1023px) {
   #mobile-navigation { max-height: calc(100dvh - 7rem); }
 }
+
+/* The same row controls remain editable in a single-column record. */
+@media (max-width: 1023px) {
+  .dawa-records, .dawa-records tbody, .dawa-records tr, .dawa-records td {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    text-align: left;
+  }
+  .dawa-records thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dawa-records tbody tr {
+    padding-block: .5rem;
+    border-bottom: 2px solid #cbd5e1;
+  }
+  .dawa-records td { padding: .5rem .75rem; }
+  .dawa-records td::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: .25rem;
+    font: 600 .75rem/1.4 system-ui, sans-serif;
+    color: #475569;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  .dawa-records td > .flex { flex-wrap: wrap; justify-content: flex-start; }
+  .dawa-records td :is(input, select, button) { min-height: 2.5rem; }
+}

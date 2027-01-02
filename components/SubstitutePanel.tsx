@@ -358,7 +358,7 @@ export function SubstitutePanel({
                       </p>
 
                       <div className="overflow-x-auto">
-                        <table className="w-full text-left border-collapse">
+                        <table className="dawa-records w-full text-left border-collapse">
                           <thead>
                             <tr className="border-b border-slate-200 text-slate-500 font-semibold">
                               <th className="py-1 px-2">Attribute</th>
@@ -369,9 +369,9 @@ export function SubstitutePanel({
                           <tbody className="divide-y divide-slate-200/60">
                             {sub.matchExplanation.comparisonTable.map((row, rIdx) => (
                               <tr key={rIdx} className="hover:bg-slate-100/50">
-                                <td className="py-1.5 px-2 font-medium text-slate-600">{row.attribute}</td>
-                                <td className="py-1.5 px-2 text-slate-800">{row.originalValue}</td>
-                                <td className="py-1.5 px-2 text-emerald-800 font-semibold">
+                                <td data-label="Attribute" className="py-1.5 px-2 font-medium text-slate-600">{row.attribute}</td>
+                                <td data-label="Original Prescribed" className="py-1.5 px-2 text-slate-800">{row.originalValue}</td>
+                                <td data-label="Substitute Match" className="py-1.5 px-2 text-emerald-800 font-semibold">
                                   {row.substituteValue} {row.isExactMatch && "✓"}
                                 </td>
                               </tr>

@@ -964,7 +964,7 @@ export default function ShopDashboardPage() {
 
             {/* Inventory Table */}
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-slate-600">
+              <table className="dawa-records w-full text-left text-xs text-slate-600">
                 <thead className="bg-slate-50 text-slate-700 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
                   <tr>
                     <th className="py-3 px-4">Medicine &amp; Composition</th>
@@ -982,7 +982,7 @@ export default function ShopDashboardPage() {
 
                     return (
                       <tr key={item.id} className="hover:bg-slate-50/80 transition-colors">
-                        <td className="py-3.5 px-4 font-bold text-slate-900">
+                        <td data-label="Medicine &amp; Composition" className="py-3.5 px-4 font-bold text-slate-900">
                           <div className="flex items-center gap-2">
                             <span>{item.brandName}</span>
                             {item.isJanAushadhi && (
@@ -996,25 +996,25 @@ export default function ShopDashboardPage() {
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 capitalize">
+                        <td data-label="Dosage / Pack" className="py-3.5 px-4 capitalize">
                           {item.dosageForm} &bull; {item.packSize} units
                         </td>
 
-                        <td className="py-3.5 px-4 font-mono text-[11px] text-slate-500">
+                        <td data-label="Batch / Exp" className="py-3.5 px-4 font-mono text-[11px] text-slate-500">
                           <div>{item.batchNo}</div>
                           <div className="text-[10px] text-slate-400">
                             Exp: {new Date(item.expiryDate).toLocaleDateString()}
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4">
+                        <td data-label="MRP / Selling Price" className="py-3.5 px-4">
                           <div className="font-bold text-slate-900">₹{item.sellingPrice.toFixed(2)}</div>
                           <div className="text-[10px] text-slate-400 line-through">
                             MRP ₹{item.mrp.toFixed(2)}
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 text-center">
+                        <td data-label="Stock Quantity" className="py-3.5 px-4 text-center">
                           <div className="inline-flex items-center gap-2 bg-slate-100 px-2 py-1 rounded-xl border border-slate-200">
                             <button
                               onClick={() => handleQuantityChange(item, -5)}
@@ -1044,7 +1044,7 @@ export default function ShopDashboardPage() {
                           </div>
                         </td>
 
-                        <td className="py-3.5 px-4 text-right">
+                        <td data-label="Stock Action" className="py-3.5 px-4 text-right">
                           <button
                             onClick={() => handleToggleStock(item)}
                             className={`px-3 py-1 rounded-lg text-xs font-bold transition-colors ${

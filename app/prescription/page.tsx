@@ -483,7 +483,7 @@ export default function PrescriptionUploadPage() {
               </div>
 
               <div className="overflow-x-auto">
-                <table className="w-full text-left border-collapse text-sm">
+                <table className="dawa-records w-full text-left border-collapse text-sm">
                   <thead>
                     <tr className="border-b border-slate-200 bg-slate-100/60 text-slate-600 text-xs font-bold uppercase tracking-wider">
                       <th className="py-3 px-4">Prescribed Medicine</th>
@@ -510,7 +510,7 @@ export default function PrescriptionUploadPage() {
                             }`}
                         >
                           {/* Medicine Name */}
-                          <td className="py-3 px-4 min-w-[200px]">
+                          <td data-label="Prescribed Medicine" className="py-3 px-4 min-w-[200px]">
                             <input
                               type="text"
                               value={med.name}
@@ -525,7 +525,7 @@ export default function PrescriptionUploadPage() {
                           </td>
 
                           {/* Strength & Salt */}
-                          <td className="py-3 px-3 min-w-[160px]">
+                          <td data-label="Strength &amp; Salt" className="py-3 px-3 min-w-[160px]">
                             <div className="space-y-1">
                               <input
                                 type="text"
@@ -543,7 +543,7 @@ export default function PrescriptionUploadPage() {
                           </td>
 
                           {/* Frequency */}
-                          <td className="py-3 px-3 w-[110px]">
+                          <td data-label="Frequency" className="py-3 px-3 w-[110px]">
                             <input
                               type="text"
                               value={med.frequency}
@@ -556,7 +556,7 @@ export default function PrescriptionUploadPage() {
                           </td>
 
                           {/* Duration */}
-                          <td className="py-3 px-3 w-[80px]">
+                          <td data-label="Days" className="py-3 px-3 w-[80px]">
                             <input
                               type="number"
                               value={med.durationDays ?? ""}
@@ -568,7 +568,7 @@ export default function PrescriptionUploadPage() {
                           </td>
 
                           {/* Confidence Badge */}
-                          <td className="py-3 px-3 min-w-[120px]">
+                          <td data-label="Status" className="py-3 px-3 min-w-[120px]">
                             {isLowConfidence ? (
                               <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-100 text-amber-800 border border-amber-300 animate-pulse">
                                 <AlertTriangle className="w-3 h-3 text-amber-600" />
@@ -587,7 +587,7 @@ export default function PrescriptionUploadPage() {
                           </td>
 
                           {/* Actions: Speak & Delete */}
-                          <td className="py-3 px-3 text-right">
+                          <td data-label="Actions" className="py-3 px-3 text-right">
                             <div className="flex items-center justify-end gap-1">
                               <button
                                 type="button"
